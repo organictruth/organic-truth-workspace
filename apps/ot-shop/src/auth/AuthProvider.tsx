@@ -10,6 +10,7 @@ import {
 
 import { createCustomerAccountAuth } from '@/auth/customerAccountAuth';
 import type { CustomerSession } from '@/auth/types';
+import { shopperMessage } from '@/errors/shopperMessage';
 
 type AuthContextValue = {
   session: CustomerSession | null;
@@ -37,7 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setError(null);
       })
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : 'Unable to restore sign-in');
+        setError(shopperMessage(err, 'Unable to restore sign-in'));
       })
       .finally(() => setLoading(false));
   }, []);
@@ -51,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       setSession(await auth.signIn());
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Sign-in failed');
+      setError(shopperMessage(err, 'Sign-in failed'));
     }
   }, []);
 
@@ -60,7 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       setSession(await auth.createAccount());
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Account creation failed');
+      setError(shopperMessage(err, 'Account creation failed'));
     }
   }, []);
 
@@ -70,7 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await auth.signOut();
       setSession(null);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Sign-out failed');
+      setError(shopperMessage(err, 'Sign-out failed'));
     }
   }, []);
 

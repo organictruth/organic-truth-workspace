@@ -27,8 +27,14 @@ export function InAppMessageSheet({ message, onDismiss }: Props) {
       visible
       onRequestClose={() => onDismiss(message.id)}
     >
-      <View style={styles.overlay} testID="welcome-sheet">
-        <View style={styles.sheet} accessibilityViewIsModal>
+      <View style={styles.overlay}>
+        <View
+          style={styles.sheet}
+          accessibilityViewIsModal
+          accessibilityLabel="Welcome sheet"
+          testID="welcome-sheet"
+          collapsable={false}
+        >
           <Text variant="heading">{message.title}</Text>
           <Text variant="body" tone="muted">
             {message.body}

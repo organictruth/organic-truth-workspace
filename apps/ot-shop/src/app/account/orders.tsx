@@ -6,6 +6,7 @@ import { CUSTOMER_ORDERS_QUERY } from '@/account/documents';
 import { customerAccountFetch } from '@/auth/customerAccountApi';
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
+import { shopperMessage } from '@/errors/shopperMessage';
 import { formatPrice } from '@/money/formatPrice';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/tokens';
@@ -34,7 +35,7 @@ export default function OrdersScreen() {
         setNotice(null);
       })
       .catch((error: unknown) => {
-        setNotice(error instanceof Error ? error.message : 'Unable to load orders');
+        setNotice(shopperMessage(error, 'Unable to load orders'));
       });
   }, [reloadKey]);
 

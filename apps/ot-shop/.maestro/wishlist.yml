@@ -11,7 +11,7 @@ appId: shop.organictruth.app
     timeout: 20000
 - tapOn:
     id: save-wishlist
-- back
+- tapOn: Back
 - tapOn:
     id: tab-wishlist
 - extendedWaitUntil:

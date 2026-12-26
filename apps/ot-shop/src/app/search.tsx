@@ -15,6 +15,7 @@ import { ProductCard } from '@/components/ProductCard';
 import { Skeleton } from '@/components/Skeleton';
 import { SortChips } from '@/components/SortChips';
 import { Text } from '@/components/Text';
+import { shopperMessage } from '@/errors/shopperMessage';
 import {
   clearRecentSearches,
   loadRecentSearches,
@@ -120,7 +121,7 @@ export default function SearchScreen() {
           return undefined;
         })
         .catch((error: unknown) => {
-          setSearchError(error instanceof Error ? error.message : 'Search failed');
+          setSearchError(shopperMessage(error, 'Search failed'));
           setProducts([]);
           setSearched(true);
         })
@@ -321,6 +322,8 @@ export default function SearchScreen() {
   return (
     <FlatList
       testID="search-screen"
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       style={[styles.safe, { backgroundColor: theme.background }]}
       data={searched ? products : []}
       key={columns}

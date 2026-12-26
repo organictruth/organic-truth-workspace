@@ -18,6 +18,11 @@ appId: shop.organictruth.app
       id: bag-screen
     timeout: 20000
 - assertVisible: Botanical Soap Bar Set
+- scrollUntilVisible:
+    element:
+      id: checkout-button
+    direction: DOWN
+    timeout: 20000
 - assertVisible:
     id: checkout-button
 - takeScreenshot: add-to-bag

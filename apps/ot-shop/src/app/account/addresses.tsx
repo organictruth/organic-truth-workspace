@@ -8,6 +8,7 @@ import {
 import { customerAccountFetch } from '@/auth/customerAccountApi';
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
+import { shopperMessage } from '@/errors/shopperMessage';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii, spacing } from '@/theme/tokens';
 
@@ -36,7 +37,7 @@ export default function AddressesScreen() {
 
   useEffect(() => {
     void load().catch((error: unknown) => {
-      setNotice(error instanceof Error ? error.message : 'Unable to load addresses');
+      setNotice(shopperMessage(error, 'Unable to load addresses'));
     });
   }, []);
 
@@ -89,9 +90,7 @@ export default function AddressesScreen() {
             .then(() => load())
             .then(() => setNotice('Address saved.'))
             .catch((error: unknown) => {
-              setNotice(
-                error instanceof Error ? error.message : 'Unable to save address',
-              );
+              setNotice(shopperMessage(error, 'Unable to save address'));
             });
         }}
       />

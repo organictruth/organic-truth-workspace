@@ -2,6 +2,15 @@
 
 Every user-facing change bumps `version` in `app.config.ts` and `package.json`, and the iOS build number and Android `versionCode`.
 
+## 0.6.1 — week 6 simulator fixes
+
+- Cart ID writes fail soft when SecureStore cannot use the keychain. The bag stays in memory, and shoppers never see the raw native error.
+- Search runs on the first tap of Search while the keyboard is open, and return submits the query.
+- The welcome sheet exposes an accessible `welcome-sheet` container.
+- Stack back buttons read Back. The iOS back gesture stays enabled.
+- Barcode lookup stays above the keyboard, and return submits the code.
+- Maestro flows use independent welcome and push-prompt launch arguments, stable test IDs, and header Back.
+
 ## 0.6.0 — week 6
 
 - Release hardening: retry with backoff, offline banner, cached Shop home, optional Sentry with privacy scrubbing.

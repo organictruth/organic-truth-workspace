@@ -4,12 +4,13 @@ appId: shop.organictruth.app
     clearState: true
     arguments:
       otE2E: true
-      otShowPrompts: true
+      otShowWelcome: true
 - extendedWaitUntil:
     visible:
       id: welcome-sheet
     timeout: 20000
-- assertVisible: Welcome
+- assertVisible:
+    id: welcome-sheet
 - tapOn:
     id: dismiss-message
 - extendedWaitUntil:

@@ -36,6 +36,7 @@ export function SortChips<T extends string>({
             accessibilityRole="button"
             accessibilityState={{ selected }}
             accessibilityLabel={`Sort by ${option.label}`}
+            testID={`sort-chip-${option.id}`}
             onPress={() => onChange(option.id)}
             style={[styles.chip, selected && styles.selected]}
           >

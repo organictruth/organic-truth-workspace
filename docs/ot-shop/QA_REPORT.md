@@ -16,7 +16,7 @@
 | Browse Shop | pass | Live Storefront home returned collections and new arrivals. Web Shop at 390px and 1280px showed the Winter hero, collections, and product rails. |
 | Search | pass | Live search and predictive search for `soap` returned soap products. |
 | Product detail | pass | Live product `plaid-long-sleeve-shirt-top-two-piece-shift-pants-pajama-set` returned an image and a variant. |
-| Add to bag | pass | Web PDP added Pink Grapefruit Citrus Soap Bar Duo and Bag showed quantity 1. Live `cartCreate` also returned a checkout URL. No order was placed. |
+| Add to bag | pass | Web PDP added Pink Grapefruit Citrus Soap Bar Duo and Bag showed quantity 1. Live `cartCreate` also returned a checkout URL. No order was placed. The 26 Dec simulator run showed a SecureStore entitlement error on unsigned Release Bag. `0.6.1` keeps the bag usable and hides that native error. |
 | Checkout handoff | pass | Checkout URL was present. Payment was not completed. |
 | Sign in | hold | Hosted Customer Account login needs a development build and a test customer. See `MANUAL_AUTH_TEST.md`. |
 | Orders | hold | Signed-in orders need the same test customer. |

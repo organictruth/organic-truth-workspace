@@ -15,7 +15,12 @@ appId: shop.organictruth.app
     id: open-bag
 - extendedWaitUntil:
     visible:
+      id: bag-screen
+    timeout: 20000
+- scrollUntilVisible:
+    element:
       id: checkout-button
+    direction: DOWN
     timeout: 20000
 - tapOn:
     id: checkout-button

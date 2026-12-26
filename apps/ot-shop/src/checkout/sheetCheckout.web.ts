@@ -1,6 +1,7 @@
 import { Linking } from 'react-native';
 
 import type { CheckoutAdapter, CheckoutHandlers } from '@/checkout/types';
+import { shopperMessage } from '@/errors/shopperMessage';
 
 export function createSheetCheckoutAdapter(): CheckoutAdapter {
   return {
@@ -12,9 +13,7 @@ export function createSheetCheckoutAdapter(): CheckoutAdapter {
         await Linking.openURL(checkoutUrl);
         handlers.onCanceled?.();
       } catch (error: unknown) {
-        handlers.onFailed?.(
-          error instanceof Error ? error.message : 'Unable to open checkout',
-        );
+        handlers.onFailed?.(shopperMessage(error, 'Unable to open checkout'));
       }
     },
   };

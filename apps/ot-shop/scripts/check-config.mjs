@@ -27,8 +27,8 @@ if (config.android?.package !== 'shop.organictruth.app') {
 if (config.scheme !== 'shop.81841127734.app') {
   failures.push('URL scheme is not shop.81841127734.app');
 }
-if (config.version !== '0.6.0') {
-  failures.push(`version is ${config.version}, expected 0.6.0`);
+if (config.version !== '0.6.1') {
+  failures.push(`version is ${config.version}, expected 0.6.1`);
 }
 
 const cameraPlugin = (config.plugins ?? []).find(
@@ -52,6 +52,15 @@ if (
 
 if (!config.ios?.privacyManifests?.NSPrivacyAccessedAPITypes?.length) {
   failures.push('iOS privacy manifest is missing');
+}
+
+const secureStorePlugin = (config.plugins ?? []).some(
+  (plugin) =>
+    plugin === 'expo-secure-store' ||
+    (Array.isArray(plugin) && plugin[0] === 'expo-secure-store'),
+);
+if (!secureStorePlugin) {
+  failures.push('expo-secure-store plugin is missing');
 }
 
 if (

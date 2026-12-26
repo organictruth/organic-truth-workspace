@@ -1,10 +1,20 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Platform, StyleSheet, TextInput, View } from 'react-native';
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Linking,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
+import { shopperMessage } from '@/errors/shopperMessage';
 import { getStorefrontClient } from '@/storefront/client';
 import type { BarcodeLookup } from '@/storefront/types';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -31,6 +41,7 @@ export default function BarcodeScreen() {
   const [looking, setLooking] = useState(false);
 
   async function resolveCode(code: string) {
+    Keyboard.dismiss();
     setError(null);
     setLooking(true);
     try {
@@ -40,11 +51,36 @@ export default function BarcodeScreen() {
         router.replace(`/product/${result.handle}`);
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Unable to look up that code');
+      setError(shopperMessage(err, 'Unable to look up that code'));
     } finally {
       setLooking(false);
     }
   }
+
+  const lookupPanel = (
+    <View style={styles.pad}>
+      <Text variant="body" tone="muted">
+        Point the camera at a product barcode, or enter the code.
+      </Text>
+      <ManualLookup
+        value={manualCode}
+        onChange={setManualCode}
+        onSubmit={() => {
+          void resolveCode(manualCode);
+        }}
+      />
+      <LookupStatus
+        looking={looking}
+        error={error}
+        lookup={lookup}
+        onSearch={() => router.replace('/search')}
+        onScanAgain={() => {
+          setLookup(null);
+          setScanned(false);
+        }}
+      />
+    </View>
+  );
 
   if (!permission) {
     return (
@@ -58,47 +94,54 @@ export default function BarcodeScreen() {
 
   if (!permission.granted) {
     return (
-      <View
+      <KeyboardAvoidingView
         style={[styles.safe, { backgroundColor: theme.background }]}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         testID="barcode-screen"
       >
-        <View style={styles.pad}>
-          <Text variant="title">Scan a barcode</Text>
-          <Text variant="body" tone="muted">
-            Organic Truth uses the camera to scan product barcodes and open the matching
-            piece.
-          </Text>
-          <Button
-            label="Allow camera"
-            onPress={() => {
-              void requestPermission();
-            }}
-          />
-          <ManualLookup
-            value={manualCode}
-            onChange={setManualCode}
-            onSubmit={() => {
-              void resolveCode(manualCode);
-            }}
-          />
-          <LookupStatus
-            looking={looking}
-            error={error}
-            lookup={lookup}
-            onSearch={() => router.replace('/search')}
-            onScanAgain={() => {
-              setLookup(null);
-              setScanned(false);
-            }}
-          />
-        </View>
-      </View>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.scroll}
+        >
+          <View style={styles.pad}>
+            <Text variant="title">Scan a barcode</Text>
+            <Text variant="body" tone="muted">
+              Organic Truth uses the camera to scan product barcodes and open the matching
+              piece.
+            </Text>
+            <Button
+              label="Allow camera"
+              onPress={() => {
+                void requestPermission();
+              }}
+            />
+            <ManualLookup
+              value={manualCode}
+              onChange={setManualCode}
+              onSubmit={() => {
+                void resolveCode(manualCode);
+              }}
+            />
+            <LookupStatus
+              looking={looking}
+              error={error}
+              lookup={lookup}
+              onSearch={() => router.replace('/search')}
+              onScanAgain={() => {
+                setLookup(null);
+                setScanned(false);
+              }}
+            />
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     );
   }
 
   return (
-    <View
+    <KeyboardAvoidingView
       style={[styles.safe, { backgroundColor: theme.background }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       testID="barcode-screen"
     >
       {Platform.OS === 'web' ? (
@@ -122,29 +165,13 @@ export default function BarcodeScreen() {
           }
         />
       )}
-      <View style={styles.pad}>
-        <Text variant="body" tone="muted">
-          Point the camera at a product barcode, or enter the code.
-        </Text>
-        <ManualLookup
-          value={manualCode}
-          onChange={setManualCode}
-          onSubmit={() => {
-            void resolveCode(manualCode);
-          }}
-        />
-        <LookupStatus
-          looking={looking}
-          error={error}
-          lookup={lookup}
-          onSearch={() => router.replace('/search')}
-          onScanAgain={() => {
-            setLookup(null);
-            setScanned(false);
-          }}
-        />
-      </View>
-    </View>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.scroll}
+      >
+        {lookupPanel}
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -219,6 +246,8 @@ function ManualLookup({
         accessibilityLabel="Enter barcode or SKU"
         testID="barcode-manual"
         autoCapitalize="none"
+        returnKeyType="search"
+        onSubmitEditing={onSubmit}
         style={[styles.input, { color: theme.text, backgroundColor: theme.surface }]}
       />
       <Button
@@ -235,6 +264,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   camera: { height: 280 },
   pad: { padding: spacing.lg, gap: spacing.md },
+  scroll: { flexGrow: 1, paddingBottom: spacing.xl },
   block: { gap: spacing.sm },
   input: {
     minHeight: 48,

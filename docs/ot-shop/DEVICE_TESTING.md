@@ -66,7 +66,7 @@ npx expo start
 maestro test .maestro
 ```
 
-Each flow launches with `clearState: true` and `arguments.otE2E: true`. That hides the welcome sheet and the push pre-prompt. `welcome.yml` and `notifications-prompt.yml` also pass `otShowPrompts: true` so those sheets can be tested. Maestro `-e` only sets flow variables. It does not reach the app. Rebuild the simulator or device app after pulling this change, because `react-native-launch-arguments` is a native module. The `e2e-test` profile also sets `EXPO_PUBLIC_OT_E2E=1`.
+Each flow launches with `clearState: true` and `arguments.otE2E: true`. That hides the welcome sheet and the push pre-prompt. `welcome.yml` passes `otShowWelcome: true`. `notifications-prompt.yml` passes `otShowPushPrompt: true`. Those flags are independent. `otShowPrompts: true` still shows both. Maestro `-e` only sets flow variables. It does not reach the app. Rebuild the simulator or device app after pulling this change, because `react-native-launch-arguments` is a native module. The `e2e-test` profile also sets `EXPO_PUBLIC_OT_E2E=1`.
 
 Maestro finds a USB Android phone automatically when USB debugging is on. The app must already be installed.
 
@@ -106,8 +106,21 @@ Use an Apple Silicon Mac with Xcode.
 export OT_FREE_APPLE_TEAM=1
 export EXPO_PUBLIC_OT_FREE_APPLE_TEAM=1
 export EXPO_PUBLIC_APPLE_PAY_MERCHANT_ID=
-npx expo prebuild --clean -p ios
+npx expo prebuild --clean -p ios --no-install
+cd ios
+pod install
+cd ..
 ```
+
+If `expo prebuild` fails during its automatic `pod install` with `spawn pod ENOENT`, CocoaPods is installed in a user-local Ruby environment that is not on PATH. Use `--no-install`, then run `pod install` from `ios/` with that Ruby bin directory on PATH. For example:
+
+```bash
+export PATH="$HOME/.gem/ruby/3.3.0/bin:$PATH"
+cd ios
+pod install
+```
+
+Replace the Ruby version with the one that owns your `pod` binary (`gem env` or `which pod`).
 
 `OT_FREE_APPLE_TEAM=1` sets `enableRemoteNotifications` to false, so the `expo-notifications` plugin does not add `aps-environment`. It also clears associated domains and the Apple Pay merchant ID. The app hides the push prompt and wallet buttons. Checkout still opens the Checkout Sheet.
 
@@ -141,8 +154,16 @@ eas build -p ios --profile e2e-test
 Or locally:
 
 ```bash
+npx expo prebuild -p ios --no-install
+cd ios
+pod install
+cd ..
 npx expo run:ios
 ```
+
+Use `--no-install` when CocoaPods lives in a user-local Ruby env and `expo prebuild` fails with `spawn pod ENOENT`. Then run `pod install` with that Ruby bin directory on PATH.
+
+Signed simulator and device builds include the keychain entitlement SecureStore needs. An unsigned Release simulator build can fail `setValueWithKeyAsync` with "A required entitlement is not present." The app keeps the bag in memory, falls back to local storage, logs the failure quietly, and does not show that native error on Bag.
 
 3. Boot a simulator, install the rebuilt app, and run:
 
@@ -152,7 +173,7 @@ maestro test .maestro
 npm run qa:screenshots
 ```
 
-The flows pass `otE2E: true` on launch. `welcome.yml` and `notifications-prompt.yml` also pass `otShowPrompts: true`. Do not rely on `maestro test -e`, because that flag does not become an app launch argument.
+The flows pass `otE2E: true` on launch. `welcome.yml` passes `otShowWelcome: true`. `notifications-prompt.yml` passes `otShowPushPrompt: true`. Do not rely on `maestro test -e`, because that flag does not become an app launch argument.
 
 The simulator build keeps remote notifications enabled unless `OT_FREE_APPLE_TEAM=1` is set. The notification prompt flow expects **Stay close to the shop** after the first add to bag.
 

@@ -10,7 +10,7 @@ appId: shop.organictruth.app
     timeout: 20000
 - scrollUntilVisible:
     element:
-      id: new-arrivals
+      id: new-arrivals-heading
     direction: DOWN
     timeout: 20000
 - tapOn:

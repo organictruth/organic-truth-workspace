@@ -19,6 +19,7 @@ import { Text } from '@/components/Text';
 import { VariantPicker } from '@/components/VariantPicker';
 import { productGalleryWidth } from '@/catalog/productGalleryWidth';
 import { loadRecentlyViewed, rememberRecentlyViewed } from '@/catalog/recentlyViewed';
+import { shopperMessage } from '@/errors/shopperMessage';
 import { RETURNS_POLICY_URL, SHIPPING_POLICY_URL } from '@/config/links';
 import { descriptionBlocks } from '@/storefront/catalogBrowse';
 import { getStorefrontClient } from '@/storefront/client';
@@ -90,9 +91,7 @@ export default function ProductScreen() {
       })
       .catch((error: unknown) => {
         if (!cancelled) {
-          setLoadError(
-            error instanceof Error ? error.message : 'Unable to load this piece',
-          );
+          setLoadError(shopperMessage(error, 'Unable to load this piece'));
         }
       });
     return () => {

@@ -23,9 +23,7 @@ appId: shop.organictruth.app
 - tapOn:
     id: barcode-manual
 - inputText: not-a-real-code
-- hideKeyboard
-- tapOn:
-    id: barcode-lookup
+- pressKey: Enter
 - scrollUntilVisible:
     element:
       id: barcode-not-found

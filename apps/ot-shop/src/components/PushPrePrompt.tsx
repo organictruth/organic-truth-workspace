@@ -5,7 +5,7 @@ import { Modal, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
 import { isFreeAppleTeam } from '@/config/env';
-import { shouldSuppressE2EPrompts } from '@/e2e/mode';
+import { shouldSuppressPushPrompt } from '@/e2e/mode';
 import { registerPushToken } from '@/notifications/push';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useReduceMotion } from '@/theme/useReduceMotion';
@@ -29,13 +29,18 @@ export function PushPrePrompt({ visible }: { visible: boolean }) {
     });
   }, [visible]);
 
-  if (!open || isFreeAppleTeam() || shouldSuppressE2EPrompts()) {
+  if (!open || isFreeAppleTeam() || shouldSuppressPushPrompt()) {
     return null;
   }
 
   return (
     <Modal transparent animationType={reduceMotion ? 'none' : 'fade'} visible={open}>
-      <View style={styles.backdrop} testID="push-pre-prompt">
+      <View
+        style={styles.backdrop}
+        testID="push-pre-prompt"
+        accessibilityLabel="Notification prompt"
+        collapsable={false}
+      >
         <View
           style={[styles.card, { backgroundColor: theme.surface }]}
           accessibilityViewIsModal

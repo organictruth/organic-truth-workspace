@@ -16,6 +16,7 @@ import { SearchField } from '@/components/SearchField';
 import { ShopSkeleton } from '@/components/Skeleton';
 import { Text } from '@/components/Text';
 import { isMockCatalogMode } from '@/config/env';
+import { shopperMessage } from '@/errors/shopperMessage';
 import { useRemoteConfig } from '@/remoteConfig/RemoteConfigProvider';
 import { getStorefrontClient } from '@/storefront/client';
 import type { ShopHome } from '@/storefront/types';
@@ -49,7 +50,7 @@ export default function ShopScreen() {
             setError(null);
             return;
           }
-          setError(err instanceof Error ? err.message : 'Unable to load the shop');
+          setError(shopperMessage(err, 'Unable to load the shop'));
         });
       });
   }, []);
@@ -117,7 +118,9 @@ export default function ShopScreen() {
 
         {home && home.newArrivals.length > 0 ? (
           <View style={styles.arrivals} testID="new-arrivals">
-            <Text variant="heading">New arrivals</Text>
+            <Text variant="heading" testID="new-arrivals-heading">
+              New arrivals
+            </Text>
             <ProductGrid products={home.newArrivals} />
           </View>
         ) : null}

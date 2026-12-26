@@ -5,6 +5,7 @@ import { CUSTOMER_PROFILE_QUERY, CUSTOMER_UPDATE_MUTATION } from '@/account/docu
 import { customerAccountFetch } from '@/auth/customerAccountApi';
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
+import { shopperMessage } from '@/errors/shopperMessage';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii, spacing } from '@/theme/tokens';
 
@@ -29,7 +30,7 @@ export default function ProfileScreen() {
         setEmail(data.customer.emailAddress?.emailAddress ?? '');
       })
       .catch((error: unknown) => {
-        setNotice(error instanceof Error ? error.message : 'Unable to load profile');
+        setNotice(shopperMessage(error, 'Unable to load profile'));
       });
   }, []);
 
@@ -68,9 +69,7 @@ export default function ProfileScreen() {
           })
             .then(() => setNotice('Profile saved.'))
             .catch((error: unknown) => {
-              setNotice(
-                error instanceof Error ? error.message : 'Unable to save profile',
-              );
+              setNotice(shopperMessage(error, 'Unable to save profile'));
             });
         }}
       />

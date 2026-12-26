@@ -49,11 +49,14 @@ function RootNavigator() {
           headerTintColor: theme.text,
           headerShadowVisible: false,
           contentStyle: { backgroundColor: theme.background },
+          headerBackTitle: 'Back',
+          headerBackButtonDisplayMode: 'default',
+          gestureEnabled: true,
         }}
       >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Shop' }} />
         <Stack.Screen name="product/[handle]" options={{ title: 'Product' }} />
-        <Stack.Screen name="collection/[handle]" options={{ title: '' }} />
+        <Stack.Screen name="collection/[handle]" options={{ title: 'Collection' }} />
         <Stack.Screen name="search" options={{ title: 'Search' }} />
         <Stack.Screen name="barcode" options={{ title: 'Barcode' }} />
         <Stack.Screen name="account/profile" options={{ title: 'Profile' }} />

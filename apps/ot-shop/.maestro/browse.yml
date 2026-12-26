@@ -21,5 +21,6 @@ appId: shop.organictruth.app
     timeout: 20000
 - assertVisible:
     id: collection-sort
-- tapOn: 'Price: low to high'
+- tapOn:
+    id: sort-chip-price-asc
 - takeScreenshot: browse

@@ -8,6 +8,7 @@ import { ProductCard } from '@/components/ProductCard';
 import { Skeleton } from '@/components/Skeleton';
 import { SortChips } from '@/components/SortChips';
 import { Text } from '@/components/Text';
+import { shopperMessage } from '@/errors/shopperMessage';
 import { getStorefrontClient } from '@/storefront/client';
 import type {
   CollectionDetail,
@@ -70,7 +71,7 @@ export default function CollectionScreen() {
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Unable to load this collection');
+          setError(shopperMessage(err, 'Unable to load this collection'));
           setLoading(false);
         }
       });
@@ -171,7 +172,7 @@ export default function CollectionScreen() {
             setProducts((current) => [...current, ...(data?.products ?? [])]);
           })
           .catch((err: unknown) => {
-            setError(err instanceof Error ? err.message : 'Unable to load more pieces');
+            setError(shopperMessage(err, 'Unable to load more pieces'));
           })
           .finally(() => setLoadingMore(false));
       }}

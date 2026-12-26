@@ -1,7 +1,8 @@
 import { requireOptionalNativeModule } from 'expo-modules-core';
 
 type OtPendingLinkModule = {
-  consumePendingUrl: () => string | null;
+  peekPendingUrl: () => string | null;
+  clearPendingUrl: () => void;
 };
 
 export default requireOptionalNativeModule<OtPendingLinkModule>('OtPendingLink');

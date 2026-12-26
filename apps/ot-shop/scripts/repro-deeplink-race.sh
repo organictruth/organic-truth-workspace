@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Reproduce the Android launch race that dropped product links on 0.6.6.
 #
-# Install a freshly built 0.6.7 release APK first. A 0.6.6 APK cannot contain
+# Install a freshly built 0.6.8 APK first. A 0.6.6 APK cannot contain
 # the native intent holder, so this script will still land on Shop.
 #
-# Expected result on 0.6.7: after 5 seconds the product page is visible and the
+# Expected result on 0.6.8: after 5 seconds the product page is visible and the
 # Welcome sheet is not. On 0.6.6 the Welcome sheet stays over Shop.
+# On a dev build, Metro or logcat should also print `[ot-shop] getLinkingURL`.
 #
 # Usage:
 #   bash scripts/repro-deeplink-race.sh

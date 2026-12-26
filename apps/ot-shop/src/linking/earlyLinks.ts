@@ -33,27 +33,39 @@ export function createEarlyLinkBuffer(): EarlyLinkBuffer {
   };
 }
 
-export function hrefsToOpen(
-  urls: (string | null | undefined)[],
+export function hrefReached(pathname: string, href: string): boolean {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export function nextDeepLinkHref(
+  url: string | null | undefined,
   pathname: string,
   handled: Set<string>,
-): string[] {
-  const hrefs: string[] = [];
-  for (const url of urls) {
-    if (!url || handled.has(url)) {
-      continue;
-    }
-    const href = routeFromDeepLink(url);
-    if (!href) {
-      continue;
-    }
-    handled.add(url);
-    if (pathname === href || pathname.startsWith(`${href}/`)) {
-      continue;
-    }
-    hrefs.push(href);
+): string | null {
+  if (!url || handled.has(url)) {
+    return null;
   }
-  return hrefs;
+  const href = routeFromDeepLink(url);
+  if (!href || hrefReached(pathname, href)) {
+    return null;
+  }
+  return href;
+}
+
+export function markDeepLinkHandled(
+  url: string | null | undefined,
+  pathname: string,
+  handled: Set<string>,
+): boolean {
+  if (!url) {
+    return false;
+  }
+  const href = routeFromDeepLink(url);
+  if (!href || !hrefReached(pathname, href)) {
+    return false;
+  }
+  handled.add(url);
+  return true;
 }
 
 export function routeFromDeepLink(url: string): string | null {

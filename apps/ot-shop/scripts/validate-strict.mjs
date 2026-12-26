@@ -12,6 +12,7 @@ const steps = [
   ['npx', ['jest', '--coverage', '--coverageReporters=text-summary']],
   ['npx', ['expo-doctor']],
   ['node', ['scripts/check-config.mjs']],
+  ['node', ['scripts/check-main-activity.mjs']],
   ['node', ['scripts/check-bundle-size.mjs']],
   ['npx', ['jest', '__tests__/contrast.test.ts']],
   ['node', ['scripts/check-ui-copy.mjs']],

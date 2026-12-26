@@ -18,6 +18,16 @@ describe('early deep link activity intent', () => {
     expect(config).toContain('./plugins/withEarlyDeepLink.js');
   });
 
+  it('fails validation when MainActivity capture is missing', () => {
+    const script = readFileSync(
+      resolve(__dirname, '../scripts/check-main-activity.mjs'),
+      'utf8',
+    );
+    expect(script).toContain('setIntent(intent)');
+    expect(script).toContain('OtPendingLinkModule.capture(intent)');
+    expect(script).toContain('MainActivity.kt');
+  });
+
   it('documents the adb race used on a device', () => {
     const script = readFileSync(
       resolve(__dirname, '../scripts/repro-deeplink-race.sh'),

@@ -1,24 +1,24 @@
 import OtPendingLink from '../../modules/ot-pending-link';
 
-let cached: string | null = null;
+import { isShopperDeepLink } from '@/linking/deepLink';
 
 export function readCapturedLaunchUrl(): string | null {
-  if (cached) {
-    return cached;
-  }
-
   try {
-    const next = OtPendingLink?.consumePendingUrl() ?? null;
-    if (next) {
-      cached = next;
-    }
+    const url = OtPendingLink?.peekPendingUrl() ?? null;
+    return isShopperDeepLink(url) ? url : null;
   } catch {
-    return cached;
+    return null;
   }
-
-  return cached;
 }
 
-export function resetCapturedLaunchUrl(): void {
-  cached = null;
+export function clearCapturedLaunchUrl(): void {
+  try {
+    OtPendingLink?.clearPendingUrl();
+  } catch {
+    // The native holder is absent in unit tests and on web.
+  }
+}
+
+export function hasPendingShopperLink(): boolean {
+  return isShopperDeepLink(readCapturedLaunchUrl());
 }

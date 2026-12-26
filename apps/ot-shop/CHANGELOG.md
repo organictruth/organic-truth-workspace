@@ -2,6 +2,15 @@
 
 Every user-facing change bumps `version` in `app.config.ts` and `package.json`, and the iOS build number and Android `versionCode`.
 
+## 0.6.8 — pending link hardening
+
+- The Android holder keeps only shopper `VIEW` links for the app scheme or `organictruth.shop`. A sign-in callback cannot replace a pending product link, and this path does not route the callback.
+- A pending link expires after 8 seconds. A plain launcher start clears it, so reopening the app does not return to an old product.
+- A link is marked handled only after the route changes. If navigation runs before the router is ready, the app retries.
+- The Welcome sheet stays hidden while a shopper link is still pending.
+- `validate:strict` checks that the config plugin, and any generated `MainActivity.kt`, contain `setIntent` and the capture call.
+- Dev builds log `getLinkingURL()` during startup so a device repro can show whether expo-linking saw the early link.
+
 ## 0.6.7 — real-device layout and launch links
 
 - A product link opened 45–75 ms after launch is stored on the Android activity before JavaScript starts. React Native drops `onNewIntent` until the bridge is ready, and Android does not replace the launch intent unless the activity calls `setIntent`. The app reads that stored URL once, opens the product, and hides the Welcome sheet. `scripts/repro-deeplink-race.sh` repeats the adb race.

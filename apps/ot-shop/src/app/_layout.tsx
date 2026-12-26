@@ -27,8 +27,17 @@ import { env } from '@/config/env';
 import { warnIfStorefrontTokenMissing } from '@/config/storefrontToken';
 import { shouldSuppressWelcome } from '@/e2e/mode';
 import { isShopperDeepLink } from '@/linking/deepLink';
-import { bufferEarlyLink, hrefsToOpen, replayEarlyLinks } from '@/linking/earlyLinks';
-import { readCapturedLaunchUrl } from '@/linking/pendingLink';
+import {
+  bufferEarlyLink,
+  markDeepLinkHandled,
+  nextDeepLinkHref,
+  replayEarlyLinks,
+} from '@/linking/earlyLinks';
+import {
+  clearCapturedLaunchUrl,
+  hasPendingShopperLink,
+  readCapturedLaunchUrl,
+} from '@/linking/pendingLink';
 import { initSentry } from '@/monitoring/sentry';
 import { PushNotificationBridge } from '@/notifications/PushNotificationBridge';
 import {
@@ -56,7 +65,6 @@ try {
 }
 const capturedLaunchUrl = readCapturedLaunchUrl();
 bufferEarlyLink(capturedLaunchUrl);
-const launchedFromShopperLink = isShopperDeepLink(capturedLaunchUrl);
 
 export const unstable_settings = {
   initialRouteName: '(tabs)',
@@ -68,29 +76,19 @@ function RootNavigator() {
   const scheme = useColorScheme();
   const router = useRouter();
   const pathname = usePathname();
-  const [launchChecked, setLaunchChecked] = useState(launchedFromShopperLink);
-  const [deepLinkLaunch, setDeepLinkLaunch] = useState(launchedFromShopperLink);
+  const [launchChecked, setLaunchChecked] = useState(false);
+  const [pendingShopperLink, setPendingShopperLink] = useState(hasPendingShopperLink);
   const handledLinks = useRef(new Set<string>());
 
   useEffect(() => {
-    if (launchedFromShopperLink) {
-      return;
-    }
-
     let cancelled = false;
     void Linking.getInitialURL()
       .then((url) => {
-        if (!cancelled) {
-          setDeepLinkLaunch(
-            isShopperDeepLink(url) || isShopperDeepLink(readCapturedLaunchUrl()),
-          );
+        if (!cancelled && (isShopperDeepLink(url) || hasPendingShopperLink())) {
+          setPendingShopperLink(true);
         }
       })
-      .catch(() => {
-        if (!cancelled) {
-          setDeepLinkLaunch(isShopperDeepLink(readCapturedLaunchUrl()));
-        }
-      })
+      .catch(() => undefined)
       .finally(() => {
         if (!cancelled) {
           setLaunchChecked(true);
@@ -104,36 +102,62 @@ function RootNavigator() {
   useEffect(() => {
     let cancelled = false;
 
-    const openUrls = (urls: (string | null | undefined)[]) => {
-      const hrefs = hrefsToOpen(urls, pathname, handledLinks.current);
-      for (const href of hrefs) {
-        setDeepLinkLaunch(true);
+    const settle = (url: string | null | undefined) => {
+      if (markDeepLinkHandled(url, pathname, handledLinks.current)) {
+        clearCapturedLaunchUrl();
+        setPendingShopperLink(false);
+      }
+    };
+
+    const openUrl = (url: string | null | undefined) => {
+      settle(url);
+      const href = nextDeepLinkHref(url, pathname, handledLinks.current);
+      if (!href) {
+        return;
+      }
+      setPendingShopperLink(true);
+      try {
         router.push(href as '/');
+      } catch {
+        // The navigator may not be ready yet. The poll retries until the route changes.
       }
     };
 
     const recoverLaunchUrl = () => {
-      openUrls([readCapturedLaunchUrl()]);
+      if (__DEV__) {
+        try {
+          console.log('[ot-shop] getLinkingURL', getLinkingURL());
+        } catch {
+          console.log('[ot-shop] getLinkingURL unavailable');
+        }
+      }
+      openUrl(readCapturedLaunchUrl());
       void Linking.getInitialURL()
         .then((url) => {
           if (!cancelled) {
-            openUrls([url, readCapturedLaunchUrl()]);
+            openUrl(url);
+            openUrl(readCapturedLaunchUrl());
           }
         })
         .catch(() => undefined);
       try {
-        openUrls([getLinkingURL()]);
+        openUrl(getLinkingURL());
       } catch {
         // The native linking module is unavailable in unit tests.
       }
     };
 
     const timer = setTimeout(() => {
-      replayEarlyLinks((url) => openUrls([url]));
+      replayEarlyLinks((url) => openUrl(url));
       recoverLaunchUrl();
     }, 0);
     const poll = setInterval(recoverLaunchUrl, 250);
-    const stop = setTimeout(() => clearInterval(poll), 4000);
+    const stop = setTimeout(() => {
+      clearInterval(poll);
+      if (!hasPendingShopperLink()) {
+        setPendingShopperLink(false);
+      }
+    }, 5000);
 
     return () => {
       cancelled = true;
@@ -144,7 +168,9 @@ function RootNavigator() {
   }, [pathname, router]);
 
   const message =
-    !launchChecked || deepLinkLaunch || shouldSuppressWelcome() ? null : remote.message;
+    !launchChecked || pendingShopperLink || shouldSuppressWelcome()
+      ? null
+      : remote.message;
 
   return (
     <>

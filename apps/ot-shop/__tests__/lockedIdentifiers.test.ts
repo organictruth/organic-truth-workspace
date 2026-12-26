@@ -23,11 +23,11 @@ describe('locked store identifiers', () => {
   });
 
   it('keeps the week 6 version and build number', () => {
-    expect(APP_VERSION).toBe('0.6.7');
-    expect(APP_BUILD_NUMBER).toBe('13');
-    expect(APP_VERSION_CODE).toBe(13);
-    expect(source).toContain("version: '0.6.7'");
-    expect(source).toContain("buildNumber: '13'");
-    expect(source).toContain('versionCode: 13');
+    expect(APP_VERSION).toBe('0.6.8');
+    expect(APP_BUILD_NUMBER).toBe('14');
+    expect(APP_VERSION_CODE).toBe(14);
+    expect(source).toContain("version: '0.6.8'");
+    expect(source).toContain("buildNumber: '14'");
+    expect(source).toContain('versionCode: 14');
   });
 });

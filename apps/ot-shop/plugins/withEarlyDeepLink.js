@@ -15,7 +15,7 @@ function addLaunchIntentKeeper(contents) {
 
   const withCapture = contents.replace(
     onCreate,
-    `${onCreate}\n    // ${MARKER}: keep a VIEW URI that arrives before React Native is ready.\n    ${CAPTURE}`,
+    `${onCreate}\n    // ${MARKER}: keep a shopper VIEW URI, and clear it on a plain launcher start.\n    ${CAPTURE}`,
   );
 
   const method = `

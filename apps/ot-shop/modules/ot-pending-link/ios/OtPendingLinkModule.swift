@@ -4,8 +4,12 @@ public class OtPendingLinkModule: Module {
   public func definition() -> ModuleDefinition {
     Name("OtPendingLink")
 
-    Function("consumePendingUrl") { () -> String? in
+    Function("peekPendingUrl") { () -> String? in
       nil
+    }
+
+    Function("clearPendingUrl") {
+      // iOS delivers launch URLs through Linking.
     }
   }
 }

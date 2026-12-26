@@ -2,6 +2,10 @@
 
 Every user-facing change bumps `version` in `app.config.ts` and `package.json`, and the iOS build number and Android `versionCode`.
 
+## 0.6.12 — sort chip scroll hint
+
+- The sort chip row shows a right-edge fade and chevron whenever more chips sit past the visible edge, including narrow screens at large text. The hint hides once the row is scrolled to the end.
+
 ## 0.6.11 — Galaxy S24 shop layout
 
 - The New arrivals heading is a normal text node above a non-virtualized product grid, so it stays visible and reachable on a 360 dp phone.

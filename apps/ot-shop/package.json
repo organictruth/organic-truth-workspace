@@ -1,6 +1,6 @@
 {
   "name": "ot-shop",
-  "version": "0.6.11",
+  "version": "0.6.12",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/cormorant": "^0.4.2",

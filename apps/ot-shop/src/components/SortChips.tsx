@@ -1,14 +1,17 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Pressable,
   ScrollView,
   StyleSheet,
   View,
   type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   type ScrollViewInstance,
 } from 'react-native';
 
 import { Text } from '@/components/Text';
+import { shouldShowSortHint } from '@/layout/sortHint';
 import { useTheme } from '@/theme/ThemeProvider';
 import { colors, radii, spacing } from '@/theme/tokens';
 
@@ -33,6 +36,10 @@ export function SortChips<T extends string>({
   const theme = useTheme();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const chipX = useRef<Record<string, number>>({});
+  const [viewportWidth, setViewportWidth] = useState(0);
+  const [contentWidth, setContentWidth] = useState(0);
+  const [offsetX, setOffsetX] = useState(0);
+  const showHint = shouldShowSortHint({ contentWidth, viewportWidth, offsetX });
 
   useEffect(() => {
     const x = chipX.current[value];
@@ -51,6 +58,16 @@ export function SortChips<T extends string>({
         contentContainerStyle={styles.row}
         testID={testID}
         accessibilityHint="Scroll sideways for more sort options"
+        onLayout={(event: LayoutChangeEvent) => {
+          setViewportWidth(event.nativeEvent.layout.width);
+        }}
+        onContentSizeChange={(width) => {
+          setContentWidth(width);
+        }}
+        onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
+          setOffsetX(event.nativeEvent.contentOffset.x);
+        }}
+        scrollEventThrottle={16}
       >
         {options.map((option) => {
           const selected = option.id === value;
@@ -74,17 +91,35 @@ export function SortChips<T extends string>({
           );
         })}
       </ScrollView>
-      <View pointerEvents="none" style={styles.fade}>
+      {showHint ? (
         <View
-          style={[styles.fadeStep, { backgroundColor: theme.background, opacity: 0 }]}
-        />
-        <View
-          style={[styles.fadeStep, { backgroundColor: theme.background, opacity: 0.35 }]}
-        />
-        <View
-          style={[styles.fadeStep, { backgroundColor: theme.background, opacity: 0.8 }]}
-        />
-      </View>
+          pointerEvents="none"
+          style={styles.hint}
+          testID="sort-scroll-hint"
+          accessibilityElementsHidden
+        >
+          <View style={styles.fade}>
+            <View
+              style={[styles.fadeStep, { backgroundColor: theme.background, opacity: 0 }]}
+            />
+            <View
+              style={[
+                styles.fadeStep,
+                { backgroundColor: theme.background, opacity: 0.45 },
+              ]}
+            />
+            <View
+              style={[
+                styles.fadeStep,
+                { backgroundColor: theme.background, opacity: 0.9 },
+              ]}
+            />
+          </View>
+          <Text variant="caption" tone="muted" style={styles.chevron}>
+            ›
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -111,15 +146,27 @@ const styles = StyleSheet.create({
     backgroundColor: colors.copper,
     borderColor: colors.copper,
   },
+  hint: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    width: spacing.xxl,
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+  },
   fade: {
     position: 'absolute',
     top: 0,
     right: 0,
     bottom: 0,
-    width: spacing.xl,
+    left: 0,
     flexDirection: 'row',
   },
   fadeStep: {
     flex: 1,
+  },
+  chevron: {
+    paddingRight: spacing.xxs,
   },
 });

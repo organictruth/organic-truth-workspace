@@ -102,6 +102,9 @@ export function createMockCartClient(): CartClient {
       cart = current;
       return snapshot();
     },
+    async updateBuyerIdentity() {
+      return snapshot();
+    },
     async updateDiscountCodes(_cartId: string, codes: string[]) {
       const current = snapshot();
       current.discountCodes = codes.map((code) => ({

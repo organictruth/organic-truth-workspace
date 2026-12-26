@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 
+import { useAuth } from '@/auth/AuthProvider';
 import { getCartClient } from '@/cart/client';
 import { clampQuantity, nextQuantity } from '@/cart/quantity';
 import { clearCartId, loadCartId, saveCartId } from '@/cart/storage';
@@ -45,6 +46,7 @@ type BagContextValue = {
 const BagContext = createContext<BagContextValue | null>(null);
 
 export function BagProvider({ children }: { children: ReactNode }) {
+  const auth = useAuth();
   const [cart, setCart] = useState<CartSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -84,6 +86,21 @@ export function BagProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void hydrate();
   }, [hydrate]);
+
+  useEffect(() => {
+    if (!cart?.id) {
+      return;
+    }
+    void getCartClient()
+      .updateBuyerIdentity(cart.id, auth.session?.accessToken ?? null)
+      .then((next) => {
+        if (next.checkoutUrl !== cart.checkoutUrl) {
+          return persist(next);
+        }
+        return undefined;
+      })
+      .catch(() => undefined);
+  }, [auth.session?.accessToken, cart?.checkoutUrl, cart?.id, persist]);
 
   const addItem = useCallback(
     async (line: Omit<BagLine, 'quantity'>, quantity = 1) => {

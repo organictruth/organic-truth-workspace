@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 
-import { createStubCustomerAccountAuth } from '@/auth/stubAuth';
+import { useAuth } from '@/auth/AuthProvider';
 import { BrandHeader } from '@/components/BrandHeader';
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
@@ -10,10 +10,9 @@ import { ACCOUNT_DELETION_WEB_URL, PRIVACY_POLICY_URL } from '@/config/links';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/tokens';
 
-const auth = createStubCustomerAccountAuth();
-
 export default function AccountScreen() {
-  const [notice, setNotice] = useState<string | null>(null);
+  const auth = useAuth();
+  const router = useRouter();
   const theme = useTheme();
 
   return (
@@ -23,15 +22,52 @@ export default function AccountScreen() {
       testID="account-screen"
     >
       <BrandHeader title="Account" />
-      <View style={styles.body}>
+      <ScrollView contentContainerStyle={styles.body}>
         <Text variant="title">Account</Text>
-        <Text variant="body" tone="muted">
-          Sign in to see orders and saved details. Account access arrives in a later week.
-        </Text>
-        {notice ? (
-          <Text variant="bodySmall" tone="copper">
-            {notice}
+        {auth.session ? (
+          <Text variant="body" tone="muted">
+            Signed in{auth.session.email ? ` as ${auth.session.email}` : ''}.
           </Text>
+        ) : (
+          <Text variant="body" tone="muted">
+            Sign in to see orders, addresses, and saved details.
+          </Text>
+        )}
+        {auth.error ? (
+          <Text variant="bodySmall" tone="copper">
+            {auth.error}
+          </Text>
+        ) : null}
+        {auth.session ? (
+          <View style={styles.links}>
+            <AccountLink
+              label="Profile"
+              onPress={() => router.push('/account/profile')}
+            />
+            <AccountLink
+              label="Addresses"
+              onPress={() => router.push('/account/addresses')}
+            />
+            <AccountLink
+              label="Orders"
+              testID="orders-link"
+              onPress={() => router.push('/account/orders')}
+            />
+            <AccountLink
+              label="Notification settings"
+              onPress={() => router.push('/account/notifications')}
+            />
+            <AccountLink
+              label="Delete account"
+              testID="account-deletion-link"
+              onPress={() => router.push('/account/delete')}
+            />
+            <Button
+              label="Sign out"
+              variant="secondary"
+              onPress={() => void auth.signOut()}
+            />
+          </View>
         ) : null}
         <Pressable
           accessibilityRole="link"
@@ -48,21 +84,6 @@ export default function AccountScreen() {
         </Pressable>
         <Pressable
           accessibilityRole="link"
-          accessibilityLabel="Request account deletion"
-          testID="account-deletion-link"
-          onPress={() => {
-            setNotice(
-              'Sign in to request account deletion. We will confirm when erasure is complete.',
-            );
-          }}
-          style={styles.link}
-        >
-          <Text variant="bodySmall" tone="copper">
-            Request account deletion
-          </Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="link"
           accessibilityLabel="Account deletion on the web"
           onPress={() => {
             void Linking.openURL(ACCOUNT_DELETION_WEB_URL);
@@ -73,35 +94,52 @@ export default function AccountScreen() {
             Account deletion on the web
           </Text>
         </Pressable>
-      </View>
-      <View style={[styles.actions, { borderTopColor: theme.border }]}>
-        <Button
-          label="Sign In"
-          testID="sign-in-button"
-          onPress={() => {
-            void auth.signIn().then(() => {
-              setNotice('Sign-in is stubbed for week 1.');
-            });
-          }}
-        />
-        <Button
-          label="Create Account"
-          variant="secondary"
-          testID="create-account-button"
-          onPress={() => {
-            void auth.createAccount().then(() => {
-              setNotice('Account creation is stubbed for week 1.');
-            });
-          }}
-        />
-      </View>
+      </ScrollView>
+      {!auth.session ? (
+        <View style={[styles.actions, { borderTopColor: theme.border }]}>
+          <Button
+            label="Sign In"
+            testID="sign-in-button"
+            onPress={() => void auth.signIn()}
+          />
+          <Button
+            label="Create Account"
+            variant="secondary"
+            testID="create-account-button"
+            onPress={() => void auth.createAccount()}
+          />
+        </View>
+      ) : null}
     </SafeAreaView>
+  );
+}
+
+function AccountLink({
+  label,
+  onPress,
+  testID,
+}: {
+  label: string;
+  onPress: () => void;
+  testID?: string;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      testID={testID}
+      onPress={onPress}
+      style={styles.link}
+    >
+      <Text variant="body">{label}</Text>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  body: { flex: 1, padding: spacing.lg, gap: spacing.md },
+  body: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
+  links: { gap: spacing.sm },
   link: { minHeight: 44, justifyContent: 'center' },
   actions: {
     padding: spacing.lg,

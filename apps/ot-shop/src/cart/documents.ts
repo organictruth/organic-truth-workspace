@@ -142,6 +142,28 @@ export const CART_LINES_REMOVE_MUTATION = /* GraphQL */ `
   }
 `;
 
+export const CART_BUYER_IDENTITY_MUTATION = /* GraphQL */ `
+  ${CART_FIELDS}
+  mutation CartBuyerIdentityUpdate(
+    $cartId: ID!
+    $buyerIdentity: CartBuyerIdentityInput!
+  ) {
+    cartBuyerIdentityUpdate(cartId: $cartId, buyerIdentity: $buyerIdentity) {
+      cart {
+        ...CartFields
+      }
+      userErrors {
+        field
+        message
+      }
+      warnings {
+        code
+        message
+      }
+    }
+  }
+`;
+
 export const CART_DISCOUNT_MUTATION = /* GraphQL */ `
   ${CART_FIELDS}
   mutation CartDiscountCodesUpdate($cartId: ID!, $discountCodes: [String!]!) {

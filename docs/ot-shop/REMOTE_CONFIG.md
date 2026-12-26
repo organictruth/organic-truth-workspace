@@ -16,7 +16,11 @@ Week 1 loads a bundled mock document: `apps/ot-shop/src/remoteConfig/bundled.jso
 
 Successful remote payloads are cached in AsyncStorage for 15 minutes. If the network fails or the payload is invalid, the loader uses a valid cache, then the bundled defaults.
 
-Date windows are inclusive calendar dates (`YYYY-MM-DD`) in the device local timezone. In-app messages also filter by audience: `all`, `signed-in`, or `signed-out`.
+Date windows are inclusive calendar dates (`YYYY-MM-DD`) in America/Detroit. In-app messages also filter by audience: `all`, `signed-in`, or `signed-out`.
+
+Production reads the Storefront metaobject `app_remote_config` / `current`. Storefront omits empty fields. A missing or empty `collection_handle`, `hero`, or `payload` falls back field by field to the bundled defaults. If the live `start`/`end` window does not cover today in America/Detroit, the app ignores that live season and uses the bundled schedule. A collection handle that resolves to no products also falls back to the bundled live collection. The Seasonal tab never renders an empty edit or a blank hero when a bundled default exists.
+
+The Headless Storefront token needs `unauthenticated_read_metaobjects`. Tokenless catalog reads work on this shop, but the metaobject read is denied without that scope.
 
 ## JSON shape
 
@@ -34,6 +38,11 @@ Date windows are inclusive calendar dates (`YYYY-MM-DD`) in the device local tim
       "ctaHref": "/",
       "imageKey": "hero-example",
       "imageUrl": "",
+      "imageUrlLandscape": "",
+      "productHandle": "",
+      "headline": "",
+      "alt": "",
+      "scrim": "dark",
       "start": "2026-11-01",
       "end": "2027-01-10"
     }

@@ -5,9 +5,11 @@ import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { customerAccountFetch, getValidCustomerSession } from '@/auth/customerAccountApi';
+import { isFreeAppleTeam } from '@/config/env';
 
 export const PUSH_TOKEN_METAFIELD_NAMESPACE = 'organic_truth';
 export const PUSH_TOKEN_METAFIELD_KEY = 'push_token';
+export const PUSH_TOKEN_METAFIELD_TYPE = 'single_line_text_field';
 export const PUSH_PREFS_KEY = 'ot-shop.push-prefs';
 export const PUSH_PROMPT_KEY = 'ot-shop.push-prompt-seen';
 
@@ -60,6 +62,9 @@ export async function requestPushPermission(): Promise<boolean> {
 }
 
 export async function registerPushToken(): Promise<string | null> {
+  if (isFreeAppleTeam()) {
+    return null;
+  }
   const granted = await requestPushPermission();
   if (!granted) {
     return null;
@@ -85,7 +90,7 @@ export async function registerPushToken(): Promise<string | null> {
             ownerId: session.customerId,
             namespace: PUSH_TOKEN_METAFIELD_NAMESPACE,
             key: PUSH_TOKEN_METAFIELD_KEY,
-            type: 'single_line_text_field',
+            type: PUSH_TOKEN_METAFIELD_TYPE,
             value: token,
           },
         ],

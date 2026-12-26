@@ -7,9 +7,10 @@ import { layout, spacing } from '@/theme/tokens';
 
 type Props = {
   title?: string;
+  collapsed?: boolean;
 };
 
-export function BrandHeader({ title = 'Shop' }: Props) {
+export function BrandHeader({ title, collapsed = false }: Props) {
   const theme = useTheme();
   const { width } = useWindowDimensions();
   const paddingHorizontal =
@@ -25,29 +26,30 @@ export function BrandHeader({ title = 'Shop' }: Props) {
         contentFit="contain"
         accessibilityLabel="Organic Truth"
       />
-      <View style={styles.copy}>
-        <Text variant="heading">{title}</Text>
-        <Text variant="caption" tone="muted">
-          Michigan to the world
+      {collapsed && title ? (
+        <Text variant="heading" numberOfLines={1} style={styles.title}>
+          {title}
         </Text>
-      </View>
+      ) : (
+        <View style={styles.title} />
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   header: {
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.xs,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
+    minHeight: 52,
   },
   logo: {
-    width: 62,
-    height: 76,
+    width: 28,
+    height: 34,
   },
-  copy: {
+  title: {
     flex: 1,
-    gap: 2,
   },
 });

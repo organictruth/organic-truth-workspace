@@ -1,3 +1,5 @@
+import { SUPPORT_EMAIL } from '@/config/links';
+
 export const STOREFRONT_API_VERSION = '2026-10';
 export const SHOPIFY_SHOP_ID = '81841127734';
 export const SHOPIFY_STORE_DOMAIN = '165e83-2.myshopify.com';
@@ -24,6 +26,7 @@ export const env = {
   storeDomain:
     readPublic(process.env.EXPO_PUBLIC_SHOPIFY_STORE_DOMAIN) || SHOPIFY_STORE_DOMAIN,
   storefrontToken: readPublic(process.env.EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN),
+  supportEmail: readPublic(process.env.EXPO_PUBLIC_SUPPORT_EMAIL) || SUPPORT_EMAIL,
   customerAccountClientId: readPublic(
     process.env.EXPO_PUBLIC_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID,
   ),
@@ -38,8 +41,22 @@ export const env = {
     readPublic(process.env.EXPO_PUBLIC_REMOTE_CONFIG_METAOBJECT_HANDLE) || 'current',
   webOnlyProductTag:
     readPublic(process.env.EXPO_PUBLIC_WEB_ONLY_PRODUCT_TAG) || 'channel:os-only',
-  applePayMerchantId: readPublic(process.env.EXPO_PUBLIC_APPLE_PAY_MERCHANT_ID),
+  applePayMerchantId: isFreeAppleTeamFlag()
+    ? ''
+    : readPublic(process.env.EXPO_PUBLIC_APPLE_PAY_MERCHANT_ID),
+  freeAppleTeam: isFreeAppleTeamFlag(),
 };
+
+function isFreeAppleTeamFlag(): boolean {
+  return (
+    readPublic(process.env.EXPO_PUBLIC_OT_FREE_APPLE_TEAM) === '1' ||
+    readPublic(process.env.OT_FREE_APPLE_TEAM) === '1'
+  );
+}
+
+export function isFreeAppleTeam(): boolean {
+  return env.freeAppleTeam;
+}
 
 export function isMockCatalogMode(): boolean {
   if (isProductionBuild()) {

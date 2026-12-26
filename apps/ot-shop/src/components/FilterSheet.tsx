@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
+import { bottomSafePadding } from '@/layout/safeArea';
 import { selectedFilterInputs } from '@/storefront/catalogBrowse';
 import type { CatalogFilter, ProductFilterInput } from '@/storefront/types';
 import { useReduceMotion } from '@/theme/useReduceMotion';
@@ -16,6 +18,7 @@ type Props = {
 
 export function FilterSheet({ filters, selectedIds, onApply }: Props) {
   const reduceMotion = useReduceMotion();
+  const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<string[]>(selectedIds);
   const values = useMemo(() => filters.flatMap((filter) => filter.values), [filters]);
@@ -50,7 +53,16 @@ export function FilterSheet({ filters, selectedIds, onApply }: Props) {
         animationType={reduceMotion ? 'none' : 'slide'}
         onRequestClose={() => setOpen(false)}
       >
-        <View style={styles.sheet} testID="filter-sheet">
+        <View
+          style={[
+            styles.sheet,
+            {
+              paddingTop: bottomSafePadding(insets.top, spacing.lg),
+              paddingBottom: bottomSafePadding(insets.bottom, spacing.lg),
+            },
+          ]}
+          testID="filter-sheet"
+        >
           <Text variant="title">Filters</Text>
           <ScrollView contentContainerStyle={styles.content}>
             {visibleFilters.map((filter) => (

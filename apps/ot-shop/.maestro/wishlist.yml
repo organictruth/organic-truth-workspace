@@ -1,12 +1,25 @@
 appId: shop.organictruth.app
 ---
-- launchApp
-- openLink: shop.81841127734.app://product/botanical-soap-bar-set
+- launchApp:
+    clearState: true
+    arguments:
+      otE2E: true
 - extendedWaitUntil:
-    visible: 'Save to wishlist'
+    visible:
+      id: shop-screen
     timeout: 20000
-- tapOn: 'Save to wishlist'
-- tapOn: 'Wishlist'
+- openLink: 'shop.81841127734.app://product/botanical-soap-bar-set'
 - extendedWaitUntil:
-    visible: 'Botanical Soap Bar Set'
+    visible:
+      id: save-wishlist
+    timeout: 20000
+- tapOn:
+    id: save-wishlist
+- tapOn:
+    id: stack-back
+- tapOn:
+    id: tab-wishlist
+- extendedWaitUntil:
+    visible: Botanical Soap Bar Set
     timeout: 15000
+- takeScreenshot: wishlist

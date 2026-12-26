@@ -12,7 +12,7 @@ The default catalog mode is **live**. The live app channel currently returns 1,9
 
 Products tagged `channel:os-only` stay on the website. The tag is `EXPO_PUBLIC_WEB_ONLY_PRODUCT_TAG`. The app excludes them from listings and shows an organictruth.shop handoff if someone opens one by deep link.
 
-Storefront catalog reads currently work tokenless on this shop. Add the public token when you have it in gitignored `.env` or EAS env. When `EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN` is set, the app sends `X-Shopify-Storefront-Access-Token`.
+Storefront catalog reads currently work tokenless on this shop. Production builds must set `EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN` to the Headless public token. That token read `app_remote_config` / `current` on Storefront `2026-10` at 9:19 PM ET on 25 Dec 2026. Tokenless metaobject reads are denied. Development warns when the token is missing. A production EAS build fails if it is missing. When the token is set, the app sends `X-Shopify-Storefront-Access-Token`.
 
 Barcode search uses the camera. The permission copy is: "Organic Truth uses the camera to scan product barcodes and open the matching piece."
 
@@ -64,7 +64,7 @@ Headless Customer Account clients receive a refresh token. App client IDs config
 
 Signed-in checkout passes the Customer Account access token as `buyerIdentity.customerAccessToken` and to Checkout Sheet Kit.
 
-Wishlist sync uses customer metafield namespace `organic_truth`, key `wishlist`, type `json`. The Customer Account API can write a customer metafield only when that definition grants customer accounts write access. A live write was not verified here because this environment has no test customer. Create the definition in Shopify admin before relying on sync. The app keeps the local wishlist if the write is rejected, and it drops `channel:os-only` products during merge.
+Wishlist sync uses customer metafield namespace `organic_truth`, key `wishlist`, type `json`. Push registration writes `organic_truth.push_token` as `single_line_text_field`. Both definitions exist on the live store with Customer Account API `READ_WRITE`. A signed-in write was not verified here because this environment has no test customer. The app keeps the local wishlist if the write is rejected, and it drops `channel:os-only` products during merge.
 
 Manual sign-in steps: [`MANUAL_AUTH_TEST.md`](./MANUAL_AUTH_TEST.md).
 
@@ -76,7 +76,11 @@ cd apps/ot-shop
 npm run smoke:live
 ```
 
-The script prints shop name, product counts, home handles, one product, and a search. It never prints tokens.
+The script prints shop name, product counts, home handles, one product, a search, the bundled seasonal fallback collections, and the `app_remote_config` / `current` metaobject. It never prints tokens. The metaobject read needs a Storefront token with `unauthenticated_read_metaobjects`.
+
+## Device testing
+
+Real-phone and simulator steps are in [`DEVICE_TESTING.md`](./DEVICE_TESTING.md).
 
 ## Checks
 

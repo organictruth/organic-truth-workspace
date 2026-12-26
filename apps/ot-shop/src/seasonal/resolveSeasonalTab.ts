@@ -7,6 +7,13 @@ export type SeasonalCampaign = {
   audience?: 'all' | 'signed-in' | 'signed-out';
   heroTitle?: string;
   heroImageUrl?: string;
+  imageUrl?: string;
+  imageUrlLandscape?: string;
+  productHandle?: string;
+  headline?: string;
+  alt?: string;
+  scrim?: 'dark' | 'light';
+  fallbackCollectionHandle?: string;
 };
 
 export type ResolvedSeasonalTab = SeasonalCampaign & {

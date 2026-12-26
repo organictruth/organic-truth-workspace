@@ -5,26 +5,78 @@
   "build": {
     "development": {
       "developmentClient": true,
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_CATALOG_MODE": "live"
+      },
+      "ios": {
+        "simulator": false
+      },
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "device-android": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_CATALOG_MODE": "live"
+      },
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "device-ios-free": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_CATALOG_MODE": "live",
+        "OT_FREE_APPLE_TEAM": "1",
+        "EXPO_PUBLIC_OT_FREE_APPLE_TEAM": "1",
+        "EXPO_PUBLIC_APPLE_PAY_MERCHANT_ID": ""
+      },
+      "ios": {
+        "simulator": false
+      }
     },
     "preview": {
       "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_CATALOG_MODE": "live"
+      },
       "android": {
         "buildType": "apk"
       }
     },
     "production": {
+      "env": {
+        "EXPO_PUBLIC_CATALOG_MODE": "live"
+      },
       "android": {
         "buildType": "app-bundle"
       }
     },
     "e2e-test": {
       "withoutCredentials": true,
+      "env": {
+        "EXPO_PUBLIC_CATALOG_MODE": "live",
+        "EXPO_PUBLIC_OT_E2E": "1"
+      },
       "ios": {
         "simulator": true
       },
       "android": {
         "buildType": "apk"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "appleTeamId": "APPLE_TEAM_ID_TBD"
+      },
+      "android": {
+        "track": "internal"
       }
     }
   }

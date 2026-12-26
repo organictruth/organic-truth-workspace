@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -12,6 +13,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { getCartClient } from '@/cart/client';
 import { clampQuantity, nextQuantity } from '@/cart/quantity';
 import { clearCartId, loadCartId, saveCartId } from '@/cart/storage';
+import { shopperMessage } from '@/errors/shopperMessage';
 import type { CartLine, CartSnapshot } from '@/cart/types';
 import { getCheckoutAdapter } from '@/checkout/checkoutClient';
 import type { ImageAsset, Money } from '@/storefront/types';
@@ -51,8 +53,11 @@ export function BagProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const queue = useRef(Promise.resolve());
+  const cartRef = useRef<CartSnapshot | null>(null);
 
   const persist = useCallback(async (next: CartSnapshot | null) => {
+    cartRef.current = next;
     setCart(next);
     if (next?.id) {
       await saveCartId(next.id);
@@ -68,6 +73,7 @@ export function BagProvider({ children }: { children: ReactNode }) {
     return loadCartId()
       .then((cartId) => {
         if (!cartId) {
+          cartRef.current = null;
           setCart(null);
           setError(null);
           return;
@@ -78,7 +84,7 @@ export function BagProvider({ children }: { children: ReactNode }) {
           .then(() => setError(null));
       })
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : 'Unable to load the bag');
+        setError(shopperMessage(err, 'Unable to load the bag'));
       })
       .finally(() => setLoading(false));
   }, [persist]);
@@ -93,31 +99,37 @@ export function BagProvider({ children }: { children: ReactNode }) {
     }
     void getCartClient()
       .updateBuyerIdentity(cart.id, auth.session?.accessToken ?? null)
-      .then((next) => {
-        if (next.checkoutUrl !== cart.checkoutUrl) {
-          return persist(next);
-        }
-        return undefined;
-      })
-      .catch(() => undefined);
+      .then((next) => persist(next))
+      .catch((err: unknown) => {
+        setCheckoutError(shopperMessage(err, 'Unable to attach the signed-in customer'));
+      });
   }, [auth.session?.accessToken, cart?.checkoutUrl, cart?.id, persist]);
 
   const addItem = useCallback(
     async (line: Omit<BagLine, 'quantity'>, quantity = 1) => {
       setError(null);
       try {
-        const client = getCartClient();
-        const next = cart?.id
-          ? await client.addLine(cart.id, line.variantId, quantity)
-          : await client.createCart(line.variantId, quantity);
-        await persist(next);
+        const run = queue.current.then(async () => {
+          await hydrate();
+          const client = getCartClient();
+          const currentId = cartRef.current?.id;
+          const next = currentId
+            ? await client.addLine(currentId, line.variantId, quantity)
+            : await client.createCart(line.variantId, quantity);
+          await persist(next);
+        });
+        queue.current = run.then(
+          () => undefined,
+          () => undefined,
+        );
+        await run;
       } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : 'Unable to add that piece';
+        const message = shopperMessage(err, 'Unable to add that piece');
         setError(message);
         throw err instanceof Error ? err : new Error(message);
       }
     },
-    [cart, persist],
+    [hydrate, persist],
   );
 
   const updateQuantity = useCallback(
@@ -139,7 +151,7 @@ export function BagProvider({ children }: { children: ReactNode }) {
             : await client.updateLine(cart.id, lineId, nextQty);
         await persist(next.lines.length > 0 ? next : null);
       } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : 'Unable to update that quantity');
+        setError(shopperMessage(err, 'Unable to update that quantity'));
       }
     },
     [cart, persist],
@@ -169,7 +181,7 @@ export function BagProvider({ children }: { children: ReactNode }) {
         const next = await getCartClient().removeLine(cart.id, lineId);
         await persist(next.lines.length > 0 ? next : null);
       } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : 'Unable to remove that piece');
+        setError(shopperMessage(err, 'Unable to remove that piece'));
       }
     },
     [cart, persist],
@@ -189,7 +201,7 @@ export function BagProvider({ children }: { children: ReactNode }) {
           setError('That discount code is not applicable to this bag.');
         }
       } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : 'Unable to apply that code');
+        setError(shopperMessage(err, 'Unable to apply that code'));
       }
     },
     [cart, persist],
@@ -218,7 +230,7 @@ export function BagProvider({ children }: { children: ReactNode }) {
         setCheckoutError(null);
       },
       onFailed: (message) => {
-        setCheckoutError(message);
+        setCheckoutError(shopperMessage(new Error(message), 'Unable to open checkout'));
       },
     });
   }, [cart, clearBag]);

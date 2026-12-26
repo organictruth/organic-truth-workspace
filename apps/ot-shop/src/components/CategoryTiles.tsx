@@ -2,6 +2,7 @@ import { Link } from 'expo-router';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { CatalogImage } from '@/components/CatalogImage';
+import { HeroScrim } from '@/components/HeroScrim';
 import { Text } from '@/components/Text';
 import type { CollectionCardModel } from '@/storefront/types';
 import { colors, spacing } from '@/theme/tokens';
@@ -38,6 +39,7 @@ export function CategoryTiles({ collections }: Props) {
                 image={collection.image ?? collection.products[0]?.image ?? null}
                 style={styles.image}
               />
+              <HeroScrim top={false} />
               <View style={styles.labelWrap}>
                 <Text
                   variant="heading"
@@ -73,7 +75,7 @@ const styles = StyleSheet.create({
     width: '48.5%',
     aspectRatio: 3 / 4,
     overflow: 'hidden',
-    backgroundColor: colors.sand,
+    backgroundColor: colors.linen,
   },
   image: {
     ...StyleSheet.absoluteFill,
@@ -82,7 +84,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     justifyContent: 'flex-end',
     padding: spacing.md,
-    backgroundColor: 'rgba(41, 37, 31, 0.48)',
+    backgroundColor: 'transparent',
   },
   label: {
     textAlign: 'center',

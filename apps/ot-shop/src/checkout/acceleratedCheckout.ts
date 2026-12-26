@@ -8,8 +8,9 @@ export type AcceleratedCheckoutPlatform = 'ios' | 'android' | 'web' | string;
  */
 export function canShowAcceleratedCheckoutButtons(
   platform: AcceleratedCheckoutPlatform = Platform.OS,
+  freeAppleTeam = false,
 ): boolean {
-  return platform === 'ios';
+  return platform === 'ios' && !freeAppleTeam;
 }
 
 export function checkoutPaymentPath(

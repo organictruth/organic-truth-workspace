@@ -1,8 +1,19 @@
+import { Image } from 'expo-image';
 import { useCallback, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import {
+  PixelRatio,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { readCachedShopHome, writeCachedShopHome } from '@/catalog/catalogCache';
+import { writeHeroUrl } from '@/catalog/heroCache';
+import { shopifyImageWidth } from '@/catalog/shopifyImage';
 import { BrandHeader } from '@/components/BrandHeader';
+import { OfflineBanner } from '@/components/OfflineBanner';
 import { Button } from '@/components/Button';
 import { CategoryTiles } from '@/components/CategoryTiles';
 import { CollectionRail } from '@/components/CollectionRail';
@@ -13,6 +24,7 @@ import { SearchField } from '@/components/SearchField';
 import { ShopSkeleton } from '@/components/Skeleton';
 import { Text } from '@/components/Text';
 import { isMockCatalogMode } from '@/config/env';
+import { shopperMessage } from '@/errors/shopperMessage';
 import { useRemoteConfig } from '@/remoteConfig/RemoteConfigProvider';
 import { getStorefrontClient } from '@/storefront/client';
 import type { ShopHome } from '@/storefront/types';
@@ -22,6 +34,8 @@ import { spacing } from '@/theme/tokens';
 export default function ShopScreen() {
   const remote = useRemoteConfig();
   const theme = useTheme();
+  const { width } = useWindowDimensions();
+  const heroPixelWidth = Math.round(width * PixelRatio.get());
   const [home, setHome] = useState<ShopHome | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -32,10 +46,40 @@ export default function ShopScreen() {
       .then((data) => {
         setHome(data);
         setError(null);
+        void writeCachedShopHome(data);
+        const heroUrl =
+          remote.hero?.imageUrl ||
+          data.collections[0]?.image?.url ||
+          data.newArrivals[0]?.image?.url;
+        if (heroUrl) {
+          const sized = shopifyImageWidth(heroUrl, heroPixelWidth);
+          void writeHeroUrl(sized);
+          void Image.prefetch(sized, 'memory-disk');
+        }
+        const urls = [
+          ...data.collections.map((collection) => collection.image?.url),
+          ...data.newArrivals.map((product) => product.image?.url),
+        ].filter((url): url is string => Boolean(url));
+        void Image.prefetch(urls, 'memory-disk');
       })
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : 'Unable to load the shop');
+        void readCachedShopHome().then((cached) => {
+          if (cached) {
+            setHome(cached);
+            setError(null);
+            return;
+          }
+          setError(shopperMessage(err, 'Unable to load the shop'));
+        });
       });
+  }, [heroPixelWidth, remote.hero?.imageUrl]);
+
+  useEffect(() => {
+    void readCachedShopHome().then((cached) => {
+      if (cached) {
+        setHome((current) => current ?? cached);
+      }
+    });
   }, []);
 
   useEffect(() => {
@@ -49,21 +93,29 @@ export default function ShopScreen() {
       testID="shop-screen"
     >
       <BrandHeader />
+      <OfflineBanner />
       <View style={styles.search}>
         <SearchField />
       </View>
       {remote.perks.length > 0 ? <PerkBanner banners={remote.perks} /> : null}
       <ScrollView contentContainerStyle={styles.content}>
-        {remote.hero && (isMockCatalogMode() || home) ? (
+        {remote.hero ? (
           <HeroBanner
             kind={remote.hero.kind}
             eyebrow={remote.hero.eyebrow}
-            title={remote.hero.title}
+            title={remote.hero.headline || remote.hero.title}
             subtitle={remote.hero.subtitle}
             ctaLabel={remote.hero.ctaLabel}
-            ctaHref={remote.hero.ctaHref}
+            ctaHref={
+              remote.hero.productHandle
+                ? `/product/${remote.hero.productHandle}`
+                : remote.hero.ctaHref
+            }
             imageKey={remote.hero.imageKey}
             imageUrl={remote.hero.imageUrl}
+            imageUrlLandscape={remote.hero.imageUrlLandscape}
+            alt={remote.hero.alt}
+            scrim={remote.hero.scrim}
             fallbackImage={
               home?.collections[0]?.image ?? home?.newArrivals[0]?.image ?? null
             }
@@ -99,8 +151,16 @@ export default function ShopScreen() {
         ))}
 
         {home && home.newArrivals.length > 0 ? (
-          <View style={styles.arrivals}>
-            <Text variant="heading">New arrivals</Text>
+          <View style={styles.arrivals} testID="new-arrivals">
+            <Text
+              variant="heading"
+              testID="new-arrivals-heading"
+              accessibilityRole="header"
+              accessibilityLabel="New arrivals"
+              style={styles.arrivalsHeading}
+            >
+              New arrivals
+            </Text>
             <ProductGrid products={home.newArrivals} />
           </View>
         ) : null}
@@ -123,8 +183,8 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.sm,
   },
   content: {
-    paddingBottom: spacing.xxl,
-    gap: spacing.xl,
+    paddingBottom: spacing.xxxl,
+    gap: spacing.xxl,
   },
   mode: {
     paddingHorizontal: spacing.lg,
@@ -137,5 +197,8 @@ const styles = StyleSheet.create({
   arrivals: {
     paddingHorizontal: spacing.lg,
     gap: spacing.md,
+  },
+  arrivalsHeading: {
+    minHeight: 28,
   },
 });

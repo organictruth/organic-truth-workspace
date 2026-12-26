@@ -1,16 +1,33 @@
 appId: shop.organictruth.app
 ---
-- launchApp
-- tapOn: 'Search by text, image, or barcode'
-- tapOn: 'Barcode search'
+- launchApp:
+    clearState: true
+    arguments:
+      otE2E: true
 - extendedWaitUntil:
-    visible: 'Look up code'
+    visible:
+      id: shop-search-field
+    timeout: 20000
+- tapOn:
+    id: shop-search-field
+- extendedWaitUntil:
+    visible:
+      id: barcode-open
     timeout: 15000
 - tapOn:
-    id: 'barcode-manual'
-- inputText: 'not-a-real-code'
-- tapOn: 'Look up code'
+    id: barcode-open
 - extendedWaitUntil:
-    visible: 'No product found for this code.'
+    visible:
+      id: barcode-screen
+    timeout: 15000
+- tapOn:
+    id: barcode-manual
+- inputText: not-a-real-code
+- pressKey: Enter
+- scrollUntilVisible:
+    element:
+      id: barcode-not-found
+    direction: DOWN
     timeout: 20000
-- assertVisible: 'Search by text'
+- assertVisible: No product found for this code.
+- takeScreenshot: barcode

@@ -285,6 +285,52 @@ async function main() {
     `cart created with ${cart.cartCreate.cart.totalQuantity} line · checkout URL present`,
   );
 
+  for (const handle of ['gifts-under-50', 'gifts-under-25']) {
+    const seasonal = await storefront(
+      `query SeasonalFallback($handle: String!) {
+        collection(handle: $handle) {
+          handle
+          products(first: 1) { nodes { handle } }
+        }
+      }`,
+      { handle },
+    );
+    if (!seasonal.collection?.products?.nodes?.length) {
+      throw new Error(`Bundled seasonal fallback ${handle} has no live products`);
+    }
+    console.log(
+      `seasonal fallback ${handle}: ${seasonal.collection.products.nodes[0].handle}`,
+    );
+  }
+
+  let meta;
+  try {
+    meta = await storefront(
+      `query AppRemoteConfig {
+        metaobject(handle: { type: "app_remote_config", handle: "current" }) {
+          handle
+          fields { key value }
+        }
+      }`,
+    );
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      `Live remote config metaobject read failed: ${message}. Storefront needs unauthenticated_read_metaobjects, usually via the Headless public token.`,
+    );
+  }
+  if (!meta.metaobject) {
+    throw new Error(
+      'Live remote config metaobject was not readable. Storefront needs unauthenticated_read_metaobjects, usually via the Headless public token.',
+    );
+  }
+  const fields = Object.fromEntries(
+    (meta.metaobject.fields ?? []).map((field) => [field.key, field.value]),
+  );
+  console.log(
+    `metaobject current: title=${fields.title || '(bundled fallback)'} start=${fields.start || '(bundled fallback)'} end=${fields.end || '(bundled fallback)'} collection=${fields.collection_handle || '(bundled fallback)'} hero=${fields.hero || '(bundled fallback)'}`,
+  );
+
   console.log('Live Storefront smoke passed.');
 }
 

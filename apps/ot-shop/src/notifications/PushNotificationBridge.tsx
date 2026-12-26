@@ -12,6 +12,15 @@ export function PushNotificationBridge() {
 
   useEffect(() => {
     void ensureAndroidChannel();
+    void Notifications.getLastNotificationResponseAsync().then((response) => {
+      const route = routeFromNotificationData(
+        response?.notification.request.content.data as
+          Record<string, unknown> | undefined,
+      );
+      if (route) {
+        router.push(route as '/seasonal');
+      }
+    });
     const subscription = Notifications.addNotificationResponseReceivedListener(
       (response) => {
         const route = routeFromNotificationData(

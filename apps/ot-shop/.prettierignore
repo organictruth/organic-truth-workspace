@@ -4,3 +4,6 @@ dist
 web-build
 package-lock.json
 assets
+scripts/icons/*.py
+modules/*/android/build
+modules/*/ios/build

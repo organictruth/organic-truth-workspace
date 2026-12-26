@@ -11,6 +11,7 @@ export type TabBarItem = {
   focused: boolean;
   onPress: () => void;
   badge?: number;
+  testID?: string;
 };
 
 type Props = {
@@ -49,10 +50,18 @@ export function TabBar({ items, placement = 'bottom' }: Props) {
             accessibilityRole="tab"
             accessibilityState={{ selected: item.focused }}
             accessibilityLabel={item.label}
+            testID={item.testID}
             onPress={item.onPress}
             style={[styles.item, item.focused ? { backgroundColor: brand.copper } : null]}
           >
-            <Text variant="caption" tone={item.focused ? 'ivory' : 'muted'}>
+            <Text
+              variant="caption"
+              tone={item.focused ? 'ivory' : 'muted'}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+              style={styles.label}
+            >
               {item.label}
               {item.badge ? ` ${item.badge}` : ''}
             </Text>
@@ -93,6 +102,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radii.pill,
-    paddingHorizontal: spacing.xs,
+    paddingHorizontal: spacing.xxs,
+  },
+  label: {
+    textAlign: 'center',
+    width: '100%',
   },
 });

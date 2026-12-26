@@ -4,6 +4,7 @@ import { storefrontFetch } from '@/storefront/liveClient';
 import bundled from '@/remoteConfig/bundled.json';
 import { parseRemoteConfig, parseRemoteConfigJson } from '@/remoteConfig/parse';
 import type { RemoteConfigDocument, RemoteConfigSnapshot } from '@/remoteConfig/types';
+import { isDateInWindow, resolveSeasonalTab } from '@/seasonal/resolveSeasonalTab';
 
 export const REMOTE_CONFIG_CACHE_KEY = 'ot-shop.remote-config.v1';
 export const REMOTE_CONFIG_TTL_MS = 15 * 60 * 1000;
@@ -53,60 +54,97 @@ async function defaultFetchMetaobject(): Promise<unknown> {
   });
 
   const fields = data.metaobject?.fields ?? [];
-  const payload = fields.find((field) => field.key === 'payload')?.value;
+  const payload = fields.find((field) => field.key === 'payload')?.value?.trim();
   if (payload) {
     return JSON.parse(payload) as unknown;
   }
-  return metaobjectFieldsToConfig(fields);
+  return mergeLiveRemoteConfig(fields, bundledDocument(), new Date());
+}
+
+function fieldValue(
+  fields: { key: string; value: string | null }[],
+  key: string,
+): string {
+  return fields.find((field) => field.key === key)?.value?.trim() ?? '';
+}
+
+export function mergeLiveRemoteConfig(
+  fields: { key: string; value: string | null }[],
+  bundled: RemoteConfigDocument,
+  now: Date,
+): RemoteConfigDocument {
+  const start = fieldValue(fields, 'start');
+  const end = fieldValue(fields, 'end');
+  if (!start || !end || !isDateInWindow(now, start, end)) {
+    return bundled;
+  }
+
+  const bundledActive = resolveSeasonalTab(now, bundled.seasonalTabs);
+  const title = fieldValue(fields, 'title') || bundledActive.title;
+  const collectionHandle =
+    fieldValue(fields, 'collection_handle') ||
+    bundledActive.liveCollectionHandle ||
+    bundledActive.collectionHandle;
+  const hero =
+    fieldValue(fields, 'headline') ||
+    fieldValue(fields, 'hero') ||
+    bundledActive.heroTitle ||
+    '';
+  const audience = fieldValue(fields, 'audience') || bundledActive.audience || 'all';
+  const imageUrl = fieldValue(fields, 'image_url') || fieldValue(fields, 'imageUrl');
+  const imageUrlLandscape =
+    fieldValue(fields, 'image_url_landscape') || fieldValue(fields, 'imageUrlLandscape');
+  const productHandle =
+    fieldValue(fields, 'product_handle') || fieldValue(fields, 'productHandle');
+  const alt = fieldValue(fields, 'alt');
+  const scrimField = fieldValue(fields, 'scrim');
+  const scrim =
+    scrimField === 'light' ? 'light' : scrimField === 'dark' ? 'dark' : undefined;
+
+  return {
+    ...bundled,
+    heroBanners: bundled.heroBanners.map((banner) =>
+      isDateInWindow(now, banner.start, banner.end)
+        ? {
+            ...banner,
+            title: hero || banner.title,
+            headline: hero || banner.headline,
+            imageUrl: imageUrl || banner.imageUrl,
+            imageUrlLandscape: imageUrlLandscape || banner.imageUrlLandscape,
+            productHandle: productHandle || banner.productHandle,
+            alt: alt || banner.alt,
+            scrim: scrim ?? banner.scrim ?? 'dark',
+            ctaHref: productHandle ? `/product/${productHandle}` : banner.ctaHref,
+          }
+        : banner,
+    ),
+    seasonalTabs: bundled.seasonalTabs.map((tab) =>
+      isDateInWindow(now, tab.start, tab.end)
+        ? {
+            ...tab,
+            title,
+            liveCollectionHandle: collectionHandle,
+            audience:
+              audience === 'signed-in' || audience === 'signed-out' ? audience : 'all',
+            heroTitle: hero || tab.heroTitle,
+            heroImageUrl: imageUrl || tab.heroImageUrl,
+            imageUrl: imageUrl || tab.imageUrl,
+            imageUrlLandscape: imageUrlLandscape || tab.imageUrlLandscape,
+            productHandle: productHandle || tab.productHandle,
+            headline: hero || tab.headline,
+            alt: alt || tab.alt,
+            scrim: scrim ?? tab.scrim ?? 'dark',
+          }
+        : tab,
+    ),
+  };
 }
 
 export function metaobjectFieldsToConfig(
   fields: { key: string; value: string | null }[],
+  now = new Date(),
 ): unknown {
-  const read = (key: string) => fields.find((field) => field.key === key)?.value ?? '';
-  const title = read('title');
-  const collectionHandle = read('collection_handle');
-  if (!title || !collectionHandle) {
-    throw new Error('Remote config metaobject is missing title or collection handle');
-  }
-  const start = read('start');
-  const end = read('end');
-  const audience = read('audience') || 'all';
-  const hero = read('hero');
-  return {
-    version: 1,
-    heroBanners: hero
-      ? [
-          {
-            id: 'metaobject-hero',
-            kind: 'editorial',
-            eyebrow: title,
-            title: hero,
-            subtitle: '',
-            ctaLabel: 'Shop the edit',
-            ctaHref: '/seasonal',
-            imageKey: '',
-            start,
-            end,
-          },
-        ]
-      : [],
-    perkBanner: null,
-    perkBanners: [],
-    inAppMessages: [],
-    seasonalTabs: [
-      {
-        title,
-        collectionHandle,
-        liveCollectionHandle: collectionHandle,
-        start,
-        end,
-        audience,
-        heroTitle: hero,
-      },
-    ],
-    experiments: { shopHero: 'editorial' },
-  };
+  return mergeLiveRemoteConfig(fields, bundledDocument(), now);
 }
 
 function readCacheEnvelope(raw: string | null, now: number): RemoteConfigDocument | null {

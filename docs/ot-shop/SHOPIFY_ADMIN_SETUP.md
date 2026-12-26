@@ -19,14 +19,22 @@ Fields:
 | `title` | Single line text | Seasonal tab title, for example `Winter` |
 | `collection_handle` | Single line text | Collection handle shown on the Seasonal tab |
 | `hero` | Single line text | Seasonal hero title |
+| `headline` | Single line text | Optional hero headline. When set, it replaces `hero` and the payload title. |
+| `image_url` | URL | Optional portrait or default hero image. Do not commit these images to the app repo. |
+| `image_url_landscape` | URL | Optional wide hero image used at 768 dp and above. |
+| `product_handle` | Single line text | Optional product handle. When set, the hero CTA opens that product. |
+| `alt` | Single line text | Optional hero image alt text. |
+| `scrim` | Single line text | Optional `dark` or `light`. Default `dark`. Dark uses an espresso gradient with ivory text. Light uses a linen gradient with espresso text. |
 | `start` | Date | Inclusive start in America/Detroit |
 | `end` | Date | Inclusive end in America/Detroit |
 | `audience` | Single line text | `all`, `signed-in`, or `signed-out` |
-| `payload` | JSON | Optional full remote-config document. When present, the app uses this instead of the discrete fields. |
+| `payload` | JSON | Optional full remote-config document. When present, the app uses this instead of the discrete fields. Hero objects in the payload accept the same optional fields as `imageUrl`, `imageUrlLandscape`, `productHandle`, `headline`, `alt`, and `scrim`, plus the snake_case keys above. |
 
 Create one entry with handle `current`. Publish it to the Storefront API.
 
-Production builds read this metaobject, cache it for 15 minutes, and fall back to the bundled Winter and Valentine's defaults if the entry is missing.
+Production builds read this metaobject, cache it for 15 minutes, and fall back to the bundled Winter and Valentine's defaults if the entry is missing. Empty fields are omitted by Storefront. The app fills each missing field from the bundled campaign. If the live window does not cover today in America/Detroit, the bundled schedule wins.
+
+The live `current` entry on 26 Dec 2026 returned `title` Winter, `start` 2026-11-01, `end` 2027-01-10, and `audience` all. `collection_handle`, `hero`, and `payload` were empty.
 
 Bundled windows:
 

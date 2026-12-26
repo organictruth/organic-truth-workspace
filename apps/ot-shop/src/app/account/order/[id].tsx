@@ -5,6 +5,7 @@ import { Linking, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { CUSTOMER_ORDER_QUERY } from '@/account/documents';
 import { customerAccountFetch } from '@/auth/customerAccountApi';
 import { Text } from '@/components/Text';
+import { shopperMessage } from '@/errors/shopperMessage';
 import { formatPrice } from '@/money/formatPrice';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/tokens';
@@ -41,7 +42,7 @@ export default function OrderDetailScreen() {
     void customerAccountFetch<{ order: OrderDetail | null }>(CUSTOMER_ORDER_QUERY, { id })
       .then((data) => setOrder(data.order))
       .catch((error: unknown) => {
-        setNotice(error instanceof Error ? error.message : 'Unable to load order');
+        setNotice(shopperMessage(error, 'Unable to load order'));
       });
   }, [id]);
 

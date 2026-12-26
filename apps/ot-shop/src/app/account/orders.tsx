@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { CUSTOMER_ORDERS_QUERY } from '@/account/documents';
 import { customerAccountFetch } from '@/auth/customerAccountApi';
+import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
+import { shopperMessage } from '@/errors/shopperMessage';
 import { formatPrice } from '@/money/formatPrice';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/tokens';
@@ -22,16 +24,20 @@ export default function OrdersScreen() {
   const router = useRouter();
   const [orders, setOrders] = useState<OrderCard[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     void customerAccountFetch<{
       customer: { orders?: { nodes?: OrderCard[] | null } | null };
     }>(CUSTOMER_ORDERS_QUERY)
-      .then((data) => setOrders(data.customer.orders?.nodes ?? []))
+      .then((data) => {
+        setOrders(data.customer.orders?.nodes ?? []);
+        setNotice(null);
+      })
       .catch((error: unknown) => {
-        setNotice(error instanceof Error ? error.message : 'Unable to load orders');
+        setNotice(shopperMessage(error, 'Unable to load orders'));
       });
-  }, []);
+  }, [reloadKey]);
 
   return (
     <ScrollView
@@ -41,9 +47,12 @@ export default function OrdersScreen() {
     >
       <Text variant="title">Orders</Text>
       {notice ? (
-        <Text variant="body" tone="muted">
-          {notice}
-        </Text>
+        <View>
+          <Text variant="body" tone="muted">
+            {notice}
+          </Text>
+          <Button label="Retry" onPress={() => setReloadKey((value) => value + 1)} />
+        </View>
       ) : null}
       {orders.length === 0 && !notice ? (
         <Text variant="body" tone="muted">

@@ -1,8 +1,10 @@
+import * as Haptics from 'expo-haptics';
 import { Pressable, StyleSheet, type PressableProps } from 'react-native';
 
 import { Text } from '@/components/Text';
 import { useTheme } from '@/theme/ThemeProvider';
 import { brand, radii, spacing, touchTarget } from '@/theme/tokens';
+import { useReduceMotion } from '@/theme/useReduceMotion';
 
 type Props = PressableProps & {
   label: string;
@@ -10,14 +12,27 @@ type Props = PressableProps & {
   testID?: string;
 };
 
-export function Button({ label, variant = 'primary', disabled, ...rest }: Props) {
+export function Button({
+  label,
+  variant = 'primary',
+  disabled,
+  onPress,
+  ...rest
+}: Props) {
   const theme = useTheme();
+  const reduceMotion = useReduceMotion();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       disabled={disabled}
       {...rest}
+      onPress={(event) => {
+        if (variant === 'primary' && !disabled) {
+          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        }
+        onPress?.(event);
+      }}
       style={({ pressed }) => [
         styles.base,
         variant === 'primary'
@@ -25,7 +40,8 @@ export function Button({ label, variant = 'primary', disabled, ...rest }: Props)
           : variant === 'secondary'
             ? { backgroundColor: theme.surface, borderColor: theme.border }
             : { backgroundColor: 'transparent', borderColor: theme.border },
-        pressed && styles.pressed,
+        pressed && !reduceMotion ? styles.pressed : null,
+        pressed ? styles.pressedOpacity : null,
         disabled && styles.disabled,
       ]}
     >
@@ -53,6 +69,9 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   pressed: {
+    transform: [{ scale: 0.98 }],
+  },
+  pressedOpacity: {
     opacity: 0.86,
   },
   disabled: {

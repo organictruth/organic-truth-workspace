@@ -43,3 +43,7 @@ example
 /android
 
 .env
+qa-screenshots/
+artifacts/
+.bundle-budget/
+coverage/

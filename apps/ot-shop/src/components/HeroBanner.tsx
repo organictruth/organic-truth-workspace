@@ -1,9 +1,19 @@
 import { Image } from 'expo-image';
 import { Link } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { memo, useEffect, useMemo } from 'react';
+import {
+  PixelRatio,
+  Pressable,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 
+import { shopifyImageWidth } from '@/catalog/shopifyImage';
+import { HeroScrim } from '@/components/HeroScrim';
 import { Text } from '@/components/Text';
 import { mockImageByKey, mockImages } from '@/storefront/mockImages';
+import { heroScrimTextColor, type HeroScrimTone } from '@/theme/heroScrim';
 import { colors, spacing } from '@/theme/tokens';
 
 type Props = {
@@ -14,12 +24,15 @@ type Props = {
   ctaHref?: string;
   imageKey?: string;
   imageUrl?: string;
+  imageUrlLandscape?: string;
+  alt?: string;
+  scrim?: HeroScrimTone;
   fallbackImage?: { url: string; altText: string | null } | null;
   compact?: boolean;
   kind?: 'editorial' | 'early-access' | 'preview';
 };
 
-export function HeroBanner({
+export const HeroBanner = memo(function HeroBanner({
   eyebrow,
   title,
   subtitle,
@@ -27,10 +40,15 @@ export function HeroBanner({
   ctaHref = '/',
   imageKey,
   imageUrl,
+  imageUrlLandscape,
+  alt,
+  scrim = 'dark',
   fallbackImage,
   compact = false,
   kind = 'editorial',
 }: Props) {
+  const { width } = useWindowDimensions();
+  const pixelWidth = Math.round(width * PixelRatio.get());
   const resolvedEyebrow =
     eyebrow ||
     (kind === 'early-access'
@@ -39,34 +57,65 @@ export function HeroBanner({
         ? 'App preview'
         : undefined);
   const local = imageKey ? mockImageByKey[imageKey] : mockImages.hero;
-  const source = imageUrl
-    ? { uri: imageUrl }
-    : fallbackImage?.url
-      ? { uri: fallbackImage.url }
-      : local;
+  const remoteUrl =
+    (width >= 768 ? imageUrlLandscape : undefined) || imageUrl || fallbackImage?.url;
+  const sizedUrl = remoteUrl ? shopifyImageWidth(remoteUrl, pixelWidth) : undefined;
+  const source = useMemo(() => (sizedUrl ? { uri: sizedUrl } : local), [local, sizedUrl]);
+  const textColor = heroScrimTextColor(scrim);
+  const textTone = scrim === 'light' ? 'espresso' : 'ivory';
+
+  useEffect(() => {
+    if (!sizedUrl) {
+      return;
+    }
+    void Image.prefetch(sizedUrl, 'memory-disk');
+  }, [sizedUrl]);
 
   return (
     <View style={[styles.hero, compact && styles.compact]}>
-      <Image source={source} style={styles.image} contentFit="cover" />
-      <View style={styles.scrim} />
+      <Image
+        source={source}
+        placeholder={local}
+        placeholderContentFit="cover"
+        style={styles.image}
+        contentFit="cover"
+        cachePolicy="memory-disk"
+        recyclingKey={sizedUrl || imageKey || 'hero'}
+        transition={0}
+        accessibilityLabel={alt || title}
+        testID="hero-image"
+      />
+      <HeroScrim tone={scrim} />
       <View style={styles.copy}>
         {resolvedEyebrow ? (
-          <Text variant="caption" tone="ivory" style={styles.eyebrow}>
+          <Text
+            variant="caption"
+            tone={textTone}
+            style={[styles.eyebrow, { color: textColor }]}
+          >
             {resolvedEyebrow}
           </Text>
         ) : null}
-        <Text variant={compact ? 'title' : 'display'} tone="ivory">
+        <Text
+          variant={compact ? 'title' : 'display'}
+          tone={textTone}
+          heading
+          style={{ color: textColor }}
+        >
           {title}
         </Text>
         {subtitle ? (
-          <Text variant="body" tone="ivory">
+          <Text variant="body" tone={textTone} style={{ color: textColor }}>
             {subtitle}
           </Text>
         ) : null}
         {ctaLabel ? (
           <Link href={ctaHref as '/'} asChild>
-            <Pressable accessibilityRole="link" style={styles.cta}>
-              <Text variant="button" tone="ivory">
+            <Pressable
+              accessibilityRole="link"
+              style={[styles.cta, { borderBottomColor: textColor }]}
+            >
+              <Text variant="button" tone={textTone} style={{ color: textColor }}>
                 {ctaLabel}
               </Text>
             </Pressable>
@@ -75,23 +124,19 @@ export function HeroBanner({
       </View>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   hero: {
-    minHeight: 460,
+    minHeight: 520,
     justifyContent: 'flex-end',
-    backgroundColor: colors.sand,
+    backgroundColor: colors.linen,
   },
   compact: {
-    minHeight: 320,
+    minHeight: 360,
   },
   image: {
     ...StyleSheet.absoluteFill,
-  },
-  scrim: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(41, 37, 31, 0.28)',
   },
   copy: {
     padding: spacing.lg,
@@ -105,6 +150,5 @@ const styles = StyleSheet.create({
     minHeight: 44,
     justifyContent: 'center',
     borderBottomWidth: 1,
-    borderBottomColor: colors.ivory,
   },
 });

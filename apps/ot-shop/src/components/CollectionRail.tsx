@@ -22,7 +22,12 @@ export function CollectionRail({ collection }: Props) {
           {collection.title}
         </Text>
         <Link href={`/collection/${collection.handle}`} asChild>
-          <Pressable accessibilityRole="link" style={styles.seeAll}>
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel={`See all ${collection.title}`}
+            testID="see-all"
+            style={styles.seeAll}
+          >
             <Text variant="caption" tone="copper">
               See all
             </Text>
@@ -44,7 +49,7 @@ export function CollectionRail({ collection }: Props) {
 
 const styles = StyleSheet.create({
   wrap: {
-    gap: spacing.md,
+    gap: spacing.lg,
   },
   header: {
     paddingHorizontal: spacing.lg,
@@ -62,6 +67,6 @@ const styles = StyleSheet.create({
   },
   rail: {
     paddingHorizontal: spacing.lg,
-    gap: spacing.md,
+    gap: spacing.lg,
   },
 });

@@ -11,6 +11,8 @@ import {
 import { useAuth } from '@/auth/AuthProvider';
 import { customerAccountFetch } from '@/auth/customerAccountApi';
 import { isMockCatalogMode } from '@/config/env';
+import { shouldSuppressWelcome } from '@/e2e/mode';
+import bundled from '@/remoteConfig/bundled.json';
 import {
   canSeeEarlyAccess,
   filterHeroBanners,
@@ -20,6 +22,7 @@ import {
   matchesAudience,
 } from '@/remoteConfig/filter';
 import { loadRemoteConfig, REMOTE_CONFIG_CACHE_KEY } from '@/remoteConfig/load';
+import { parseRemoteConfig } from '@/remoteConfig/parse';
 import type {
   HeroBannerConfig,
   InAppMessageConfig,
@@ -43,15 +46,22 @@ type RemoteConfigContextValue = {
   dismissMessage: (id: string) => void;
 };
 
+const bundledDocument = parseRemoteConfig(bundled);
+
 const RemoteConfigContext = createContext<RemoteConfigContextValue | null>(null);
 export function RemoteConfigProvider({ children }: { children: ReactNode }) {
   const auth = useAuth();
-  const [document, setDocument] = useState<RemoteConfigDocument | null>(null);
+  const [document, setDocument] = useState<RemoteConfigDocument | null>(bundledDocument);
   const [source, setSource] = useState('bundled');
   const [dismissed, setDismissed] = useState<string[]>([]);
   const [tags, setTags] = useState<string[]>([]);
   const signedIn = Boolean(auth.session);
-  const now = useMemo(() => new Date(), []);
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -111,17 +121,26 @@ export function RemoteConfigProvider({ children }: { children: ReactNode }) {
       perks: document
         ? filterPerkBanners(document.perkBanners, now, signedIn, customerTags)
         : [],
-      message: messages[0] ?? null,
+      message: shouldSuppressWelcome() ? null : (messages[0] ?? null),
       seasonalTab: (() => {
-        const campaigns = (document?.seasonalTabs ?? []).filter(
+        const bundledTabs = bundledDocument?.seasonalTabs ?? [];
+        const campaigns = (document?.seasonalTabs ?? bundledTabs).filter(
           (campaign) =>
             !campaign.audience || matchesAudience(campaign.audience, signedIn),
         );
         const resolved = resolveSeasonalTab(now, campaigns);
+        const bundledActive = resolveSeasonalTab(now, bundledTabs);
+        const fallbackCollectionHandle = isMockCatalogMode()
+          ? bundledActive.collectionHandle
+          : bundledActive.liveCollectionHandle || bundledActive.collectionHandle;
         if (!isMockCatalogMode() && resolved.liveCollectionHandle) {
-          return { ...resolved, collectionHandle: resolved.liveCollectionHandle };
+          return {
+            ...resolved,
+            collectionHandle: resolved.liveCollectionHandle,
+            fallbackCollectionHandle,
+          };
         }
-        return resolved;
+        return { ...resolved, fallbackCollectionHandle };
       })(),
       dismissMessage: (id: string) => {
         setDismissed((current) => {

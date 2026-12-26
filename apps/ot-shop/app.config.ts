@@ -1,25 +1,59 @@
 import type { ExpoConfig } from 'expo/config';
 
+const easBuild = process.env.EAS_BUILD === 'true' || process.env.EAS_BUILD === '1';
+if (
+  easBuild &&
+  process.env.EAS_BUILD_PROFILE === 'production' &&
+  !process.env.EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN?.trim()
+) {
+  throw new Error(
+    'EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN is required for production builds so Storefront can read app_remote_config.',
+  );
+}
+
 const AUTH_SCHEME = 'shop.81841127734.app';
+const freeAppleTeam =
+  process.env.OT_FREE_APPLE_TEAM === '1' ||
+  process.env.EXPO_PUBLIC_OT_FREE_APPLE_TEAM === '1';
 
 const config: ExpoConfig = {
   name: 'Organic Truth',
   slug: 'ot-shop',
-  version: '1.0.0',
+  version: '0.7.1',
   orientation: 'portrait',
-  icon: './assets/brand/app-icon-ivory.png',
+  icon: './assets/brand/ios-appstore-1024.png',
   scheme: AUTH_SCHEME,
   userInterfaceStyle: 'automatic',
   ios: {
     supportsTablet: true,
     bundleIdentifier: 'shop.organictruth.app',
+    buildNumber: '21',
+    icon: './assets/brand/AppIcon.icon',
+    associatedDomains: freeAppleTeam ? [] : undefined,
+    infoPlist: {
+      NSCameraUsageDescription:
+        'Organic Truth uses the camera to scan product barcodes and open the matching piece.',
+      NSUserNotificationsUsageDescription:
+        'Organic Truth uses notifications for order updates, drops, and seasonal notes.',
+    },
+    privacyManifests: {
+      NSPrivacyTracking: false,
+      NSPrivacyAccessedAPITypes: [
+        {
+          NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryUserDefaults',
+          NSPrivacyAccessedAPITypeReasons: ['CA92.1'],
+        },
+      ],
+    },
   },
   android: {
     package: 'shop.organictruth.app',
+    versionCode: 21,
     scheme: AUTH_SCHEME,
     adaptiveIcon: {
-      backgroundColor: '#FAF7F2',
-      foregroundImage: './assets/brand/app-icon-foreground.png',
+      backgroundColor: '#FFFFFF',
+      foregroundImage: './assets/brand/android-adaptive-foreground.png',
+      monochromeImage: './assets/brand/android-monochrome.png',
     },
     predictiveBackGestureEnabled: true,
     permissions: ['android.permission.POST_NOTIFICATIONS'],
@@ -32,6 +66,18 @@ const config: ExpoConfig = {
             scheme: AUTH_SCHEME,
             host: 'callback',
           },
+          {
+            scheme: AUTH_SCHEME,
+            host: 'product',
+          },
+          {
+            scheme: AUTH_SCHEME,
+            host: 'collection',
+          },
+          {
+            scheme: AUTH_SCHEME,
+            host: 'seasonal',
+          },
         ],
       },
     ],
@@ -42,11 +88,14 @@ const config: ExpoConfig = {
   },
   plugins: [
     'expo-router',
+    './plugins/withEarlyDeepLink.js',
+    'expo-dev-client',
     'expo-secure-store',
     [
       'expo-notifications',
       {
         color: '#8A4526',
+        enableRemoteNotifications: !freeAppleTeam,
       },
     ],
     [
@@ -62,12 +111,28 @@ const config: ExpoConfig = {
     [
       'expo-splash-screen',
       {
-        backgroundColor: '#FAF7F2',
-        image: './assets/brand/logo-gold-fire-o-900w.png',
-        imageWidth: 220,
+        backgroundColor: '#FFFFFF',
+        image: './assets/brand/splash-logo.png',
+        imageWidth: 240,
+        dark: {
+          backgroundColor: '#29251F',
+          image: './assets/brand/splash-logo.png',
+        },
+        android: {
+          image: './assets/brand/splash-android.png',
+          imageWidth: 288,
+          backgroundColor: '#FFFFFF',
+          dark: {
+            image: './assets/brand/splash-android.png',
+            backgroundColor: '#29251F',
+          },
+        },
       },
     ],
   ],
+  extra: {
+    freeAppleTeam,
+  },
   experiments: {
     typedRoutes: true,
     reactCompiler: true,

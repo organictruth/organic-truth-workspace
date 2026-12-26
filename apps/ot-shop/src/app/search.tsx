@@ -15,6 +15,7 @@ import { ProductCard } from '@/components/ProductCard';
 import { Skeleton } from '@/components/Skeleton';
 import { SortChips } from '@/components/SortChips';
 import { Text } from '@/components/Text';
+import { shopperMessage } from '@/errors/shopperMessage';
 import {
   clearRecentSearches,
   loadRecentSearches,
@@ -42,8 +43,9 @@ export default function SearchScreen() {
   const theme = useTheme();
   const { width } = useWindowDimensions();
   const columns = width >= 768 ? 3 : 2;
+  const contentWidth = Math.min(width, 960);
   const cardWidth = Math.floor(
-    (Math.min(width, 960) - spacing.lg * 2 - spacing.md * (columns - 1)) / columns,
+    (contentWidth - spacing.lg * 2 - spacing.lg * (columns - 1)) / columns,
   );
 
   const [query, setQuery] = useState('');
@@ -55,6 +57,7 @@ export default function SearchScreen() {
   });
   const [recent, setRecent] = useState<string[]>([]);
   const [searched, setSearched] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [modeNotice, setModeNotice] = useState<string | null>(null);
@@ -93,8 +96,10 @@ export default function SearchScreen() {
         setPage(null);
         setSearched(false);
         setLoading(false);
+        setSearchError(null);
         return Promise.resolve();
       }
+      setSearchError(null);
       return getStorefrontClient()
         .search(trimmed, {
           after,
@@ -115,13 +120,9 @@ export default function SearchScreen() {
           }
           return undefined;
         })
-        .catch(() => {
+        .catch((error: unknown) => {
+          setSearchError(shopperMessage(error, 'Search failed'));
           setProducts([]);
-          setPage({
-            products: [],
-            filters: [],
-            pageInfo: { hasNextPage: false, endCursor: null },
-          });
           setSearched(true);
         })
         .finally(() => setLoading(false));
@@ -275,7 +276,15 @@ export default function SearchScreen() {
 
         {loading ? <Skeleton height={24} width="40%" /> : null}
 
-        {searched && !loading && products.length === 0 ? (
+        {searchError ? (
+          <View style={styles.block}>
+            <Text variant="body" tone="muted">
+              Search could not load. Try again.
+            </Text>
+            <Button label="Retry" onPress={() => runSearch(query)} />
+          </View>
+        ) : null}
+        {searched && !loading && !searchError && products.length === 0 ? (
           <View style={styles.block} testID="search-no-results">
             <Text variant="body" tone="muted">
               No pieces matched that search.
@@ -300,6 +309,7 @@ export default function SearchScreen() {
       recent,
       router,
       runSearch,
+      searchError,
       searched,
       selectedFilterIds,
       sort,
@@ -312,6 +322,8 @@ export default function SearchScreen() {
   return (
     <FlatList
       testID="search-screen"
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       style={[styles.safe, { backgroundColor: theme.background }]}
       data={searched ? products : []}
       key={columns}
@@ -352,7 +364,14 @@ export default function SearchScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
+  content: {
+    padding: spacing.lg,
+    gap: spacing.md,
+    paddingBottom: spacing.xxl,
+    width: '100%',
+    maxWidth: 960,
+    alignSelf: 'center',
+  },
   header: { gap: spacing.md, marginBottom: spacing.md },
   input: {
     minHeight: 48,
@@ -363,6 +382,6 @@ const styles = StyleSheet.create({
   modes: { gap: spacing.sm },
   block: { gap: spacing.sm },
   recent: { minHeight: 44, justifyContent: 'center' },
-  row: { gap: spacing.md },
+  row: { gap: spacing.lg },
   footer: { paddingVertical: spacing.md },
 });

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Text';
+import { isFreeAppleTeam } from '@/config/env';
 import {
   DEFAULT_PUSH_PREFERENCES,
   loadPushPreferences,
@@ -48,24 +49,31 @@ export default function NotificationSettingsScreen() {
         value={prefs.seasonal}
         onPress={() => toggle('seasonal')}
       />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Allow notifications"
-        onPress={() => {
-          void registerPushToken().then((token) => {
-            setNotice(
-              token
-                ? 'Notifications are on for this device.'
-                : 'Notifications stay off until permission and an Expo project ID are available.',
-            );
-          });
-        }}
-        style={styles.row}
-      >
-        <Text variant="body" tone="copper">
-          Allow notifications
+      {isFreeAppleTeam() ? (
+        <Text variant="bodySmall" tone="muted">
+          This free Apple team build cannot receive remote notifications. Checkout and
+          browsing still work.
         </Text>
-      </Pressable>
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Allow notifications"
+          onPress={() => {
+            void registerPushToken().then((token) => {
+              setNotice(
+                token
+                  ? 'Notifications are on for this device.'
+                  : 'Notifications stay off until permission and an Expo project ID are available.',
+              );
+            });
+          }}
+          style={styles.row}
+        >
+          <Text variant="body" tone="copper">
+            Allow notifications
+          </Text>
+        </Pressable>
+      )}
       {notice ? (
         <Text variant="bodySmall" tone="muted">
           {notice}

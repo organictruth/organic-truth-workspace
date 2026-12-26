@@ -5,7 +5,7 @@ import {
 import type { ReactNode } from 'react';
 
 import { useAuth } from '@/auth/AuthProvider';
-import { env, SHOPIFY_STORE_DOMAIN } from '@/config/env';
+import { env, isFreeAppleTeam, SHOPIFY_STORE_DOMAIN } from '@/config/env';
 
 export function CheckoutProvider({ children }: { children: ReactNode }) {
   const auth = useAuth();
@@ -16,14 +16,18 @@ export function CheckoutProvider({ children }: { children: ReactNode }) {
           storefrontDomain: env.storeDomain || SHOPIFY_STORE_DOMAIN,
           storefrontAccessToken: env.storefrontToken,
           customer: auth.session ? { accessToken: auth.session.accessToken } : undefined,
-          wallets: env.applePayMerchantId
-            ? {
-                applePay: {
-                  merchantIdentifier: env.applePayMerchantId,
-                  contactFields: [ApplePayContactField.email, ApplePayContactField.phone],
-                },
-              }
-            : undefined,
+          wallets:
+            env.applePayMerchantId && !isFreeAppleTeam()
+              ? {
+                  applePay: {
+                    merchantIdentifier: env.applePayMerchantId,
+                    contactFields: [
+                      ApplePayContactField.email,
+                      ApplePayContactField.phone,
+                    ],
+                  },
+                }
+              : undefined,
         },
       }
     : { preloading: true };

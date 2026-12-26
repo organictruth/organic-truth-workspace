@@ -1,13 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { useBag } from '@/bag/BagProvider';
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
-import { SUPPORT_EMAIL } from '@/config/links';
+import { env } from '@/config/env';
+import { bottomSafePadding } from '@/layout/safeArea';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/tokens';
 import { useWishlist } from '@/wishlist/WishlistProvider';
@@ -20,10 +22,19 @@ export default function DeleteAccountScreen() {
   const wishlist = useWishlist();
   const router = useRouter();
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const [notice, setNotice] = useState<string | null>(null);
 
   return (
-    <View style={[styles.screen, { backgroundColor: theme.background }]}>
+    <View
+      style={[
+        styles.screen,
+        {
+          backgroundColor: theme.background,
+          paddingBottom: bottomSafePadding(insets.bottom, spacing.lg),
+        },
+      ]}
+    >
       <Text variant="title">Delete account</Text>
       <Text variant="body" tone="muted">
         Shopify does not offer a customer delete mutation. Confirming records a deletion
@@ -49,7 +60,7 @@ export default function DeleteAccountScreen() {
               customerId: auth.session.customerId,
               email: auth.session.email,
               requestedAt: new Date().toISOString(),
-              supportEmail: SUPPORT_EMAIL,
+              supportEmail: env.supportEmail,
             }),
           )
             .then(() => wishlist.clear())

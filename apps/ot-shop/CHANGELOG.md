@@ -2,6 +2,13 @@
 
 Every user-facing change bumps `version` in `app.config.ts` and `package.json`, and the iOS build number and Android `versionCode`.
 
+## 0.6.6 — Android deep links and splash
+
+- A deep link that arrives while the app is still starting is buffered and opened after the router mounts.
+- Deep-link Maestro flows wait for Shop before opening the link. Checkout close accepts both Close and Close Checkout.
+- The Android splash uses a padded full logo so the lettering stays inside the Android 12 safe circle. iOS splash is unchanged.
+- `npm run snapshots -- --out <dir>` can write screenshots outside the repo.
+
 ## 0.6.5 — hero timing and dark icon check
 
 - The welcome-sheet launch check no longer refreshes remote config, so it does not redraw the Shop hero.

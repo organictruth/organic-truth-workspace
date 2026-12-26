@@ -5,6 +5,10 @@ appId: shop.organictruth.app
     arguments:
       otE2E: true
       otShowPushPrompt: true
+- extendedWaitUntil:
+    visible:
+      id: shop-screen
+    timeout: 20000
 - openLink: 'shop.81841127734.app://product/botanical-soap-bar-set'
 - extendedWaitUntil:
     visible:

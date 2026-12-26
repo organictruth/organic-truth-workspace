@@ -209,6 +209,11 @@ def main() -> None:
     splash = fit_height(mark, 900)
     splash.save(BRAND / "splash-logo.png")
 
+    # Android 12+ splash icon: 288 dp canvas, 192 dp visible circle.
+    android_splash = Image.new("RGBA", (1152, 1152), (0, 0, 0, 0))
+    paste_centered(android_splash, fit_safe_zone(mark, 1152, 0.32))
+    android_splash.save(BRAND / "splash-android.png")
+
     compose_height(mark, WHITE, 48, 0.86).convert("RGB").save(BRAND / "favicon.png")
 
     write_icon_bundle(mark)

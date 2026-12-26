@@ -70,6 +70,12 @@ Each flow launches with `clearState: true` and `arguments.otE2E: true`. That hid
 
 Maestro finds a USB Android phone automatically when USB debugging is on. The app must already be installed.
 
+Deep-link flows wait for `shop-screen` before `openLink`. The app also buffers a link that arrives while it is still starting.
+
+Themed icons: on a real Pixel, open Wallpaper & style, then Themed icons or Minimal, and confirm Organic Truth becomes a single-color mark. The adaptive icon XML includes a `<monochrome>` layer. A headless Pixel emulator on API 37 left this app full-color while Google apps changed, so confirm the result on a physical Pixel before treating that emulator result as a packaging failure.
+
+`npm run snapshots -- --out /path/outside/the/repo` writes the copied screenshots outside the repository.
+
 8. Collect screenshots for visual review. Nothing is uploaded:
 
 ```bash

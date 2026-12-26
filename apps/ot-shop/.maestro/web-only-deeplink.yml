@@ -4,6 +4,10 @@ appId: shop.organictruth.app
     clearState: true
     arguments:
       otE2E: true
+- extendedWaitUntil:
+    visible:
+      id: shop-screen
+    timeout: 20000
 - openLink: 'shop.81841127734.app://product/nursing-hoodie-zip-waffle-knit'
 - extendedWaitUntil:
     visible: Available on organictruth.shop

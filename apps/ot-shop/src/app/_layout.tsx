@@ -10,7 +10,7 @@ import {
 } from '@expo-google-fonts/instrument-sans';
 import { useFonts } from 'expo-font';
 import { Image } from 'expo-image';
-import { Stack } from 'expo-router';
+import { Stack, usePathname, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -26,6 +26,11 @@ import { env } from '@/config/env';
 import { warnIfStorefrontTokenMissing } from '@/config/storefrontToken';
 import { shouldSuppressWelcome } from '@/e2e/mode';
 import { isShopperDeepLink } from '@/linking/deepLink';
+import {
+  bufferEarlyLink,
+  replayEarlyLinks,
+  routeFromDeepLink,
+} from '@/linking/earlyLinks';
 import { initSentry } from '@/monitoring/sentry';
 import { PushNotificationBridge } from '@/notifications/PushNotificationBridge';
 import {
@@ -40,6 +45,13 @@ warnIfStorefrontTokenMissing(env.storefrontToken, __DEV__);
 
 SplashScreen.preventAutoHideAsync();
 
+Linking.addEventListener('url', ({ url }) => {
+  bufferEarlyLink(url);
+});
+void Linking.getInitialURL().then((url) => {
+  bufferEarlyLink(url);
+});
+
 export const unstable_settings = {
   initialRouteName: '(tabs)',
 };
@@ -48,6 +60,8 @@ function RootNavigator() {
   const remote = useRemoteConfig();
   const theme = useTheme();
   const scheme = useColorScheme();
+  const router = useRouter();
+  const pathname = usePathname();
   const [launchChecked, setLaunchChecked] = useState(false);
   const [deepLinkLaunch, setDeepLinkLaunch] = useState(false);
 
@@ -73,6 +87,22 @@ function RootNavigator() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      replayEarlyLinks((url) => {
+        const href = routeFromDeepLink(url);
+        if (!href) {
+          return;
+        }
+        if (pathname === href || pathname.startsWith(`${href}/`)) {
+          return;
+        }
+        router.push(href as '/');
+      });
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [pathname, router]);
 
   const message =
     !launchChecked || deepLinkLaunch || shouldSuppressWelcome() ? null : remote.message;

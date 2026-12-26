@@ -119,6 +119,7 @@ expectFile('assets/brand/ios-icon-tinted-1024.png', 1024, 1024);
 expectFile('assets/brand/android-adaptive-foreground.png', 432, 432);
 expectFile('assets/brand/android-monochrome.png', 432, 432);
 expectFile('assets/brand/splash-logo.png', 720, 900);
+expectFile('assets/brand/splash-android.png', 1152, 1152);
 
 const iconJson = join(root, 'assets/brand/AppIcon.icon/icon.json');
 const iconLayer = join(root, 'assets/brand/AppIcon.icon/Assets/logo.png');
@@ -157,6 +158,36 @@ if (existsSync(foregroundPath)) {
     if (outside > 0) {
       failures.push(
         `Android adaptive foreground has ${outside} pixels outside the 66% safe-zone circle`,
+      );
+    }
+  }
+}
+
+const splashAndroidPath = join(root, 'assets/brand/splash-android.png');
+if (existsSync(splashAndroidPath)) {
+  const png = readPng(splashAndroidPath);
+  if (png.colorType !== 6) {
+    failures.push('Android splash asset must be RGBA');
+  } else {
+    const { pixels } = decodeRgba(png);
+    const cx = (png.width - 1) / 2;
+    const cy = (png.height - 1) / 2;
+    const radius = png.width * (192 / 288 / 2);
+    let outside = 0;
+    for (let y = 0; y < png.height; y += 1) {
+      for (let x = 0; x < png.width; x += 1) {
+        const alpha = pixels[(y * png.width + x) * 4 + 3];
+        if (alpha < 16) continue;
+        const dx = x - cx;
+        const dy = y - cy;
+        if (dx * dx + dy * dy > radius * radius) {
+          outside += 1;
+        }
+      }
+    }
+    if (outside > 0) {
+      failures.push(
+        `Android splash asset has ${outside} pixels outside the 192 dp safe circle`,
       );
     }
   }

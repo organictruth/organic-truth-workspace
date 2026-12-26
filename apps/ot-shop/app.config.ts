@@ -19,7 +19,7 @@ const freeAppleTeam =
 const config: ExpoConfig = {
   name: 'Organic Truth',
   slug: 'ot-shop',
-  version: '0.6.5',
+  version: '0.6.6',
   orientation: 'portrait',
   icon: './assets/brand/ios-appstore-1024.png',
   scheme: AUTH_SCHEME,
@@ -27,7 +27,7 @@ const config: ExpoConfig = {
   ios: {
     supportsTablet: true,
     bundleIdentifier: 'shop.organictruth.app',
-    buildNumber: '11',
+    buildNumber: '12',
     icon: './assets/brand/AppIcon.icon',
     associatedDomains: freeAppleTeam ? [] : undefined,
     infoPlist: {
@@ -48,7 +48,7 @@ const config: ExpoConfig = {
   },
   android: {
     package: 'shop.organictruth.app',
-    versionCode: 11,
+    versionCode: 12,
     scheme: AUTH_SCHEME,
     adaptiveIcon: {
       backgroundColor: '#FFFFFF',
@@ -116,6 +116,15 @@ const config: ExpoConfig = {
         dark: {
           backgroundColor: '#29251F',
           image: './assets/brand/splash-logo.png',
+        },
+        android: {
+          image: './assets/brand/splash-android.png',
+          imageWidth: 288,
+          backgroundColor: '#FFFFFF',
+          dark: {
+            image: './assets/brand/splash-android.png',
+            backgroundColor: '#29251F',
+          },
         },
       },
     ],

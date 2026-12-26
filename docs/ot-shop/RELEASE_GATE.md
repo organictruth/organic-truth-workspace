@@ -65,7 +65,7 @@ Do not claim the account is gone until Shopify erasure completes.
 | Item | Status | Evidence |
 | --- | --- | --- |
 | Strict validation | pass | `npm run validate:strict` runs `tsc --noEmit`, ESLint with `--max-warnings 0`, Prettier, Jest coverage thresholds, `expo-doctor`, Expo config sanity, the JS bundle-size budget, WCAG contrast tests, and the UI copy check. CI runs this command. |
-| Version and changelog | pass | App version is `0.6.5`, iOS build number `11`, Android `versionCode` 11. See [`../../apps/ot-shop/CHANGELOG.md`](../../apps/ot-shop/CHANGELOG.md). |
+| Version and changelog | pass | App version is `0.6.6`, iOS build number `12`, Android `versionCode` 12. See [`../../apps/ot-shop/CHANGELOG.md`](../../apps/ot-shop/CHANGELOG.md). |
 | App icon set | pass | Matthew approved and locked the full-logo-on-white icon set: iOS light, dark, clear, and tinted; Android adaptive and themed; white splash. `__tests__/lockedIcons.test.ts` checks the SHA-256 of the master and generated files. On iOS 26 and later, `simctl ui appearance dark` changes the system appearance and does not by itself switch the Home Screen icon. Verify the dark icon from Home Screen, Edit, Customize, Dark. Auto follows Dark Mode. |
 | Locked identifiers | fail | Proposed and locked in code: bundle ID and Android package `shop.organictruth.app`, URL scheme `shop.81841127734.app`. `__tests__/lockedIdentifiers.test.ts` fails if `app.config.ts` changes them. Locked pending Matthew's final yes before first store submission. |
 | Version snapshots | fail | `docs/ot-shop/v0.6.1/` holds the 12 iPhone 17 screenshots from the `0.6.1` Mac run. `docs/ot-shop/v0.6.2/` is waiting for that run's screenshots. |

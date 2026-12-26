@@ -8,6 +8,7 @@
  *   node scripts/snapshots.mjs
  *   node scripts/snapshots.mjs --artifact path/to/OrganicTruth.app
  *   node scripts/snapshots.mjs --from qa-screenshots/latest
+ *   node scripts/snapshots.mjs --out /tmp/ot-shop-snapshots
  */
 
 import { spawnSync } from 'node:child_process';
@@ -24,7 +25,11 @@ import { basename, join } from 'node:path';
 
 const root = process.cwd();
 const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
-const snapshotDir = join(root, '..', '..', 'docs', 'ot-shop', `v${version}`);
+const outIndex = process.argv.indexOf('--out');
+const snapshotDir =
+  outIndex >= 0 && process.argv[outIndex + 1]
+    ? process.argv[outIndex + 1]
+    : join(root, '..', '..', 'docs', 'ot-shop', `v${version}`);
 const fromIndex = process.argv.indexOf('--from');
 const artifactIndex = process.argv.indexOf('--artifact');
 

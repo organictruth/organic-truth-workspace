@@ -1,0 +1,36 @@
+appId: shop.organictruth.app
+---
+- launchApp:
+    clearState: true
+    arguments:
+      otE2E: true
+- extendedWaitUntil:
+    visible:
+      id: shop-search-field
+    timeout: 20000
+- tapOn:
+    id: shop-search-field
+- extendedWaitUntil:
+    visible:
+      id: search-input
+    timeout: 15000
+- tapOn:
+    id: search-input
+- inputText: soap
+- tapOn:
+    id: search-submit
+- extendedWaitUntil:
+    visible:
+      id: search-sort
+    timeout: 20000
+- tapOn:
+    id: search-input
+- eraseText
+- inputText: xyzzyqqq
+- tapOn:
+    id: search-submit
+- extendedWaitUntil:
+    visible:
+      id: search-no-results
+    timeout: 20000
+- takeScreenshot: search

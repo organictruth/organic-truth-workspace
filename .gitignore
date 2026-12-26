@@ -1,3 +1,11 @@
+# UX study screenshots — never commit or ship
+refs/
+docs/ot-shop/refs/
+
+# local env
+apps/ot-shop/.env
+apps/ot-shop/.env.local
+
 __pycache__/
 *.py[cod]
 .pytest_cache/

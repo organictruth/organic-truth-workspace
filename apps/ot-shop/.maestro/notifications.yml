@@ -1,0 +1,12 @@
+appId: shop.organictruth.app
+---
+- launchApp:
+    clearState: true
+    arguments:
+      otE2E: true
+- tapOn:
+    id: tab-account
+- assertVisible:
+    id: sign-in-button
+- assertNotVisible: Allow notifications
+- takeScreenshot: notifications

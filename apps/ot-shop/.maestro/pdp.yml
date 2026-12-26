@@ -1,0 +1,20 @@
+appId: shop.organictruth.app
+---
+- launchApp:
+    clearState: true
+    arguments:
+      otE2E: true
+- extendedWaitUntil:
+    visible:
+      id: shop-screen
+    timeout: 20000
+- openLink: 'shop.81841127734.app://product/botanical-soap-bar-set'
+- extendedWaitUntil:
+    visible:
+      id: product-screen
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: add-to-bag
+    timeout: 20000
+- takeScreenshot: pdp

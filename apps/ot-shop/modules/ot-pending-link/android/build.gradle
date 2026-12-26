@@ -1,0 +1,18 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'shop.organictruth.app'
+version = '0.7.2'
+
+android {
+  namespace "expo.modules.otpendinglink"
+  defaultConfig {
+    versionCode 1
+    versionName "0.7.2"
+  }
+  lintOptions {
+    abortOnError false
+  }
+}

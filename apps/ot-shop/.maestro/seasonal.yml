@@ -1,0 +1,13 @@
+appId: shop.organictruth.app
+---
+- launchApp:
+    clearState: true
+    arguments:
+      otE2E: true
+- tapOn:
+    id: tab-seasonal
+- extendedWaitUntil:
+    visible:
+      id: seasonal-screen
+    timeout: 20000
+- takeScreenshot: seasonal

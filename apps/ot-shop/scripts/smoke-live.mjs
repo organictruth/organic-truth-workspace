@@ -146,11 +146,17 @@ async function main() {
   const search = await storefront(
     `query Search($query: String!) {
       search(query: $query, first: 5, types: PRODUCT) {
-        nodes { ... on Product { handle title } }
+        nodes { ... on Product { handle title tags } }
       }
     }`,
-    { query: 'soap' },
+    { query: "soap -tag:'channel:os-only'" },
   );
+  const leaked = search.search.nodes.filter((node) =>
+    (node.tags ?? []).includes('channel:os-only'),
+  );
+  if (leaked.length) {
+    throw new Error('Search returned a web-only product');
+  }
   console.log(
     `search "soap": ${search.search.nodes
       .map((node) => node.handle)

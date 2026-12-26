@@ -30,6 +30,8 @@ export const env = {
     'app_remote_config',
   remoteConfigMetaobjectHandle:
     readPublic(process.env.EXPO_PUBLIC_REMOTE_CONFIG_METAOBJECT_HANDLE) || 'current',
+  webOnlyProductTag:
+    readPublic(process.env.EXPO_PUBLIC_WEB_ONLY_PRODUCT_TAG) || 'channel:os-only',
 };
 
 export function isProductionBuild(): boolean {

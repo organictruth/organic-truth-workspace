@@ -8,7 +8,9 @@ cp .env.example .env
 npx expo start
 ```
 
-The default catalog mode is **live**. Set `EXPO_PUBLIC_CATALOG_MODE=mock` for the labeled example-product fallback.
+The default catalog mode is **live**. The live app channel currently returns 1,965 products, all available for sale, and 194 collections. Set `EXPO_PUBLIC_CATALOG_MODE=mock` for the labeled example-product fallback.
+
+Products tagged `channel:os-only` stay on the website. The tag is `EXPO_PUBLIC_WEB_ONLY_PRODUCT_TAG`. The app excludes them from listings and shows an organictruth.shop handoff if someone opens one by deep link.
 
 Storefront catalog reads currently work tokenless on this shop. Add the public token when you have it in gitignored `.env` or EAS env.
 

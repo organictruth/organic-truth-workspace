@@ -1,6 +1,7 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
+  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,13 +15,14 @@ import { CatalogImage } from '@/components/CatalogImage';
 import { Price } from '@/components/Price';
 import { Text } from '@/components/Text';
 import { getStorefrontClient } from '@/storefront/client';
-import type { ProductDetail, ProductVariant } from '@/storefront/types';
+import type { ProductLookup, ProductVariant } from '@/storefront/types';
 import { colors, radii, spacing } from '@/theme/tokens';
 
 export default function ProductScreen() {
   const { handle } = useLocalSearchParams<{ handle: string }>();
+  const router = useRouter();
   const bag = useBag();
-  const [product, setProduct] = useState<ProductDetail | null>(null);
+  const [lookup, setLookup] = useState<ProductLookup | null>(null);
   const [variantId, setVariantId] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
   const { width } = useWindowDimensions();
@@ -32,17 +34,21 @@ export default function ProductScreen() {
     void getStorefrontClient()
       .getProduct(handle)
       .then((data) => {
-        setProduct(data);
-        setVariantId(data?.variants[0]?.id ?? null);
+        setLookup(data);
+        setVariantId(
+          data.status === 'available' ? (data.product.variants[0]?.id ?? null) : null,
+        );
       });
   }, [handle]);
 
+  const product = lookup?.status === 'available' ? lookup.product : null;
   const variant: ProductVariant | undefined = useMemo(
     () => product?.variants.find((item) => item.id === variantId) ?? product?.variants[0],
     [product, variantId],
   );
+  const availableProduct = product;
 
-  if (!product) {
+  if (!lookup) {
     return (
       <View style={styles.safe}>
         <Text variant="body" tone="muted" style={styles.pad}>
@@ -52,25 +58,67 @@ export default function ProductScreen() {
     );
   }
 
+  if (lookup.status === 'missing') {
+    return (
+      <View style={styles.safe}>
+        <Text variant="body" tone="muted" style={styles.pad}>
+          This piece is not available in the app.
+        </Text>
+      </View>
+    );
+  }
+
+  if (lookup.status === 'web-only') {
+    return (
+      <View style={styles.safe}>
+        <View style={styles.pad}>
+          <Text variant="title">{lookup.title}</Text>
+          <Text variant="body" tone="muted">
+            Available on organictruth.shop
+          </Text>
+          <Button
+            label="View on organictruth.shop"
+            onPress={() => {
+              void Linking.openURL(lookup.storeUrl);
+            }}
+          />
+          <Button
+            label="Back to shop"
+            variant="secondary"
+            onPress={() => {
+              router.replace('/');
+            }}
+          />
+        </View>
+      </View>
+    );
+  }
+
+  if (!availableProduct) {
+    return null;
+  }
+
   return (
     <View style={styles.safe}>
       <ScrollView style={styles.safe} contentContainerStyle={styles.content}>
         <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}>
-          {(product.images.length > 0 ? product.images : [null]).map((image, index) => (
-            <CatalogImage
-              key={`${image?.url ?? 'missing'}-${index}`}
-              image={image}
-              style={{ width, height: Math.round(width * 0.95) }}
-              accessibilityLabel={image?.altText ?? product.title}
-            />
-          ))}
+          {(availableProduct.images.length > 0 ? availableProduct.images : [null]).map(
+            (image, index) => (
+              <CatalogImage
+                key={`${image?.url ?? 'missing'}-${index}`}
+                image={image}
+                style={{ width, height: Math.round(width * 0.95) }}
+                accessibilityLabel={image?.altText ?? availableProduct.title}
+              />
+            ),
+          )}
         </ScrollView>
         <View style={styles.pad}>
-          <Text variant="title">{product.title}</Text>
+          <Text variant="title">{availableProduct.title}</Text>
           {variant ? (
             <Price price={variant.price} compareAtPrice={variant.compareAtPrice} />
           ) : null}
-          {product.options
+          {availableProduct.options
             .filter((option) => option.name !== 'Title')
             .map((option) => (
               <View key={option.name} style={styles.optionBlock}>
@@ -79,7 +127,7 @@ export default function ProductScreen() {
                 </Text>
                 <View style={styles.options}>
                   {option.values.map((value) => {
-                    const match = product.variants.find((item) =>
+                    const match = availableProduct.variants.find((item) =>
                       item.selectedOptions.some(
                         (selected) =>
                           selected.name === option.name && selected.value === value,
@@ -105,7 +153,7 @@ export default function ProductScreen() {
               </View>
             ))}
           <Text variant="body" tone="muted">
-            {product.description}
+            {availableProduct.description}
           </Text>
         </View>
       </ScrollView>
@@ -120,11 +168,11 @@ export default function ProductScreen() {
             }
             bag.addItem({
               variantId: variant.id,
-              productHandle: product.handle,
-              title: product.title,
+              productHandle: availableProduct.handle,
+              title: availableProduct.title,
               variantTitle: variant.title,
               price: variant.price,
-              image: product.image,
+              image: availableProduct.image,
             });
             setAdded(true);
           }}

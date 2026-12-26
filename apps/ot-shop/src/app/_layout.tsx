@@ -40,7 +40,7 @@ function RootNavigator() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="product/[handle]" options={{ title: '' }} />
+        <Stack.Screen name="product/[handle]" options={{ title: 'Product' }} />
         <Stack.Screen name="collection/[handle]" options={{ title: '' }} />
         <Stack.Screen name="search" options={{ title: 'Search' }} />
       </Stack>

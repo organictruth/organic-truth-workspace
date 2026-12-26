@@ -34,7 +34,7 @@ docs/ot-shop/              Product and engineering docs
 1. `src/config/env.ts` reads `EXPO_PUBLIC_*` values.
 2. `getStorefrontClient()` uses the live Storefront adapter by default. Set `EXPO_PUBLIC_CATALOG_MODE=mock` for the example-catalog fallback. A public Storefront token is sent when present; tokenless catalog reads are used otherwise.
 3. Both adapters implement `StorefrontClient`: shop home, collection, product, search.
-4. GraphQL responses pass through `src/storefront/mapper.ts` into UI models.
+4. GraphQL responses pass through `src/storefront/mapper.ts` into UI models. Products tagged with `EXPO_PUBLIC_WEB_ONLY_PRODUCT_TAG` (`channel:os-only`) are excluded server-side where the Storefront API allows it, and again in the mapper.
 5. Remote config loads independently and drives hero banners, the promo strip, in-app messages, the seasonal tab, and experiment flags. See [`UX_SPEC.md`](./UX_SPEC.md) for navigation and Shop chrome.
 6. Bag and wishlist are local React stores in week 1. Cart mutations and checkout come later.
 

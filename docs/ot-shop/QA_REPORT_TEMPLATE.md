@@ -7,7 +7,7 @@ Use this before any TestFlight or store submission. Attach screenshots or record
 | Date | |
 | Build / commit | |
 | Tester | |
-| Devices | iPhone model + iOS; iPad model + iPadOS |
+| Devices | iPhone + iOS; iPad + iPadOS; small Android phone; large Android phone; Android tablet |
 | Catalog mode | live |
 | Result | pass / fail |
 

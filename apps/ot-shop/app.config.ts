@@ -1,12 +1,14 @@
 import type { ExpoConfig } from 'expo/config';
 
+const AUTH_SCHEME = 'shop.81841127734.app';
+
 const config: ExpoConfig = {
   name: 'Organic Truth',
   slug: 'ot-shop',
   version: '1.0.0',
   orientation: 'portrait',
   icon: './assets/brand/app-icon-ivory.png',
-  scheme: 'shop.81841127734.app',
+  scheme: AUTH_SCHEME,
   userInterfaceStyle: 'light',
   ios: {
     supportsTablet: true,
@@ -14,11 +16,24 @@ const config: ExpoConfig = {
   },
   android: {
     package: 'shop.organictruth.app',
+    scheme: AUTH_SCHEME,
     adaptiveIcon: {
       backgroundColor: '#FAF7F2',
       foregroundImage: './assets/brand/app-icon-foreground.png',
     },
-    predictiveBackGestureEnabled: false,
+    predictiveBackGestureEnabled: true,
+    intentFilters: [
+      {
+        action: 'VIEW',
+        category: ['BROWSABLE', 'DEFAULT'],
+        data: [
+          {
+            scheme: AUTH_SCHEME,
+            host: 'callback',
+          },
+        ],
+      },
+    ],
   },
   web: {
     output: 'single',

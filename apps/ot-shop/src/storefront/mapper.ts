@@ -1,3 +1,8 @@
+import {
+  excludeWebOnlyProducts,
+  isWebOnlyProduct,
+  webOnlyStoreUrl,
+} from '@/storefront/channelFilter';
 import type {
   CollectionCardModel,
   CollectionDetail,
@@ -5,6 +10,7 @@ import type {
   Money,
   ProductCardModel,
   ProductDetail,
+  ProductLookup,
   ProductVariant,
   ShopHome,
 } from '@/storefront/types';
@@ -23,6 +29,7 @@ export type GraphqlProductCard = {
   id: string;
   handle: string;
   title: string;
+  tags?: string[] | null;
   featuredImage?: GraphqlImage;
   priceRange?: { minVariantPrice?: GraphqlMoney } | null;
   compareAtPriceRange?: { minVariantPrice?: GraphqlMoney } | null;
@@ -105,7 +112,7 @@ export function mapCollectionCard(node: GraphqlCollection): CollectionCardModel 
     handle: node.handle,
     title: node.title,
     image: mapImage(node.image),
-    products: (node.products?.nodes ?? []).map(mapProductCard),
+    products: excludeWebOnlyProducts(node.products?.nodes ?? []).map(mapProductCard),
   };
 }
 
@@ -114,7 +121,7 @@ export function mapShopHome(data: ShopHomeQueryData): ShopHome {
     collections: (data.collections?.nodes ?? [])
       .map(mapCollectionCard)
       .filter((collection) => collection.products.length > 0),
-    newArrivals: (data.products?.nodes ?? []).map(mapProductCard),
+    newArrivals: excludeWebOnlyProducts(data.products?.nodes ?? []).map(mapProductCard),
   };
 }
 
@@ -130,7 +137,7 @@ export function mapCollectionDetail(
     title: node.title,
     description: node.description ?? '',
     image: mapImage(node.image),
-    products: (node.products?.nodes ?? []).map(mapProductCard),
+    products: excludeWebOnlyProducts(node.products?.nodes ?? []).map(mapProductCard),
   };
 }
 
@@ -148,10 +155,28 @@ function mapVariant(
   };
 }
 
+export function mapProductLookup(
+  node: GraphqlProductDetail | null | undefined,
+): ProductLookup {
+  if (!node) {
+    return { status: 'missing' };
+  }
+  if (isWebOnlyProduct(node.tags)) {
+    return {
+      status: 'web-only',
+      handle: node.handle,
+      title: node.title,
+      storeUrl: webOnlyStoreUrl(node.handle),
+    };
+  }
+  const product = mapProductDetail(node);
+  return product ? { status: 'available', product } : { status: 'missing' };
+}
+
 export function mapProductDetail(
   node: GraphqlProductDetail | null | undefined,
 ): ProductDetail | null {
-  if (!node) {
+  if (!node || isWebOnlyProduct(node.tags)) {
     return null;
   }
 
@@ -173,9 +198,9 @@ export function mapProductDetail(
 export function mapSearchResults(
   nodes: ({ __typename?: string } & Partial<GraphqlProductCard>)[] | null | undefined,
 ): ProductCardModel[] {
-  return (nodes ?? [])
-    .filter((node): node is GraphqlProductCard =>
+  return excludeWebOnlyProducts(
+    (nodes ?? []).filter((node): node is GraphqlProductCard =>
       Boolean(node.id && node.handle && node.title),
-    )
-    .map(mapProductCard);
+    ),
+  ).map(mapProductCard);
 }

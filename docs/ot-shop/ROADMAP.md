@@ -15,6 +15,8 @@ UX behavior follows [`UX_SPEC.md`](./UX_SPEC.md). Week 1 implements the shell an
 - Remote config, tests, docs
 - Release-gate foundations: a11y labels, Dynamic Type, safe areas, FlatList grids, skeletons, retry states, Maestro flows for existing screens, mock mode hard-disabled in production
 - Living checklist: [`RELEASE_GATE.md`](./RELEASE_GATE.md)
+- Web-only products tagged `channel:os-only` are excluded from app listings
+- Android config: ivory adaptive icon, splash, `shop.81841127734.app` scheme / intent filter
 
 ## Week 2 — PDP, collections, search, barcode
 
@@ -34,13 +36,15 @@ Seasonal tab and campaign heroes from the Shopify metaobject, `expo-notification
 
 ## Week 6 — device QA
 
-This is the release-quality gate before TestFlight. Run [`RELEASE_GATE.md`](./RELEASE_GATE.md) on iPhone and iPad, fill [`QA_REPORT_TEMPLATE.md`](./QA_REPORT_TEMPLATE.md), and do not proceed with any fail on a required item.
+This is the release-quality gate before TestFlight or Google Play. Run [`RELEASE_GATE.md`](./RELEASE_GATE.md) on iPhone, iPad, a small Android phone, a large Android phone, and an Android tablet. Fill [`QA_REPORT_TEMPLATE.md`](./QA_REPORT_TEMPLATE.md). Do not proceed with any fail on a required item.
 
-iOS and Android device passes, VoiceOver, Dynamic Type, Reduce Motion, mock vs live catalog, cold-start timing.
+iOS and Android device passes, VoiceOver / TalkBack, Dynamic Type, Reduce Motion, Android back and predictive back, edge-to-edge, mock vs live catalog, cold-start timing.
 
-## Week 7 — TestFlight
+## Week 7 — TestFlight and Google Play
 
-Only after the week 6 gate is green. EAS Build (free tier as available), TestFlight, store listing prep, privacy nutrition labels, accurate metadata.
+Only after the week 6 gate is green. EAS Build (free tier as available), TestFlight, Android App Bundle, store listing prep, privacy nutrition labels / Play Data safety, IARC rating, accurate metadata.
+
+Google Play closed testing: personal accounts created after 13 Nov 2023 need 12 testers opted in for 14 days. Organization accounts are exempt and need a D-U-N-S number. Which account type applies is not confirmed yet.
 
 ## Later / not week 1
 

@@ -5,9 +5,10 @@ import {
   SEARCH_QUERY,
   SHOP_HOME_QUERY,
 } from '@/storefront/documents';
+import { excludeWebOnlyQuery } from '@/storefront/channelFilter';
 import {
   mapCollectionDetail,
-  mapProductDetail,
+  mapProductLookup,
   mapSearchResults,
   mapShopHome,
   type GraphqlCollection,
@@ -62,21 +63,27 @@ export function createLiveStorefrontClient(): StorefrontClient {
     async getShopHome() {
       const data = await storefrontFetch<ShopHomeQueryData>(SHOP_HOME_QUERY, {
         collectionCount: 12,
-        productCount: 8,
-        railCount: 8,
+        productCount: 12,
+        railCount: 16,
+        productQuery: excludeWebOnlyQuery(),
       });
       const home = mapShopHome(data);
       return {
         ...home,
         collections: home.collections
           .filter((collection) => collection.products.length > 0)
+          .map((collection) => ({
+            ...collection,
+            products: collection.products.slice(0, 8),
+          }))
           .slice(0, 6),
+        newArrivals: home.newArrivals.slice(0, 8),
       };
     },
     async getCollection(handle: string) {
       const data = await storefrontFetch<{ collection: GraphqlCollection | null }>(
         COLLECTION_QUERY,
-        { handle, productCount: 24 },
+        { handle, productCount: 40 },
       );
       return mapCollectionDetail(data.collection);
     },
@@ -85,12 +92,12 @@ export function createLiveStorefrontClient(): StorefrontClient {
         PRODUCT_QUERY,
         { handle },
       );
-      return mapProductDetail(data.product);
+      return mapProductLookup(data.product);
     },
     async search(query: string) {
       const data = await storefrontFetch<{
         search: { nodes: ({ __typename?: string } & Partial<GraphqlProductCard>)[] };
-      }>(SEARCH_QUERY, { query, count: 24 });
+      }>(SEARCH_QUERY, { query: excludeWebOnlyQuery(query), count: 24 });
       return mapSearchResults(data.search.nodes);
     },
   };

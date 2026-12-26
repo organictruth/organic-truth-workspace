@@ -31,7 +31,10 @@ export function createMockStorefrontClient(): StorefrontClient {
       return mockCollections.find((collection) => collection.handle === handle) ?? null;
     },
     async getProduct(handle: string) {
-      return mockProducts.find((product) => product.handle === handle) ?? null;
+      const product = mockProducts.find((item) => item.handle === handle);
+      return product
+        ? { status: 'available' as const, product }
+        : { status: 'missing' as const };
     },
     async search(query: string) {
       const needle = query.trim().toLowerCase();

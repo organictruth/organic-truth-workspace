@@ -3,6 +3,7 @@ export const PRODUCT_CARD_FRAGMENT = /* GraphQL */ `
     id
     handle
     title
+    tags
     featuredImage {
       url
       altText
@@ -24,7 +25,12 @@ export const PRODUCT_CARD_FRAGMENT = /* GraphQL */ `
 
 export const SHOP_HOME_QUERY = /* GraphQL */ `
   ${PRODUCT_CARD_FRAGMENT}
-  query ShopHome($collectionCount: Int!, $productCount: Int!, $railCount: Int!) {
+  query ShopHome(
+    $collectionCount: Int!
+    $productCount: Int!
+    $railCount: Int!
+    $productQuery: String!
+  ) {
     collections(first: $collectionCount) {
       nodes {
         id
@@ -41,7 +47,12 @@ export const SHOP_HOME_QUERY = /* GraphQL */ `
         }
       }
     }
-    products(first: $productCount, sortKey: CREATED_AT, reverse: true) {
+    products(
+      first: $productCount
+      sortKey: CREATED_AT
+      reverse: true
+      query: $productQuery
+    ) {
       nodes {
         ...ProductCard
       }
@@ -78,6 +89,7 @@ export const PRODUCT_QUERY = /* GraphQL */ `
       title
       description
       availableForSale
+      tags
       featuredImage {
         url
         altText

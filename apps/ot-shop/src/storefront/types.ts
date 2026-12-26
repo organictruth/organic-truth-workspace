@@ -63,10 +63,15 @@ export type ShopHome = {
   newArrivals: ProductCardModel[];
 };
 
+export type ProductLookup =
+  | { status: 'available'; product: ProductDetail }
+  | { status: 'web-only'; handle: string; title: string; storeUrl: string }
+  | { status: 'missing' };
+
 export type StorefrontClient = {
   mode: 'mock' | 'live';
   getShopHome: () => Promise<ShopHome>;
   getCollection: (handle: string) => Promise<CollectionDetail | null>;
-  getProduct: (handle: string) => Promise<ProductDetail | null>;
+  getProduct: (handle: string) => Promise<ProductLookup>;
   search: (query: string) => Promise<ProductCardModel[]>;
 };

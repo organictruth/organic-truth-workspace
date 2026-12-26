@@ -6,7 +6,7 @@ import { createStubCustomerAccountAuth } from '@/auth/stubAuth';
 import { BrandHeader } from '@/components/BrandHeader';
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
-import { PRIVACY_POLICY_URL } from '@/config/links';
+import { ACCOUNT_DELETION_WEB_URL, PRIVACY_POLICY_URL } from '@/config/links';
 import { colors, spacing } from '@/theme/tokens';
 
 const auth = createStubCustomerAccountAuth();
@@ -53,6 +53,18 @@ export default function AccountScreen() {
         >
           <Text variant="bodySmall" tone="copper">
             Request account deletion
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel="Account deletion on the web"
+          onPress={() => {
+            void Linking.openURL(ACCOUNT_DELETION_WEB_URL);
+          }}
+          style={styles.link}
+        >
+          <Text variant="bodySmall" tone="copper">
+            Account deletion on the web
           </Text>
         </Pressable>
       </View>

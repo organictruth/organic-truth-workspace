@@ -1,6 +1,6 @@
 # Release gate
 
-Living checklist. No TestFlight build ships until every required item is **pass** or **n/a**, with evidence. Week 6 is the device QA pass; week 1 only lays foundations.
+Living checklist. No TestFlight or Google Play build ships until every required item is **pass** or **n/a**, with evidence. Week 6 is the device QA pass; week 1 only lays foundations.
 
 Status key: **pass** / **fail** / **n/a**
 
@@ -93,4 +93,36 @@ Do not claim the account is gone until Shopify erasure completes.
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| QA report for Matthew | fail | Template: [`QA_REPORT_TEMPLATE.md`](./QA_REPORT_TEMPLATE.md). Fill before TestFlight. |
+| QA report for Matthew | fail | Template: [`QA_REPORT_TEMPLATE.md`](./QA_REPORT_TEMPLATE.md). Fill before TestFlight or Play submission. |
+
+## 7. Google Play
+
+Verified 26 Dec 2026 against current Play Console Help.
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Target API level | pass | New apps and updates must target Android 16 (API 36) from 31 Aug 2026. Expo SDK 58 defaults to `targetSdkVersion` 36. |
+| Data safety form inventory | fail | Draft inventory below. Complete the Play form before submission. |
+| In-app account deletion | fail | Same Customer Account limitation as iOS. Week 1 has a request entry. Full signed-in flow is week 4. |
+| Web account-deletion link | pass | Account links the privacy policy URL, which describes the right to delete. Play requires a web link in the store listing as well. |
+| IARC content rating | fail | Questionnaire is week 7. Shopping app, no user-generated public feed planned for v1. |
+| Closed testing vs organization account | fail | Account type is not confirmed. Personal accounts created after 13 Nov 2023 need 12 testers opted in continuously for 14 days. Organization accounts are exempt and need a D-U-N-S number. |
+| Android App Bundle via EAS | pass | `eas.json` production profile uses `buildType: "app-bundle"`. No Play upload yet. |
+| Back button and predictive back | pass | `predictiveBackGestureEnabled: true`. Expo Router handles stack back. Device QA in week 6. |
+| Edge-to-edge | pass | SDK 58 draws edge-to-edge by default. Screens use safe-area insets. |
+| TalkBack labels | pass | Shared controls already expose accessibility labels. Full TalkBack pass is week 6. |
+| Android device QA | fail | Week 6: small phone, large phone, and tablet. |
+| Maestro on Android | pass | Same `.maestro` flows use app id `shop.organictruth.app`. Device run is week 6. |
+
+### Play Data safety inventory (draft)
+
+| Data | Collected? | Shared? | Purpose |
+| --- | --- | --- | --- |
+| Name, email, address, phone | Yes, account / checkout | Shopify as processor | Account, fulfillment |
+| Payment info | Yes, Shopify checkout | Shopify / payment processors | Purchase |
+| Purchase history | Yes | Shopify | Orders, support |
+| App interactions | Yes, bag / wishlist / browse | No ads sharing planned | App functionality |
+| Crash logs | Planned, Sentry free tier | Sentry | Diagnostics |
+| Photos / camera | Later, barcode or approved image search | No | Product lookup |
+| Location | No | No | n/a |
+| Advertising ID | No | No | n/a |

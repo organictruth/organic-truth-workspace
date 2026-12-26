@@ -27,8 +27,14 @@ if (config.android?.package !== 'shop.organictruth.app') {
 if (config.scheme !== 'shop.81841127734.app') {
   failures.push('URL scheme is not shop.81841127734.app');
 }
-if (config.version !== '0.6.2') {
-  failures.push(`version is ${config.version}, expected 0.6.2`);
+if (config.version !== '0.6.3') {
+  failures.push(`version is ${config.version}, expected 0.6.3`);
+}
+if (config.ios?.icon !== './assets/brand/AppIcon.icon') {
+  failures.push('iOS icon is not the AppIcon.icon bundle');
+}
+if (config.android?.adaptiveIcon?.backgroundColor !== '#FFFFFF') {
+  failures.push('Android adaptive icon background is not #FFFFFF');
 }
 
 const cameraPlugin = (config.plugins ?? []).find(

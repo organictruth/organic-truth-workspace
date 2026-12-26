@@ -1,6 +1,6 @@
 {
   "name": "ot-shop",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/cormorant": "^0.4.2",
@@ -70,6 +70,7 @@
     "e2e": "maestro test .maestro",
     "qa:screenshots": "node scripts/qa-screenshots.mjs",
     "snapshots": "node scripts/snapshots.mjs",
+    "icons": "python3 scripts/icons/make_white.py",
     "validate:strict": "node scripts/validate-strict.mjs",
     "visual-qa": "node scripts/visual-qa.mjs"
   },

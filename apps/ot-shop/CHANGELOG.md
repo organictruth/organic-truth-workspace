@@ -2,6 +2,14 @@
 
 Every user-facing change bumps `version` in `app.config.ts` and `package.json`, and the iOS build number and Android `versionCode`.
 
+## 0.6.3 — full logo app icon
+
+- The app icon is the full Organic Truth logo on white `#FFFFFF`: wreath, lettering, and fire O.
+- iOS uses an Icon Composer `.icon` bundle with a white light background and an espresso `#29251F` dark background. The logo fills about 86% of the icon height. The flat 1024 marketing icon is opaque RGB.
+- Android uses a white adaptive background, a foreground whose farthest pixel sits just inside the 66% safe zone, and a monochrome themed layer.
+- The splash screen shows the full logo on white, with an espresso background in dark mode.
+- An optional darker-gold shadow behind the logo is available in the icon generator and is off by default.
+
 ## 0.6.2 — week 6 deep links, hero, and snapshots
 
 - A deep-linked product or collection shows Back and returns to Shop, so the tab bar is reachable.

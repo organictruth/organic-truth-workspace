@@ -15,6 +15,7 @@ const steps = [
   ['node', ['scripts/check-bundle-size.mjs']],
   ['npx', ['jest', '__tests__/contrast.test.ts']],
   ['node', ['scripts/check-ui-copy.mjs']],
+  ['node', ['scripts/check-icons.mjs']],
 ];
 
 for (const [command, args] of steps) {

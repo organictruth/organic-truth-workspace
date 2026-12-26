@@ -19,15 +19,16 @@ const freeAppleTeam =
 const config: ExpoConfig = {
   name: 'Organic Truth',
   slug: 'ot-shop',
-  version: '0.6.2',
+  version: '0.6.3',
   orientation: 'portrait',
-  icon: './assets/brand/app-icon-ivory.png',
+  icon: './assets/brand/ios-appstore-1024.png',
   scheme: AUTH_SCHEME,
   userInterfaceStyle: 'automatic',
   ios: {
     supportsTablet: true,
     bundleIdentifier: 'shop.organictruth.app',
-    buildNumber: '8',
+    buildNumber: '9',
+    icon: './assets/brand/AppIcon.icon',
     associatedDomains: freeAppleTeam ? [] : undefined,
     infoPlist: {
       NSCameraUsageDescription:
@@ -47,11 +48,12 @@ const config: ExpoConfig = {
   },
   android: {
     package: 'shop.organictruth.app',
-    versionCode: 8,
+    versionCode: 9,
     scheme: AUTH_SCHEME,
     adaptiveIcon: {
-      backgroundColor: '#FAF7F2',
-      foregroundImage: './assets/brand/app-icon-foreground.png',
+      backgroundColor: '#FFFFFF',
+      foregroundImage: './assets/brand/android-adaptive-foreground.png',
+      monochromeImage: './assets/brand/android-monochrome.png',
     },
     predictiveBackGestureEnabled: true,
     permissions: ['android.permission.POST_NOTIFICATIONS'],
@@ -108,9 +110,13 @@ const config: ExpoConfig = {
     [
       'expo-splash-screen',
       {
-        backgroundColor: '#FAF7F2',
-        image: './assets/brand/logo-gold-fire-o-900w.png',
-        imageWidth: 220,
+        backgroundColor: '#FFFFFF',
+        image: './assets/brand/splash-logo.png',
+        imageWidth: 240,
+        dark: {
+          backgroundColor: '#29251F',
+          image: './assets/brand/splash-logo.png',
+        },
       },
     ],
   ],

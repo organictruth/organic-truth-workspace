@@ -60,7 +60,7 @@ export default function AccountScreen() {
           {
             paddingBottom: auth.session
               ? tabInset
-              : Math.max(footerHeight, spacing.xxl) + spacing.md,
+              : Math.max(footerHeight, spacing.xxl) + spacing.lg,
           },
         ]}
         onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {

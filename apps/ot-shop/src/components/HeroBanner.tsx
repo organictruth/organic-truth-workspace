@@ -138,7 +138,7 @@ export const HeroBanner = memo(function HeroBanner({
           <Link href={ctaHref as '/'} asChild>
             <Pressable
               accessibilityRole="link"
-              style={[styles.cta, { borderBottomColor: textColor }]}
+              style={StyleSheet.flatten([styles.cta, { borderBottomColor: textColor }])}
             >
               <Text variant="button" tone={textTone} style={{ color: textColor }}>
                 {resolvedCta}

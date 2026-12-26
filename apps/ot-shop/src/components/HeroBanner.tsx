@@ -1,10 +1,19 @@
 import { Image } from 'expo-image';
 import { Link } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect } from 'react';
+import {
+  PixelRatio,
+  Pressable,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 
+import { shopifyImageWidth } from '@/catalog/shopifyImage';
 import { Text } from '@/components/Text';
 import { mockImageByKey, mockImages } from '@/storefront/mockImages';
 import { colors, spacing } from '@/theme/tokens';
+import { useReduceMotion } from '@/theme/useReduceMotion';
 
 type Props = {
   eyebrow?: string;
@@ -31,6 +40,9 @@ export function HeroBanner({
   compact = false,
   kind = 'editorial',
 }: Props) {
+  const { width } = useWindowDimensions();
+  const reduceMotion = useReduceMotion();
+  const pixelWidth = Math.round(width * PixelRatio.get());
   const resolvedEyebrow =
     eyebrow ||
     (kind === 'early-access'
@@ -39,15 +51,29 @@ export function HeroBanner({
         ? 'App preview'
         : undefined);
   const local = imageKey ? mockImageByKey[imageKey] : mockImages.hero;
-  const source = imageUrl
-    ? { uri: imageUrl }
-    : fallbackImage?.url
-      ? { uri: fallbackImage.url }
-      : local;
+  const remoteUrl = imageUrl || fallbackImage?.url;
+  const sizedUrl = remoteUrl ? shopifyImageWidth(remoteUrl, pixelWidth) : undefined;
+
+  useEffect(() => {
+    if (!sizedUrl) {
+      return;
+    }
+    void Image.prefetch(sizedUrl, 'memory-disk');
+  }, [sizedUrl]);
 
   return (
     <View style={[styles.hero, compact && styles.compact]}>
-      <Image source={source} style={styles.image} contentFit="cover" />
+      <Image
+        source={sizedUrl ? { uri: sizedUrl } : local}
+        placeholder={local}
+        placeholderContentFit="cover"
+        style={styles.image}
+        contentFit="cover"
+        cachePolicy="memory-disk"
+        recyclingKey={sizedUrl || imageKey || 'hero'}
+        transition={reduceMotion ? 0 : 150}
+        testID="hero-image"
+      />
       <View style={styles.scrim} />
       <View style={styles.copy}>
         {resolvedEyebrow ? (

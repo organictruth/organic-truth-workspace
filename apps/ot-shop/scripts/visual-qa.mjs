@@ -4,7 +4,7 @@
  * Opt in with VISUAL_QA=1. Never runs in CI by default.
  *
  * Usage:
- *   VISUAL_QA=1 HF_TOKEN=... node scripts/visual-qa.mjs docs/ot-shop/v0.6.1
+ *   VISUAL_QA=1 HF_TOKEN=... node scripts/visual-qa.mjs docs/ot-shop/v0.6.2
  */
 
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -22,7 +22,7 @@ if (!token) {
 }
 
 const dir =
-  process.argv[2] || join(process.cwd(), '..', '..', 'docs', 'ot-shop', 'v0.6.1');
+  process.argv[2] || join(process.cwd(), '..', '..', 'docs', 'ot-shop', 'v0.6.2');
 const images = readdirSync(dir).filter((name) => name.toLowerCase().endsWith('.png'));
 if (images.length === 0) {
   console.error(`No PNG snapshots found in ${dir}`);

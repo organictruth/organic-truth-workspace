@@ -80,7 +80,12 @@ for (const shot of shots) {
 
 writeFileSync(
   join(reviewDir, 'index.txt'),
-  [`screenshots: ${copied.length}`, ...copied, ''].join('\n'),
+  [
+    `screenshots: ${copied.length}`,
+    maestroStatus === 0 ? 'maestro: passed' : 'maestro: failed',
+    ...copied,
+    '',
+  ].join('\n'),
 );
 
 const latest = join(root, 'qa-screenshots', 'latest');
@@ -91,7 +96,12 @@ for (const name of copied) {
 }
 writeFileSync(
   join(latest, 'index.txt'),
-  [`screenshots: ${copied.length}`, ...copied, ''].join('\n'),
+  [
+    `screenshots: ${copied.length}`,
+    maestroStatus === 0 ? 'maestro: passed' : 'maestro: failed',
+    ...copied,
+    '',
+  ].join('\n'),
 );
 
 console.log(`Collected ${copied.length} screenshots into ${latest}`);

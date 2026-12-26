@@ -1,8 +1,9 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { StackHeaderBack } from '@/components/StackHeaderBack';
 import { FilterSheet } from '@/components/FilterSheet';
 import { ProductCard } from '@/components/ProductCard';
 import { Skeleton } from '@/components/Skeleton';
@@ -140,54 +141,57 @@ export default function CollectionScreen() {
   );
 
   return (
-    <FlatList
-      testID="collection-screen"
-      style={[styles.safe, { backgroundColor: theme.background }]}
-      data={products}
-      key={columns}
-      keyExtractor={(item) => item.id}
-      numColumns={columns}
-      initialNumToRender={8}
-      windowSize={7}
-      onEndReachedThreshold={0.4}
-      onEndReached={() => {
-        if (
-          !handle ||
-          loading ||
-          loadingMore ||
-          !collection?.pageInfo.hasNextPage ||
-          !collection.pageInfo.endCursor
-        ) {
-          return;
+    <>
+      <Stack.Screen options={{ headerLeft: () => <StackHeaderBack /> }} />
+      <FlatList
+        testID="collection-screen"
+        style={[styles.safe, { backgroundColor: theme.background }]}
+        data={products}
+        key={columns}
+        keyExtractor={(item) => item.id}
+        numColumns={columns}
+        initialNumToRender={8}
+        windowSize={7}
+        onEndReachedThreshold={0.4}
+        onEndReached={() => {
+          if (
+            !handle ||
+            loading ||
+            loadingMore ||
+            !collection?.pageInfo.hasNextPage ||
+            !collection.pageInfo.endCursor
+          ) {
+            return;
+          }
+          setLoadingMore(true);
+          getStorefrontClient()
+            .getCollection(handle, {
+              after: collection.pageInfo.endCursor,
+              sort,
+              filters: filterInputs,
+            })
+            .then((data) => {
+              setCollection(data);
+              setProducts((current) => [...current, ...(data?.products ?? [])]);
+            })
+            .catch((err: unknown) => {
+              setError(shopperMessage(err, 'Unable to load more pieces'));
+            })
+            .finally(() => setLoadingMore(false));
+        }}
+        ListHeaderComponent={header}
+        ListFooterComponent={
+          loadingMore ? (
+            <View style={styles.footer}>
+              <Skeleton height={24} width="40%" />
+            </View>
+          ) : undefined
         }
-        setLoadingMore(true);
-        getStorefrontClient()
-          .getCollection(handle, {
-            after: collection.pageInfo.endCursor,
-            sort,
-            filters: filterInputs,
-          })
-          .then((data) => {
-            setCollection(data);
-            setProducts((current) => [...current, ...(data?.products ?? [])]);
-          })
-          .catch((err: unknown) => {
-            setError(shopperMessage(err, 'Unable to load more pieces'));
-          })
-          .finally(() => setLoadingMore(false));
-      }}
-      ListHeaderComponent={header}
-      ListFooterComponent={
-        loadingMore ? (
-          <View style={styles.footer}>
-            <Skeleton height={24} width="40%" />
-          </View>
-        ) : undefined
-      }
-      columnWrapperStyle={styles.row}
-      contentContainerStyle={styles.content}
-      renderItem={({ item }) => <ProductCard product={item} width={cardWidth} />}
-    />
+        columnWrapperStyle={styles.row}
+        contentContainerStyle={styles.content}
+        renderItem={({ item }) => <ProductCard product={item} width={cardWidth} />}
+      />
+    </>
   );
 }
 

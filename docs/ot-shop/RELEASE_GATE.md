@@ -65,9 +65,9 @@ Do not claim the account is gone until Shopify erasure completes.
 | Item | Status | Evidence |
 | --- | --- | --- |
 | Strict validation | pass | `npm run validate:strict` runs `tsc --noEmit`, ESLint with `--max-warnings 0`, Prettier, Jest coverage thresholds, `expo-doctor`, Expo config sanity, the JS bundle-size budget, WCAG contrast tests, and the UI copy check. CI runs this command. |
-| Version and changelog | pass | App version is `0.6.1`, iOS build number `7`, Android `versionCode` 7. See [`../../apps/ot-shop/CHANGELOG.md`](../../apps/ot-shop/CHANGELOG.md). |
+| Version and changelog | pass | App version is `0.6.2`, iOS build number `8`, Android `versionCode` 8. See [`../../apps/ot-shop/CHANGELOG.md`](../../apps/ot-shop/CHANGELOG.md). |
 | Locked identifiers | fail | Proposed and locked in code: bundle ID and Android package `shop.organictruth.app`, URL scheme `shop.81841127734.app`. `__tests__/lockedIdentifiers.test.ts` fails if `app.config.ts` changes them. Locked pending Matthew's final yes before first store submission. |
-| Version snapshots | fail | `docs/ot-shop/v0.6.1/` is ready for the iOS Simulator screenshots. The Mac run supplies this version's images. |
+| Version snapshots | fail | `docs/ot-shop/v0.6.1/` holds the 12 iPhone 17 screenshots from the `0.6.1` Mac run. `docs/ot-shop/v0.6.2/` is ready for the next run. |
 | Visual QA | n/a | Optional. `VISUAL_QA=1 npm run visual-qa` sends snapshots to a Hugging Face vision model and writes a markdown report. It does not run in CI. |
 
 | Item | Status | Evidence |
@@ -83,7 +83,7 @@ Do not claim the account is gone until Shopify erasure completes.
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| Cold start target | fail | Target: usable Shop under 2s on a mid-range device. Live Storefront home query measured 188 ms. Web export is 13 MB, with a 2.66 MB layout chunk and a 1.15 MB entry chunk. Device cold start was not measured. |
+| Cold start target | fail | Target: usable Shop under 2s, and the hero photo fully drawn under 2s. On the 26 Dec iPhone 17 simulator run of `0.6.1`, Shop drawn was 1,223 ms and hero text was 1,573 ms. The hero photo fully drawn was 2,580 ms. `0.6.2` shows the hero immediately and prefetches a screen-sized image. |
 | Image caching | pass | `expo-image` with `cachePolicy="memory-disk"`. |
 | List virtualization | pass | Collection and search results use `FlatList` with cursor pagination, `initialNumToRender`, and `windowSize`. Home new arrivals still use a nested `FlatList`. |
 | Skeleton loaders | pass | Shop, collection, and search loading states. |

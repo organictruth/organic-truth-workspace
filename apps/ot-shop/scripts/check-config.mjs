@@ -27,8 +27,8 @@ if (config.android?.package !== 'shop.organictruth.app') {
 if (config.scheme !== 'shop.81841127734.app') {
   failures.push('URL scheme is not shop.81841127734.app');
 }
-if (config.version !== '0.6.1') {
-  failures.push(`version is ${config.version}, expected 0.6.1`);
+if (config.version !== '0.6.2') {
+  failures.push(`version is ${config.version}, expected 0.6.2`);
 }
 
 const cameraPlugin = (config.plugins ?? []).find(

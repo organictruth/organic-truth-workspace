@@ -12,6 +12,7 @@ import {
 
 import { useBag } from '@/bag/BagProvider';
 import { Button } from '@/components/Button';
+import { StackHeaderBack } from '@/components/StackHeaderBack';
 import { Price } from '@/components/Price';
 import { ProductCard } from '@/components/ProductCard';
 import { ProductGallery } from '@/components/ProductGallery';
@@ -105,9 +106,29 @@ export default function ProductScreen() {
     [product, variantId],
   );
 
+  const header = (
+    <Stack.Screen
+      options={{
+        headerLeft: () => <StackHeaderBack />,
+        headerRight: () => (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Open bag"
+            testID="open-bag"
+            onPress={() => router.push('/bag')}
+            style={{ minHeight: 44, minWidth: 44, justifyContent: 'center' }}
+          >
+            <Text variant="bodySmall">Bag</Text>
+          </Pressable>
+        ),
+      }}
+    />
+  );
+
   if (loadError) {
     return (
       <View style={styles.safe}>
+        {header}
         <Text variant="body" tone="muted" style={styles.pad}>
           {loadError}
         </Text>
@@ -119,6 +140,7 @@ export default function ProductScreen() {
   if (!lookup) {
     return (
       <View style={styles.safe}>
+        {header}
         <Text variant="body" tone="muted" style={styles.pad}>
           Loading product…
         </Text>
@@ -129,6 +151,7 @@ export default function ProductScreen() {
   if (lookup.status === 'missing') {
     return (
       <View style={styles.safe}>
+        {header}
         <Text variant="body" tone="muted" style={styles.pad}>
           This piece is not available in the app.
         </Text>
@@ -139,6 +162,7 @@ export default function ProductScreen() {
   if (lookup.status === 'web-only') {
     return (
       <View style={styles.safe}>
+        {header}
         <View style={styles.pad}>
           <Text variant="title">{lookup.title}</Text>
           <Text variant="body" tone="muted">
@@ -163,7 +187,7 @@ export default function ProductScreen() {
   }
 
   if (!product) {
-    return null;
+    return <View style={styles.safe}>{header}</View>;
   }
 
   const saved = wishlist.has(product.id);
@@ -175,21 +199,7 @@ export default function ProductScreen() {
       style={[styles.safe, { backgroundColor: theme.background }]}
       testID="product-screen"
     >
-      <Stack.Screen
-        options={{
-          headerRight: () => (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Open bag"
-              testID="open-bag"
-              onPress={() => router.push('/bag')}
-              style={{ minHeight: 44, minWidth: 44, justifyContent: 'center' }}
-            >
-              <Text variant="bodySmall">Bag</Text>
-            </Pressable>
-          ),
-        }}
-      />
+      {header}
       <ScrollView
         style={[styles.safe, { backgroundColor: theme.background }]}
         contentContainerStyle={styles.content}

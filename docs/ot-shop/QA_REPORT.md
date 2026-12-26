@@ -5,7 +5,7 @@
 | Date | 26 Dec 2026 |
 | Build / commit | Week 6 branch `cursor/ot-shop-week6-1bbf` |
 | Tester | Cloud agent, web and live Storefront |
-| Devices | Web in this environment. iPhone, iPad, and Android device passes still need a physical or simulator run. |
+| Devices | Web in this environment. The Mac iPhone 17 simulator run of `0.6.1` passed 15 of 18 Maestro flows. |
 | Catalog mode | live |
 | Result | hold |
 
@@ -52,7 +52,7 @@ Measured 26 Dec 2026 in this environment:
 | --- | --- |
 | Live Storefront home query | 188 ms |
 | Web export | 13 MB total. Largest JS chunk `_layout` 2.66 MB, `entry` 1.15 MB |
-| Device cold start under 2 s | not measured. No phone or simulator was attached. |
+| iPhone 17 simulator cold start, `0.6.1` | Shop drawn 1,223 ms median. Hero text 1,573 ms. Hero photo fully drawn 2,580 ms (1,947 / 2,588 / 2,580). |
 
 ## Release gate
 

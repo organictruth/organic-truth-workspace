@@ -1,27 +1,20 @@
 # v0.6.1 simulator snapshots
 
-This folder holds the iOS Simulator screenshots for app version `0.6.1`.
+iPhone 17, iOS 27.3, unsigned Release build of `5032a5f` (`0.6.1`, build 7). These images are from the Organic Truth shop app and the live store catalog.
 
-Expected screens:
+| File | Screen |
+| --- | --- |
+| `01-shop.png` | Shop |
+| `02-seasonal.png` | Seasonal / Winter |
+| `03-collection.png` | Collection |
+| `04-pdp.png` | Product detail |
+| `05-search.png` | Search |
+| `06-bag.png` | Bag |
+| `07-checkout-sheet.png` | Shopify checkout sheet. Nothing was paid. |
+| `08-account-signed-out.png` | Signed-out Account |
+| `09-wishlist.png` | Wishlist |
+| `10-web-only-handoff.png` | Web-only handoff |
+| `11-welcome.png` | Welcome sheet |
+| `12-notifications-prompt.png` | Notification prompt |
 
-- Shop
-- Seasonal
-- Collection
-- Product detail
-- Search
-- Bag
-- Checkout handoff
-- Signed-out Account
-- Wishlist
-- Web-only handoff
-
-Generate them on a Mac with a booted simulator and the week 6 build installed:
-
-```bash
-cd apps/ot-shop
-npm run snapshots
-```
-
-The script archives the previous `.app` or `.apk` when you pass `--artifact`, runs the Maestro screenshot flows, and copies the PNGs here.
-
-The cloud agent environment has no iOS Simulator, so this folder starts with this README only. The next Mac simulator run supplies the images for `0.6.1`.
+That run passed `validate:strict` and 15 of 18 Maestro flows. Cold start median was 1,223 ms to Shop drawn, 1,573 ms to hero text, and 2,580 ms to the hero photo fully drawn.

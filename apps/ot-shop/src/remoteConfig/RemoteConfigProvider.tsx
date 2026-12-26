@@ -46,10 +46,12 @@ type RemoteConfigContextValue = {
   dismissMessage: (id: string) => void;
 };
 
+const bundledDocument = parseRemoteConfig(bundled);
+
 const RemoteConfigContext = createContext<RemoteConfigContextValue | null>(null);
 export function RemoteConfigProvider({ children }: { children: ReactNode }) {
   const auth = useAuth();
-  const [document, setDocument] = useState<RemoteConfigDocument | null>(null);
+  const [document, setDocument] = useState<RemoteConfigDocument | null>(bundledDocument);
   const [source, setSource] = useState('bundled');
   const [dismissed, setDismissed] = useState<string[]>([]);
   const [tags, setTags] = useState<string[]>([]);
@@ -121,12 +123,12 @@ export function RemoteConfigProvider({ children }: { children: ReactNode }) {
         : [],
       message: shouldSuppressWelcome() ? null : (messages[0] ?? null),
       seasonalTab: (() => {
-        const campaigns = (document?.seasonalTabs ?? []).filter(
+        const bundledTabs = bundledDocument?.seasonalTabs ?? [];
+        const campaigns = (document?.seasonalTabs ?? bundledTabs).filter(
           (campaign) =>
             !campaign.audience || matchesAudience(campaign.audience, signedIn),
         );
         const resolved = resolveSeasonalTab(now, campaigns);
-        const bundledTabs = parseRemoteConfig(bundled)?.seasonalTabs ?? [];
         const bundledActive = resolveSeasonalTab(now, bundledTabs);
         const fallbackCollectionHandle = isMockCatalogMode()
           ? bundledActive.collectionHandle

@@ -2,6 +2,14 @@
 
 Every user-facing change bumps `version` in `app.config.ts` and `package.json`, and the iOS build number and Android `versionCode`.
 
+## 0.6.2 — week 6 deep links, hero, and snapshots
+
+- A deep-linked product or collection shows Back and returns to Shop, so the tab bar is reachable.
+- The seasonal tab reads the bundled title on the first frame. It does not flash Trending.
+- The Shop hero paints immediately, prefetches a screen-sized Shopify image, and keeps a local placeholder.
+- `npm run snapshots` copies collected screenshots even when a Maestro flow fails, and writes an index.
+- Maestro covers the remaining simulator flows: larger Shop swipes, stack Back, and the checkout Close control.
+
 ## 0.6.1 — week 6 simulator fixes
 
 - Cart ID writes fail soft when SecureStore cannot use the keychain. The bag stays in memory, and shoppers never see the raw native error.
@@ -10,6 +18,7 @@ Every user-facing change bumps `version` in `app.config.ts` and `package.json`, 
 - Stack back buttons read Back. The iOS back gesture stays enabled.
 - Barcode lookup stays above the keyboard, and return submits the code.
 - Maestro flows use independent welcome and push-prompt launch arguments, stable test IDs, and header Back.
+- iPhone 17 simulator: `validate:strict` passed and Maestro passed 15 of 18 flows. Cold start median was 1,223 ms to Shop drawn, 1,573 ms to hero text, and 2,580 ms to the hero photo fully drawn.
 
 ## 0.6.0 — week 6
 

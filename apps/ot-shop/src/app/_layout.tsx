@@ -36,6 +36,10 @@ warnIfStorefrontTokenMissing(env.storefrontToken, __DEV__);
 
 SplashScreen.preventAutoHideAsync();
 
+export const unstable_settings = {
+  initialRouteName: '(tabs)',
+};
+
 function RootNavigator() {
   const remote = useRemoteConfig();
   const theme = useTheme();

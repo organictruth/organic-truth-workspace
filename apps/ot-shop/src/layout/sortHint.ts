@@ -1,12 +1,29 @@
-const END_SLACK = 8;
+export const SORT_HINT_END_TOLERANCE = 8;
 
-export function shouldShowSortHint(input: {
+export type SortHintMetrics = {
   contentWidth: number;
   viewportWidth: number;
   offsetX: number;
-}): boolean {
-  if (input.viewportWidth <= 0 || input.contentWidth <= input.viewportWidth + 1) {
+  contentInsetLeft?: number;
+  contentInsetRight?: number;
+  paddingRight?: number;
+};
+
+export function shouldShowSortHint(input: SortHintMetrics): boolean {
+  if (input.viewportWidth <= 0 || input.contentWidth <= 0) {
     return false;
   }
-  return input.offsetX + input.viewportWidth < input.contentWidth - END_SLACK;
+
+  const insetLeft = input.contentInsetLeft ?? 0;
+  const insetRight = input.contentInsetRight ?? 0;
+  const paddingRight = input.paddingRight ?? 0;
+  const contentEnd = input.contentWidth + paddingRight + insetRight;
+  const viewport = input.viewportWidth;
+
+  if (contentEnd + insetLeft <= viewport + 1) {
+    return false;
+  }
+
+  const visibleEnd = input.offsetX + viewport;
+  return visibleEnd < contentEnd - SORT_HINT_END_TOLERANCE;
 }

@@ -2,6 +2,10 @@
 
 Every user-facing change bumps `version` in `app.config.ts` and `package.json`, and the iOS build number and Android `versionCode`.
 
+## 0.6.13 — iOS sort hint at large Dynamic Type
+
+- After the sort chip row is swiped to the end, the right-edge fade and chevron hide at extra-extra-large Dynamic Type. End detection uses an 8 dp tolerance, content inset, and the settled scroll position.
+
 ## 0.6.12 — sort chip scroll hint
 
 - The sort chip row shows a right-edge fade and chevron whenever more chips sit past the visible edge, including narrow screens at large text. The hint hides once the row is scrolled to the end.

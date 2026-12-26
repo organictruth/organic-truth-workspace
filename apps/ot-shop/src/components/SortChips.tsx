@@ -39,7 +39,15 @@ export function SortChips<T extends string>({
   const [viewportWidth, setViewportWidth] = useState(0);
   const [contentWidth, setContentWidth] = useState(0);
   const [offsetX, setOffsetX] = useState(0);
-  const showHint = shouldShowSortHint({ contentWidth, viewportWidth, offsetX });
+  const [insetLeft, setInsetLeft] = useState(0);
+  const [insetRight, setInsetRight] = useState(0);
+  const showHint = shouldShowSortHint({
+    contentWidth,
+    viewportWidth,
+    offsetX,
+    contentInsetLeft: insetLeft,
+    contentInsetRight: insetRight,
+  });
 
   useEffect(() => {
     const x = chipX.current[value];
@@ -48,6 +56,20 @@ export function SortChips<T extends string>({
     }
     scrollRef.current?.scrollTo({ x: Math.max(x - spacing.lg, 0), animated: true });
   }, [value]);
+
+  function applyScrollMetrics(event: NativeSyntheticEvent<NativeScrollEvent>) {
+    const { contentOffset, contentSize, layoutMeasurement, contentInset } =
+      event.nativeEvent;
+    setOffsetX(contentOffset.x);
+    if (contentSize.width > 0) {
+      setContentWidth(contentSize.width);
+    }
+    if (layoutMeasurement.width > 0) {
+      setViewportWidth(layoutMeasurement.width);
+    }
+    setInsetLeft(contentInset?.left ?? 0);
+    setInsetRight(contentInset?.right ?? 0);
+  }
 
   return (
     <View style={styles.wrap}>
@@ -64,9 +86,9 @@ export function SortChips<T extends string>({
         onContentSizeChange={(width) => {
           setContentWidth(width);
         }}
-        onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
-          setOffsetX(event.nativeEvent.contentOffset.x);
-        }}
+        onScroll={applyScrollMetrics}
+        onScrollEndDrag={applyScrollMetrics}
+        onMomentumScrollEnd={applyScrollMetrics}
         scrollEventThrottle={16}
       >
         {options.map((option) => {

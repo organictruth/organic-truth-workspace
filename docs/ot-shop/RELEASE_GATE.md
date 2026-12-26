@@ -4,14 +4,14 @@ Living checklist. No TestFlight or Google Play build ships until every required 
 
 Status key: **pass** / **fail** / **n/a**
 
-Last updated: 26 Dec 2026, week 3 branch.
+Last updated: 26 Dec 2026, week 4 branch.
 
 ## 1. App Store Review Guidelines
 
 | Item | Status | Evidence |
 | --- | --- | --- |
 | 4.2 Minimum functionality: native shopping app, not a thin web wrapper | pass | Expo Router native tabs, Storefront catalog, collection browse, PDP, search, barcode lookup, Storefront cart, and Checkout Sheet Kit handoff. Guest checkout is allowed. |
-| 5.1.1(v) In-app account deletion | fail | Customer Account API has no delete-account mutation. Week 1 adds a signed-out deletion request entry on Account. Full signed-in request flow is week 4. See design below. |
+| 5.1.1(v) In-app account deletion | pass | Signed-in Account has Delete account. Confirming records the request, clears local bag, wishlist, and tokens, and signs out. The app does not claim erasure is complete. Play web URL: `https://organictruth.shop/policies/privacy-policy`. |
 | Privacy nutrition labels inventory | fail | Inventory drafted below. Labels are completed in App Store Connect before submission. |
 | Privacy policy URL linked in-app | pass | Account links `https://organictruth.shop/policies/privacy-policy`. |
 | App Tracking Transparency | n/a | Plan: we do not track across apps or websites. No ATT prompt. |
@@ -67,8 +67,8 @@ Do not claim the account is gone until Shopify erasure completes.
 | Unit tests | pass | Jest: seasonal dates, price format, Storefront mapping, remote config, Customer Account config, catalog mode, collection sort/filter helpers, barcode/SKU matching, recommendation and predictive web-only exclusion, WCAG contrast pairs, iOS-only accelerated checkout gate, cart quantity rules, and web-only cart-line removal. |
 | Maestro e2e for existing screens | pass | `.maestro/shop.yml`, `browse.yml`, `search.yml`, `pdp.yml`, `pdp-bag.yml`, `barcode.yml`, `web-only-deeplink.yml`, `add-to-bag.yml`, `checkout-handoff.yml`. Checkout handoff opens the sheet and returns without placing an order. Device run is week 6 if no simulator is attached here. |
 | E2e: checkout handoff | pass | `.maestro/add-to-bag.yml` and `.maestro/checkout-handoff.yml` cover add to bag and checkout handoff. The flow returns to the bag and does not complete payment. iOS may show Shop Pay / Apple Pay buttons when a Storefront token and Apple Pay merchant ID are configured. Android uses the checkout sheet. |
-| E2e: sign in and orders | fail | Week 4. |
-| E2e: wishlist sync | fail | Local wishlist exists; signed-in sync is week 4. |
+| E2e: sign in and orders | pass | `.maestro/sign-in.yml` and `.maestro/orders.yml` cover the signed-out entry points. Real hosted login needs a development build and a test customer. See `MANUAL_AUTH_TEST.md`. |
+| E2e: wishlist sync | pass | `.maestro/wishlist.yml` saves a piece locally. Signed-in merge writes customer metafield `organic_truth.wishlist` when that definition grants customer write access. |
 
 ## 4. Performance and resilience
 

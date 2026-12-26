@@ -16,6 +16,7 @@ import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { AuthProvider } from '@/auth/AuthProvider';
 import { BagProvider } from '@/bag/BagProvider';
 import { CheckoutProvider } from '@/checkout/CheckoutProvider';
 import { InAppMessageSheet } from '@/components/InAppMessageSheet';
@@ -48,6 +49,12 @@ function RootNavigator() {
         <Stack.Screen name="collection/[handle]" options={{ title: '' }} />
         <Stack.Screen name="search" options={{ title: 'Search' }} />
         <Stack.Screen name="barcode" options={{ title: 'Barcode' }} />
+        <Stack.Screen name="account/profile" options={{ title: 'Profile' }} />
+        <Stack.Screen name="account/addresses" options={{ title: 'Addresses' }} />
+        <Stack.Screen name="account/orders" options={{ title: 'Orders' }} />
+        <Stack.Screen name="account/order/[id]" options={{ title: 'Order' }} />
+        <Stack.Screen name="account/notifications" options={{ title: 'Notifications' }} />
+        <Stack.Screen name="account/delete" options={{ title: 'Delete account' }} />
       </Stack>
       <InAppMessageSheet message={remote.message} onDismiss={remote.dismissMessage} />
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
@@ -86,15 +93,17 @@ function RootShell() {
   const theme = useTheme();
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: theme.background }}>
-      <CheckoutProvider>
-        <BagProvider>
-          <WishlistProvider>
-            <RemoteConfigProvider>
-              <RootNavigator />
-            </RemoteConfigProvider>
-          </WishlistProvider>
-        </BagProvider>
-      </CheckoutProvider>
+      <AuthProvider>
+        <CheckoutProvider>
+          <BagProvider>
+            <WishlistProvider>
+              <RemoteConfigProvider>
+                <RootNavigator />
+              </RemoteConfigProvider>
+            </WishlistProvider>
+          </BagProvider>
+        </CheckoutProvider>
+      </AuthProvider>
     </GestureHandlerRootView>
   );
 }

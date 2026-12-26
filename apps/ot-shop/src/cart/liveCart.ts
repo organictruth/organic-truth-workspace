@@ -1,4 +1,5 @@
 import {
+  CART_BUYER_IDENTITY_MUTATION,
   CART_CREATE_MUTATION,
   CART_DISCOUNT_MUTATION,
   CART_LINES_ADD_MUTATION,
@@ -9,6 +10,7 @@ import {
 import { cartErrorMessage, warningMessages } from '@/cart/errors';
 import { mapCart, webOnlyCartLines, type GraphqlCart } from '@/cart/mapper';
 import type { CartClient, CartSnapshot } from '@/cart/types';
+import { getValidCustomerSession } from '@/auth/customerAccountApi';
 import { storefrontFetch } from '@/storefront/liveClient';
 
 type CartPayload = {
@@ -59,10 +61,16 @@ export function createLiveCartClient(): CartClient & {
       return cart;
     },
     async createCart(variantId: string, quantity: number) {
+      const session = await getValidCustomerSession();
       const data = await storefrontFetch<{ cartCreate: CartPayload }>(
         CART_CREATE_MUTATION,
         {
-          input: { lines: [{ merchandiseId: variantId, quantity }] },
+          input: {
+            lines: [{ merchandiseId: variantId, quantity }],
+            buyerIdentity: session
+              ? { customerAccessToken: session.accessToken }
+              : undefined,
+          },
         },
       );
       return readCartPayload(data.cartCreate, 'Unable to create a bag', client);
@@ -103,6 +111,20 @@ export function createLiveCartClient(): CartClient & {
       return readCartPayload(
         data.cartDiscountCodesUpdate,
         'Unable to apply that code',
+        client,
+      );
+    },
+    async updateBuyerIdentity(cartId: string, customerAccessToken: string | null) {
+      const data = await storefrontFetch<{ cartBuyerIdentityUpdate: CartPayload }>(
+        CART_BUYER_IDENTITY_MUTATION,
+        {
+          cartId,
+          buyerIdentity: { customerAccessToken },
+        },
+      );
+      return readCartPayload(
+        data.cartBuyerIdentityUpdate,
+        'Unable to attach the signed-in customer',
         client,
       );
     },

@@ -9,8 +9,8 @@ Week 3 adds the Storefront cart and checkout sheet. Later weeks cover accounts a
 | Seasonal tab | Title and collection handle from remote config + date windows. Winter now; Valentine's from 11 Jan. | Metaobject-driven campaigns and early-access drops. |
 | Wishlist | Local save/unsave. | Sync to a customer metafield after sign-in. |
 | Bag | Storefront cart, quantity steppers, discount codes, checkout sheet. | — |
-| Account | Signed-out screen, Sign In / Create Account pinned at bottom, stub auth. | Customer Account API, orders, addresses. |
-| Order tracking | Not in week 1. | Order list and status from Customer Account API. |
+| Account | Customer Account PKCE sign-in, profile, addresses, orders, deletion request. | Notification permission is week 5. |
+| Order tracking | Order history, fulfillment status, and tracking links. | — |
 | Text search | Predictive search, recent queries, result filters/sort, empty and no-result states. | Image search later. |
 | Barcode search | `expo-camera` scanner matching variant barcode or SKU, with a not-found path. | — |
 | Image search | Not in week 1. | Later exploration only if it stays on free APIs. |

@@ -44,4 +44,8 @@ export type CartClient = {
   updateLine: (cartId: string, lineId: string, quantity: number) => Promise<CartSnapshot>;
   removeLine: (cartId: string, lineId: string) => Promise<CartSnapshot>;
   updateDiscountCodes: (cartId: string, codes: string[]) => Promise<CartSnapshot>;
+  updateBuyerIdentity: (
+    cartId: string,
+    customerAccessToken: string | null,
+  ) => Promise<CartSnapshot>;
 };

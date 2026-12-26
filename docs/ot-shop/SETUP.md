@@ -48,7 +48,7 @@ Public domain: `organictruth.shop`. Storefront API calls use the myshopify host 
 
 ## Customer Account API (mobile public client)
 
-Week 1 still stubs sign-in behind `CustomerAccountAuth`, but the live config is in place:
+Week 4 uses the live Customer Account client. Sign In and Create Account both open Shopify's hosted login:
 
 - App scheme: `shop.81841127734.app`
 - Redirect URI: `shop.81841127734.app://callback`
@@ -59,6 +59,14 @@ Week 1 still stubs sign-in behind `CustomerAccountAuth`, but the live config is 
 - Mobile logout is an API call to `end_session_endpoint` that returns `200`, not a browser redirect. `id_token_hint` is required.
 
 The Customer Account client is confirmed **Public (mobile app)**. Callback `shop.81841127734.app://callback` is saved. The client ID is unchanged and still belongs only in gitignored `.env` or EAS env.
+
+Headless Customer Account clients receive a refresh token. App client IDs configured only through `customer_authentication` do not. The app refreshes when a refresh token is present and asks the shopper to sign in again when the access token expires without one.
+
+Signed-in checkout passes the Customer Account access token as `buyerIdentity.customerAccessToken` and to Checkout Sheet Kit.
+
+Wishlist sync uses customer metafield namespace `organic_truth`, key `wishlist`, type `json`. The Customer Account API can write a customer metafield only when that definition grants customer accounts write access. A live write was not verified here because this environment has no test customer. Create the definition in Shopify admin before relying on sync. The app keeps the local wishlist if the write is rejected, and it drops `channel:os-only` products during merge.
+
+Manual sign-in steps: [`MANUAL_AUTH_TEST.md`](./MANUAL_AUTH_TEST.md).
 
 ## Live smoke check
 

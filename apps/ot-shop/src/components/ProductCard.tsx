@@ -26,6 +26,11 @@ export function ProductCard({ product, width = 168 }: Props) {
             {product.title}
           </Text>
           <Price price={product.price} compareAtPrice={product.compareAtPrice} />
+          {!product.availableForSale ? (
+            <Text variant="caption" tone="muted">
+              Sold out
+            </Text>
+          ) : null}
         </Pressable>
       </Link>
       <Pressable

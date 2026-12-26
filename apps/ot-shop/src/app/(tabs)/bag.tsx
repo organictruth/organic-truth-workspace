@@ -7,16 +7,21 @@ import { Button } from '@/components/Button';
 import { CatalogImage } from '@/components/CatalogImage';
 import { Price } from '@/components/Price';
 import { Text } from '@/components/Text';
-import { colors, spacing } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
+import { spacing } from '@/theme/tokens';
 
 export default function BagScreen() {
   const bag = useBag();
+  const theme = useTheme();
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView
+      style={[styles.safe, { backgroundColor: theme.background }]}
+      edges={['top']}
+    >
       <BrandHeader title="Bag" />
       <ScrollView contentContainerStyle={styles.content}>
-        <Text variant="display">Bag</Text>
+        <Text variant="title">Bag</Text>
         {bag.lines.length === 0 ? (
           <Text variant="body" tone="muted">
             Your bag is empty.
@@ -51,7 +56,7 @@ export default function BagScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.ivory },
+  safe: { flex: 1 },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   line: { flexDirection: 'row', gap: spacing.md },
   thumb: { width: 88, height: 110 },

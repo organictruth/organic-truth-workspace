@@ -13,6 +13,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { BagProvider } from '@/bag/BagProvider';
@@ -21,30 +22,34 @@ import {
   RemoteConfigProvider,
   useRemoteConfig,
 } from '@/remoteConfig/RemoteConfigProvider';
-import { colors } from '@/theme/tokens';
+import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { WishlistProvider } from '@/wishlist/WishlistProvider';
 
 SplashScreen.preventAutoHideAsync();
 
 function RootNavigator() {
   const remote = useRemoteConfig();
+  const theme = useTheme();
+  const scheme = useColorScheme();
 
   return (
     <>
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: colors.ivory },
-          headerTintColor: colors.espresso,
+          headerStyle: { backgroundColor: theme.background },
+          headerTintColor: theme.text,
           headerShadowVisible: false,
-          contentStyle: { backgroundColor: colors.ivory },
+          contentStyle: { backgroundColor: theme.background },
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="product/[handle]" options={{ title: 'Product' }} />
         <Stack.Screen name="collection/[handle]" options={{ title: '' }} />
         <Stack.Screen name="search" options={{ title: 'Search' }} />
+        <Stack.Screen name="barcode" options={{ title: 'Barcode' }} />
       </Stack>
       <InAppMessageSheet message={remote.message} onDismiss={remote.dismissMessage} />
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
     </>
   );
 }
@@ -70,11 +75,19 @@ export default function RootLayout() {
   }
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.ivory }}>
+    <ThemeProvider>
+      <RootShell />
+    </ThemeProvider>
+  );
+}
+
+function RootShell() {
+  const theme = useTheme();
+  return (
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: theme.background }}>
       <BagProvider>
         <WishlistProvider>
           <RemoteConfigProvider>
-            <StatusBar style="dark" />
             <RootNavigator />
           </RemoteConfigProvider>
         </WishlistProvider>

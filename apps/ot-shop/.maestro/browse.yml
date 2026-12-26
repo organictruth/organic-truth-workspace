@@ -1,0 +1,12 @@
+appId: shop.organictruth.app
+---
+- launchApp
+- extendedWaitUntil:
+    visible: 'Shop by collection'
+    timeout: 20000
+- tapOn: 'See all'
+- extendedWaitUntil:
+    visible: 'Featured'
+    timeout: 20000
+- assertVisible: 'Price: low to high'
+- tapOn: 'Price: low to high'

@@ -24,6 +24,7 @@ describe('storefront mapping', () => {
       image: { url: 'https://cdn.example/throw.jpg', altText: 'Throw' },
       price: { amount: '68.0', currencyCode: 'USD' },
       compareAtPrice: { amount: '80.0', currencyCode: 'USD' },
+      availableForSale: true,
     });
   });
 
@@ -65,13 +66,17 @@ describe('storefront mapping', () => {
             price: { amount: '68.0', currencyCode: 'USD' },
             compareAtPrice: null,
             image: productNode.featuredImage,
+            barcode: '00850031326705',
+            sku: 'H9-60BW-10B8',
           },
         ],
       },
     });
 
     expect(detail?.variants[0]?.id).toBe('gid://shopify/ProductVariant/1');
+    expect(detail?.variants[0]?.barcode).toBe('00850031326705');
     expect(detail?.images).toHaveLength(1);
+    expect(detail?.recommendations).toEqual([]);
   });
 
   it('drops empty collections and keeps products with missing images', () => {
@@ -120,6 +125,8 @@ describe('storefront mapping', () => {
       products: { nodes: [productNode] },
     });
     expect(collection?.products).toHaveLength(1);
+    expect(collection?.filters).toEqual([]);
+    expect(collection?.pageInfo.hasNextPage).toBe(false);
 
     const results = mapSearchResults([
       { __typename: 'Product', ...productNode },

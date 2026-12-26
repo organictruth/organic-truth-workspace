@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, StyleSheet, View } from 'react-native';
 
-import { colors, spacing } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
+import { spacing } from '@/theme/tokens';
 
 type Props = {
   height?: number;
@@ -9,6 +10,7 @@ type Props = {
 };
 
 export function Skeleton({ height = 16, width = '100%' }: Props) {
+  const theme = useTheme();
   const [opacity] = useState(() => new Animated.Value(0.55));
 
   useEffect(() => {
@@ -41,7 +43,10 @@ export function Skeleton({ height = 16, width = '100%' }: Props) {
   return (
     <Animated.View
       accessibilityLabel="Loading"
-      style={[styles.block, { height, width, opacity }]}
+      style={[
+        styles.block,
+        { height, width, opacity, backgroundColor: theme.surfaceMuted },
+      ]}
     />
   );
 }
@@ -60,9 +65,7 @@ export function ShopSkeleton() {
 }
 
 const styles = StyleSheet.create({
-  block: {
-    backgroundColor: colors.sand,
-  },
+  block: {},
   shop: {
     paddingHorizontal: spacing.lg,
     gap: spacing.md,

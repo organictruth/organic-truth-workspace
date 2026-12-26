@@ -1,31 +1,35 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useState } from 'react';
-import {
-  Linking,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useBag } from '@/bag/BagProvider';
 import { Button } from '@/components/Button';
-import { CatalogImage } from '@/components/CatalogImage';
 import { Price } from '@/components/Price';
+import { ProductCard } from '@/components/ProductCard';
+import { ProductGallery } from '@/components/ProductGallery';
 import { Text } from '@/components/Text';
+import { VariantPicker } from '@/components/VariantPicker';
+import { loadRecentlyViewed, rememberRecentlyViewed } from '@/catalog/recentlyViewed';
+import { RETURNS_POLICY_URL, SHIPPING_POLICY_URL } from '@/config/links';
+import { descriptionBlocks } from '@/storefront/catalogBrowse';
 import { getStorefrontClient } from '@/storefront/client';
-import type { ProductLookup, ProductVariant } from '@/storefront/types';
-import { colors, radii, spacing } from '@/theme/tokens';
+import type { ProductCardModel, ProductLookup, ProductVariant } from '@/storefront/types';
+import { useTheme } from '@/theme/ThemeProvider';
+import { spacing } from '@/theme/tokens';
+import { useWishlist } from '@/wishlist/WishlistProvider';
 
 export default function ProductScreen() {
   const { handle } = useLocalSearchParams<{ handle: string }>();
   const router = useRouter();
   const bag = useBag();
+  const wishlist = useWishlist();
+  const theme = useTheme();
   const [lookup, setLookup] = useState<ProductLookup | null>(null);
+  const [recent, setRecent] = useState<ProductCardModel[]>([]);
+  const [selected, setSelected] = useState<Record<string, string>>({});
   const [variantId, setVariantId] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
-  const { width } = useWindowDimensions();
 
   useEffect(() => {
     if (!handle) {
@@ -35,9 +39,29 @@ export default function ProductScreen() {
       .getProduct(handle)
       .then((data) => {
         setLookup(data);
-        setVariantId(
-          data.status === 'available' ? (data.product.variants[0]?.id ?? null) : null,
-        );
+        if (data.status === 'available') {
+          void rememberRecentlyViewed(data.product).then(() =>
+            loadRecentlyViewed().then((items) =>
+              setRecent(items.filter((item) => item.handle !== data.product.handle)),
+            ),
+          );
+          const firstAvailable =
+            data.product.variants.find((item) => item.availableForSale) ??
+            data.product.variants[0];
+          setVariantId(firstAvailable?.id ?? null);
+          setSelected(
+            Object.fromEntries(
+              (firstAvailable?.selectedOptions ?? []).map((option) => [
+                option.name,
+                option.value,
+              ]),
+            ),
+          );
+        } else {
+          setVariantId(null);
+          setSelected({});
+        }
+        setAdded(false);
       });
   }, [handle]);
 
@@ -46,7 +70,6 @@ export default function ProductScreen() {
     () => product?.variants.find((item) => item.id === variantId) ?? product?.variants[0],
     [product, variantId],
   );
-  const availableProduct = product;
 
   if (!lookup) {
     return (
@@ -94,85 +117,136 @@ export default function ProductScreen() {
     );
   }
 
-  if (!availableProduct) {
+  if (!product) {
     return null;
   }
 
+  const saved = wishlist.has(product.id);
+  const blocks = descriptionBlocks(product.descriptionHtml, product.description);
+  const soldOut = !variant?.availableForSale;
+
   return (
-    <View style={styles.safe}>
-      <ScrollView style={styles.safe} contentContainerStyle={styles.content}>
-        <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}>
-          {(availableProduct.images.length > 0 ? availableProduct.images : [null]).map(
-            (image, index) => (
-              <CatalogImage
-                key={`${image?.url ?? 'missing'}-${index}`}
-                image={image}
-                style={{ width, height: Math.round(width * 0.95) }}
-                accessibilityLabel={image?.altText ?? availableProduct.title}
-              />
-            ),
-          )}
-        </ScrollView>
+    <View
+      style={[styles.safe, { backgroundColor: theme.background }]}
+      testID="product-screen"
+    >
+      <ScrollView
+        style={[styles.safe, { backgroundColor: theme.background }]}
+        contentContainerStyle={styles.content}
+      >
+        <ProductGallery images={product.images} title={product.title} />
         <View style={styles.pad}>
-          <Text variant="title">{availableProduct.title}</Text>
+          <Text variant="productTitle">{product.title}</Text>
           {variant ? (
             <Price price={variant.price} compareAtPrice={variant.compareAtPrice} />
           ) : null}
-          {availableProduct.options
-            .filter((option) => option.name !== 'Title')
-            .map((option) => (
-              <View key={option.name} style={styles.optionBlock}>
-                <Text variant="caption" tone="muted">
-                  {option.name}
-                </Text>
-                <View style={styles.options}>
-                  {option.values.map((value) => {
-                    const match = availableProduct.variants.find((item) =>
-                      item.selectedOptions.some(
-                        (selected) =>
-                          selected.name === option.name && selected.value === value,
-                      ),
-                    );
-                    const selected = variant?.selectedOptions.some(
-                      (item) => item.name === option.name && item.value === value,
-                    );
-                    return (
-                      <Pressable
-                        key={value}
-                        accessibilityRole="button"
-                        onPress={() => match && setVariantId(match.id)}
-                        style={[styles.chip, selected && styles.chipSelected]}
-                      >
-                        <Text variant="bodySmall" tone={selected ? 'ivory' : 'espresso'}>
-                          {value}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </View>
-            ))}
-          <Text variant="body" tone="muted">
-            {availableProduct.description}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={saved ? 'Remove from wishlist' : 'Save to wishlist'}
+            onPress={() => wishlist.toggle(product)}
+            style={styles.wish}
+          >
+            <Text variant="bodySmall" tone={saved ? 'copper' : 'muted'}>
+              {saved ? 'Saved' : 'Save to wishlist'}
+            </Text>
+          </Pressable>
+          <VariantPicker
+            product={product}
+            variant={variant}
+            selected={selected}
+            onSelect={(next, nextVariant) => {
+              void Haptics.selectionAsync();
+              setSelected(next);
+              if (nextVariant) {
+                setVariantId(nextVariant.id);
+              }
+              setAdded(false);
+            }}
+          />
+          {blocks.map((block) => (
+            <Text key={block} variant="body" tone="muted">
+              {block}
+            </Text>
+          ))}
+          <Text variant="bodySmall" tone="muted">
+            Ships internationally.
           </Text>
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel="Shipping policy"
+            onPress={() => {
+              void Linking.openURL(SHIPPING_POLICY_URL);
+            }}
+            style={styles.wish}
+          >
+            <Text variant="bodySmall" tone="copper">
+              Shipping
+            </Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel="Returns policy"
+            onPress={() => {
+              void Linking.openURL(RETURNS_POLICY_URL);
+            }}
+            style={styles.wish}
+          >
+            <Text variant="bodySmall" tone="copper">
+              Returns
+            </Text>
+          </Pressable>
+          {product.recommendations.length > 0 ? (
+            <View style={styles.related} testID="related-products">
+              <Text variant="heading">You may also like</Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.relatedRail}
+              >
+                {product.recommendations.map((item) => (
+                  <ProductCard key={item.id} product={item} />
+                ))}
+              </ScrollView>
+            </View>
+          ) : null}
+          {recent.length > 0 ? (
+            <View style={styles.related} testID="recently-viewed">
+              <Text variant="heading">Recently viewed</Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.relatedRail}
+              >
+                {recent.map((item) => (
+                  <ProductCard key={item.id} product={item} />
+                ))}
+              </ScrollView>
+            </View>
+          ) : null}
         </View>
       </ScrollView>
-      <View style={styles.footer}>
+      <View
+        style={[
+          styles.footer,
+          { backgroundColor: theme.background, borderTopColor: theme.border },
+        ]}
+      >
         <Button
           testID="add-to-bag"
-          label={added ? 'Added to bag' : 'Add to bag'}
-          disabled={!variant?.availableForSale}
+          label={soldOut ? 'Sold out' : added ? 'Added to bag' : 'Add to bag'}
+          disabled={soldOut || !variant}
           onPress={() => {
             if (!variant) {
               return;
             }
+            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
             bag.addItem({
               variantId: variant.id,
-              productHandle: availableProduct.handle,
-              title: availableProduct.title,
+              productHandle: product.handle,
+              title: product.title,
               variantTitle: variant.title,
               price: variant.price,
-              image: availableProduct.image,
+              image: product.image,
             });
             setAdded(true);
           }}
@@ -183,27 +257,14 @@ export default function ProductScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.ivory },
+  safe: { flex: 1 },
   content: { paddingBottom: spacing.lg },
   footer: {
     padding: spacing.lg,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.sand,
-    backgroundColor: colors.ivory,
   },
   pad: { padding: spacing.lg, gap: spacing.md },
-  optionBlock: { gap: spacing.xs },
-  options: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  chip: {
-    minHeight: 44,
-    paddingHorizontal: spacing.md,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    borderColor: colors.sand,
-    justifyContent: 'center',
-  },
-  chipSelected: {
-    backgroundColor: colors.copper,
-    borderColor: colors.copper,
-  },
+  wish: { minHeight: 44, justifyContent: 'center' },
+  related: { gap: spacing.md, paddingTop: spacing.md },
+  relatedRail: { gap: spacing.md },
 });

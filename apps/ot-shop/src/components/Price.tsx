@@ -11,12 +11,18 @@ type Props = {
 };
 
 export function Price({ price, compareAtPrice }: Props) {
+  const onSale = Boolean(compareAtPrice);
   return (
     <View style={styles.row}>
-      <Text variant="bodySmall">{formatPrice(price.amount, price.currencyCode)}</Text>
+      <Text variant="price">{formatPrice(price.amount, price.currencyCode)}</Text>
       {compareAtPrice ? (
-        <Text variant="bodySmall" tone="muted" style={styles.compare}>
+        <Text variant="price" tone="muted" style={styles.compare}>
           {formatPrice(compareAtPrice.amount, compareAtPrice.currencyCode)}
+        </Text>
+      ) : null}
+      {onSale ? (
+        <Text variant="caption" tone="copper">
+          Sale
         </Text>
       ) : null}
     </View>

@@ -2,7 +2,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
-import { colors, radii, spacing } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
+import { brand, radii, spacing, touchTarget } from '@/theme/tokens';
 
 export type TabBarItem = {
   key: string;
@@ -19,6 +20,7 @@ type Props = {
 
 export function TabBar({ items, placement = 'bottom' }: Props) {
   const insets = useSafeAreaInsets();
+  const theme = useTheme();
   const isTop = placement === 'top';
 
   return (
@@ -27,12 +29,20 @@ export function TabBar({ items, placement = 'bottom' }: Props) {
         styles.wrap,
         isTop ? styles.wrapTop : styles.wrapBottom,
         {
+          backgroundColor: theme.background,
+          borderColor: theme.border,
           paddingBottom: isTop ? spacing.sm : Math.max(insets.bottom, spacing.sm),
           paddingTop: isTop ? Math.max(insets.top, spacing.sm) : spacing.sm,
         },
       ]}
     >
-      <View style={[styles.track, isTop ? styles.trackTop : styles.trackBottom]}>
+      <View
+        style={[
+          styles.track,
+          isTop ? styles.trackTop : styles.trackBottom,
+          { backgroundColor: theme.surface },
+        ]}
+      >
         {items.map((item) => (
           <Pressable
             key={item.key}
@@ -40,7 +50,7 @@ export function TabBar({ items, placement = 'bottom' }: Props) {
             accessibilityState={{ selected: item.focused }}
             accessibilityLabel={item.label}
             onPress={item.onPress}
-            style={[styles.item, item.focused && styles.itemFocused]}
+            style={[styles.item, item.focused ? { backgroundColor: brand.copper } : null]}
           >
             <Text variant="caption" tone={item.focused ? 'ivory' : 'muted'}>
               {item.label}
@@ -55,20 +65,16 @@ export function TabBar({ items, placement = 'bottom' }: Props) {
 
 const styles = StyleSheet.create({
   wrap: {
-    backgroundColor: colors.ivory,
     paddingHorizontal: spacing.md,
   },
   wrapBottom: {
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.sand,
   },
   wrapTop: {
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.sand,
   },
   track: {
     flexDirection: 'row',
-    backgroundColor: colors.linen,
     borderRadius: radii.pill,
     padding: spacing.xxs,
   },
@@ -83,13 +89,10 @@ const styles = StyleSheet.create({
   },
   item: {
     flex: 1,
-    minHeight: 44,
+    minHeight: touchTarget,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radii.pill,
     paddingHorizontal: spacing.xs,
-  },
-  itemFocused: {
-    backgroundColor: colors.copper,
   },
 });

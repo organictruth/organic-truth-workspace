@@ -25,6 +25,8 @@ function variant(
     price: { amount, currencyCode: 'USD' },
     compareAtPrice: null,
     image: null,
+    barcode: id.replace('gid://example/Variant/', 'MOCK'),
+    sku: id.replace('gid://example/Variant/', 'SKU-'),
   };
 }
 
@@ -51,11 +53,13 @@ function product(input: {
     image: input.image,
     price: { amount: input.amount, currencyCode: 'USD' },
     compareAtPrice: null,
-    description: input.description,
     availableForSale: true,
+    description: input.description,
+    descriptionHtml: `<p>${input.description}</p>`,
     images: [input.image],
     options,
     variants,
+    recommendations: [],
   };
 }
 
@@ -147,8 +151,11 @@ function cards(handles: string[]): ProductCardModel[] {
       image: item.image,
       price: item.price,
       compareAtPrice: item.compareAtPrice,
+      availableForSale: item.availableForSale,
     }));
 }
+
+const EMPTY_PAGE = { hasNextPage: false, endCursor: null };
 
 export const mockCollections: CollectionDetail[] = [
   {
@@ -162,6 +169,8 @@ export const mockCollections: CollectionDetail[] = [
       'example-cedar-tray',
       'example-brass-candlestick',
     ]),
+    filters: [],
+    pageInfo: EMPTY_PAGE,
   },
   {
     id: 'gid://example/Collection/example-table',
@@ -174,6 +183,8 @@ export const mockCollections: CollectionDetail[] = [
       'example-glass-carafe',
       'example-oak-board',
     ]),
+    filters: [],
+    pageInfo: EMPTY_PAGE,
   },
   {
     id: 'gid://example/Collection/example-wear',
@@ -182,6 +193,8 @@ export const mockCollections: CollectionDetail[] = [
     description: 'Example collection for layout.',
     image: localImage(mockImages.wear, 'Example wear collection'),
     products: cards(['example-wool-scarf', 'example-cotton-tote']),
+    filters: [],
+    pageInfo: EMPTY_PAGE,
   },
   {
     id: 'gid://example/Collection/example-winter',
@@ -194,6 +207,8 @@ export const mockCollections: CollectionDetail[] = [
       'example-wool-scarf',
       'example-brass-candlestick',
     ]),
+    filters: [],
+    pageInfo: EMPTY_PAGE,
   },
   {
     id: 'gid://example/Collection/example-valentines',
@@ -206,5 +221,7 @@ export const mockCollections: CollectionDetail[] = [
       'example-cedar-tray',
       'example-glass-carafe',
     ]),
+    filters: [],
+    pageInfo: EMPTY_PAGE,
   },
 ];

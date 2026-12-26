@@ -8,10 +8,12 @@ import { Text } from '@/components/Text';
 import { useRemoteConfig } from '@/remoteConfig/RemoteConfigProvider';
 import { getStorefrontClient } from '@/storefront/client';
 import type { CollectionDetail } from '@/storefront/types';
-import { colors, spacing } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
+import { spacing } from '@/theme/tokens';
 
 export default function SeasonalScreen() {
   const seasonal = useRemoteConfig().seasonalTab;
+  const theme = useTheme();
   const [collection, setCollection] = useState<CollectionDetail | null>(null);
 
   useEffect(() => {
@@ -32,10 +34,13 @@ export default function SeasonalScreen() {
   }, [seasonal.collectionHandle]);
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView
+      style={[styles.safe, { backgroundColor: theme.background }]}
+      edges={['top']}
+    >
       <BrandHeader title={seasonal.title} />
       <ScrollView contentContainerStyle={styles.content}>
-        <Text variant="display">{seasonal.title}</Text>
+        <Text variant="title">{seasonal.title}</Text>
         <Text variant="body" tone="muted">
           {seasonal.isActive
             ? 'Seasonal edit from the current campaign window.'
@@ -52,7 +57,7 @@ export default function SeasonalScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.ivory },
+  safe: { flex: 1 },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
 });

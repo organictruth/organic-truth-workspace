@@ -24,6 +24,7 @@ import { Text } from '@/components/Text';
 import { env } from '@/config/env';
 import { ACCOUNT_DELETION_WEB_URL, PRIVACY_POLICY_URL } from '@/config/links';
 import { bottomSafePadding } from '@/layout/safeArea';
+import { useTabContentInset } from '@/layout/useTabContentInset';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/tokens';
 
@@ -36,6 +37,8 @@ export default function AccountScreen() {
   const tabBarOwnsBottomInset = width < 768;
   const [callbackMessage, setCallbackMessage] = useState(peekIncompleteSignInMessage);
   const [collapsed, setCollapsed] = useState(false);
+  const [footerHeight, setFooterHeight] = useState(0);
+  const tabInset = useTabContentInset();
 
   useEffect(() => {
     return subscribeIncompleteSignIn(() => {
@@ -51,7 +54,15 @@ export default function AccountScreen() {
     >
       <BrandHeader title="Account" collapsed={collapsed} />
       <ScrollView
-        contentContainerStyle={styles.body}
+        style={styles.scroll}
+        contentContainerStyle={[
+          styles.body,
+          {
+            paddingBottom: auth.session
+              ? tabInset
+              : Math.max(footerHeight, spacing.xxl) + spacing.md,
+          },
+        ]}
         onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
           setCollapsed(event.nativeEvent.contentOffset.y > 36);
         }}
@@ -158,9 +169,13 @@ export default function AccountScreen() {
       </ScrollView>
       {!auth.session ? (
         <View
+          onLayout={(event) => {
+            setFooterHeight(event.nativeEvent.layout.height);
+          }}
           style={[
             styles.actions,
             {
+              backgroundColor: theme.background,
               borderTopColor: theme.border,
               paddingBottom: tabBarOwnsBottomInset
                 ? spacing.lg
@@ -226,10 +241,10 @@ function AccountLink({
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
+  scroll: { flex: 1 },
   body: {
     padding: spacing.lg,
     gap: spacing.md,
-    paddingBottom: spacing.xxl,
     width: '100%',
     maxWidth: 720,
     alignSelf: 'center',
@@ -254,6 +269,10 @@ const styles = StyleSheet.create({
   },
   link: { minHeight: 44, justifyContent: 'center' },
   actions: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
     padding: spacing.lg,
     gap: spacing.sm,
     borderTopWidth: StyleSheet.hairlineWidth,

@@ -14,6 +14,7 @@ import { HeroScrim } from '@/components/HeroScrim';
 import { Text } from '@/components/Text';
 import { heroAsset } from '@/heroes/assets';
 import { mockImageByKey, mockImages } from '@/storefront/mockImages';
+import { displayText } from '@/remoteConfig/safeText';
 import { heroScrimTextColor, type HeroScrimTone } from '@/theme/heroScrim';
 import { colors, spacing } from '@/theme/tokens';
 
@@ -59,12 +60,15 @@ export const HeroBanner = memo(function HeroBanner({
   const { width } = useWindowDimensions();
   const pixelWidth = Math.round(width * PixelRatio.get());
   const resolvedEyebrow =
-    eyebrow ||
+    displayText(eyebrow) ||
     (kind === 'early-access'
       ? 'App early access'
       : kind === 'preview'
         ? 'App preview'
         : undefined);
+  const resolvedTitle = displayText(title);
+  const resolvedSubtitle = displayText(subtitle);
+  const resolvedCta = displayText(ctaLabel);
   const wide = width >= 768;
   const resolvedScrim = wide ? (scrimLandscape ?? scrim) : scrim;
   const localKey = wide ? imageKeyLandscape || imageKey : imageKey;
@@ -96,7 +100,7 @@ export const HeroBanner = memo(function HeroBanner({
         cachePolicy="memory-disk"
         recyclingKey={sizedUrl || imageKey || 'hero'}
         transition={0}
-        accessibilityLabel={alt || title}
+        accessibilityLabel={displayText(alt) || resolvedTitle || 'Hero image'}
         testID="hero-image"
       />
       <HeroScrim tone={resolvedScrim} />
@@ -115,27 +119,29 @@ export const HeroBanner = memo(function HeroBanner({
             {resolvedEyebrow}
           </Text>
         ) : null}
-        <Text
-          variant={compact ? 'title' : 'display'}
-          tone={textTone}
-          heading
-          style={{ color: textColor }}
-        >
-          {title}
-        </Text>
-        {subtitle ? (
-          <Text variant="body" tone={textTone} style={{ color: textColor }}>
-            {subtitle}
+        {resolvedTitle ? (
+          <Text
+            variant={compact ? 'title' : 'display'}
+            tone={textTone}
+            heading
+            style={{ color: textColor }}
+          >
+            {resolvedTitle}
           </Text>
         ) : null}
-        {ctaLabel ? (
+        {resolvedSubtitle ? (
+          <Text variant="body" tone={textTone} style={{ color: textColor }}>
+            {resolvedSubtitle}
+          </Text>
+        ) : null}
+        {resolvedCta ? (
           <Link href={ctaHref as '/'} asChild>
             <Pressable
               accessibilityRole="link"
               style={[styles.cta, { borderBottomColor: textColor }]}
             >
               <Text variant="button" tone={textTone} style={{ color: textColor }}>
-                {ctaLabel}
+                {resolvedCta}
               </Text>
             </Pressable>
           </Link>

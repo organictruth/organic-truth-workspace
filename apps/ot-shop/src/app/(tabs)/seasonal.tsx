@@ -20,9 +20,11 @@ import { ProductCard } from '@/components/ProductCard';
 import { SeasonalSkeleton } from '@/components/Skeleton';
 import { Text } from '@/components/Text';
 import { useRemoteConfig } from '@/remoteConfig/RemoteConfigProvider';
+import { displayText, firstDisplayText } from '@/remoteConfig/safeText';
 import { getStorefrontClient } from '@/storefront/client';
 import type { CollectionDetail } from '@/storefront/types';
 import { productColumnCount } from '@/layout/productGrid';
+import { useTabContentInset } from '@/layout/useTabContentInset';
 import { useTheme } from '@/theme/ThemeProvider';
 import { heroScrimTextColor } from '@/theme/heroScrim';
 import { colors, spacing } from '@/theme/tokens';
@@ -30,6 +32,7 @@ import { colors, spacing } from '@/theme/tokens';
 export default function SeasonalScreen() {
   const seasonal = useRemoteConfig().seasonalTab;
   const theme = useTheme();
+  const tabInset = useTabContentInset();
   const { width } = useWindowDimensions();
   const [layoutWidth, setLayoutWidth] = useState(width);
   const columns = productColumnCount(layoutWidth, PixelRatio.getFontScale());
@@ -87,7 +90,10 @@ export default function SeasonalScreen() {
     ? { url: heroUrl, altText: seasonal.alt ?? seasonal.heroTitle ?? seasonal.title }
     : (collection?.image ?? collection?.products[0]?.image ?? null);
   const heroTitle = seasonal.isActive
-    ? seasonal.headline || seasonal.heroTitle || seasonal.title
+    ? firstDisplayText(
+        [seasonal.headline, seasonal.heroTitle, seasonal.title],
+        seasonal.title,
+      )
     : 'No seasonal campaign is active today.';
   const wide = layoutWidth >= 768;
   const scrim = wide
@@ -110,7 +116,8 @@ export default function SeasonalScreen() {
     >
       <BrandHeader title={seasonal.title} collapsed={collapsed} />
       <ScrollView
-        contentContainerStyle={styles.content}
+        style={styles.scroll}
+        contentContainerStyle={[styles.content, { paddingBottom: tabInset }]}
         onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
           setCollapsed(event.nativeEvent.contentOffset.y > 48);
         }}
@@ -122,7 +129,7 @@ export default function SeasonalScreen() {
               source={localHero}
               style={styles.heroImage}
               contentFit="cover"
-              accessibilityLabel={seasonal.alt ?? heroTitle}
+              accessibilityLabel={displayText(seasonal.alt) || heroTitle}
             />
           ) : (
             <CatalogImage image={heroImage} style={styles.heroImage} />
@@ -162,8 +169,8 @@ export default function SeasonalScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
+  scroll: { flex: 1 },
   content: {
-    paddingBottom: spacing.xxl,
     width: '100%',
     maxWidth: 960,
     alignSelf: 'center',

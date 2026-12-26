@@ -1,3 +1,8 @@
+import {
+  displayText,
+  firstDisplayText,
+  firstHttpImageUrl,
+} from '@/remoteConfig/safeText';
 import type {
   ExperimentFlags,
   HeroBannerConfig,
@@ -49,36 +54,56 @@ function firstString(record: Record<string, unknown>, keys: string[]): string {
   return '';
 }
 
+function imageFromRecord(
+  record: Record<string, unknown>,
+  keys: string[],
+): string | undefined {
+  return firstHttpImageUrl(keys.map((key) => asString(record[key]) || undefined));
+}
+
 function parseHero(value: unknown): HeroBannerConfig | null {
   if (!isRecord(value)) {
     return null;
   }
   const id = asString(value.id);
-  const headline = firstString(value, ['headline']);
-  const title = headline || asString(value.title);
-  if (!id || !title) {
+  const headline = firstDisplayText([
+    asString(value.headline),
+    asString(value.title),
+    asString(value.hero),
+  ]);
+  const imageUrl =
+    imageFromRecord(value, ['imageUrl', 'image_url', 'hero', 'headline', 'title']) ||
+    undefined;
+  const imageUrlLandscape =
+    imageFromRecord(value, [
+      'imageUrlLandscape',
+      'image_url_landscape',
+      'heroLandscape',
+      'hero_landscape',
+    ]) || undefined;
+  if (!id || (!headline && !imageUrl && !asString(value.imageKey))) {
     return null;
   }
+  const title = headline;
   const productHandle = firstString(value, ['productHandle', 'product_handle']);
   const ctaHref =
     asString(value.ctaHref) || (productHandle ? `/product/${productHandle}` : '/');
   return {
     id,
     kind: asHeroKind(value.kind),
-    eyebrow: asString(value.eyebrow),
+    eyebrow: displayText(asString(value.eyebrow)),
     title,
-    subtitle: asString(value.subtitle),
-    ctaLabel: asString(value.ctaLabel, 'Shop'),
+    subtitle: displayText(asString(value.subtitle)),
+    ctaLabel: displayText(asString(value.ctaLabel), 'Shop'),
     ctaHref,
     imageKey: asString(value.imageKey, 'hero-example'),
     imageKeyLandscape:
       firstString(value, ['imageKeyLandscape', 'image_key_landscape']) || undefined,
-    imageUrl: firstString(value, ['imageUrl', 'image_url']) || undefined,
-    imageUrlLandscape:
-      firstString(value, ['imageUrlLandscape', 'image_url_landscape']) || undefined,
+    imageUrl,
+    imageUrlLandscape,
     productHandle: productHandle || undefined,
     headline: headline || undefined,
-    alt: firstString(value, ['alt']) || undefined,
+    alt: displayText(firstString(value, ['alt'])) || undefined,
     scrim: asScrim(value.scrim) ?? 'dark',
     scrimLandscape: asScrim(value.scrimLandscape ?? value.scrim_landscape),
     titleOffset: asOffset(value.titleOffset ?? value.title_offset),
@@ -95,7 +120,7 @@ function parseTile(value: unknown): EditorialTileConfig | null {
     return null;
   }
   const id = asString(value.id);
-  const headline = firstString(value, ['headline']);
+  const headline = displayText(firstString(value, ['headline']));
   const imageKey = asString(value.imageKey);
   if (!id || !headline || !imageKey) {
     return null;
@@ -106,7 +131,7 @@ function parseTile(value: unknown): EditorialTileConfig | null {
       firstString(value, ['collectionHandle', 'collection_handle']) || undefined,
     productHandle: firstString(value, ['productHandle', 'product_handle']) || undefined,
     headline,
-    alt: firstString(value, ['alt']) || headline,
+    alt: displayText(firstString(value, ['alt'])) || headline,
     imageKey,
     imageKeyLandscape:
       firstString(value, ['imageKeyLandscape', 'image_key_landscape']) || undefined,
@@ -125,7 +150,7 @@ function parsePerk(value: unknown): PerkBannerConfig | null {
     return null;
   }
   const id = asString(value.id);
-  const text = asString(value.text);
+  const text = displayText(asString(value.text));
   if (!id || !text) {
     return null;
   }
@@ -146,15 +171,15 @@ function parseMessage(value: unknown): InAppMessageConfig | null {
   }
   const audience = asAudience(value.audience);
   const id = asString(value.id);
-  const title = asString(value.title);
+  const title = displayText(asString(value.title));
   if (!audience || !id || !title) {
     return null;
   }
   return {
     id,
     title,
-    body: asString(value.body),
-    ctaLabel: asString(value.ctaLabel, 'Continue'),
+    body: displayText(asString(value.body)),
+    ctaLabel: displayText(asString(value.ctaLabel), 'Continue'),
     ctaHref: asString(value.ctaHref, '/'),
     start: asString(value.start),
     end: asString(value.end),
@@ -166,10 +191,28 @@ function parseSeason(value: unknown): SeasonalTabConfig | null {
   if (!isRecord(value)) {
     return null;
   }
-  const title = asString(value.title);
+  const title = displayText(asString(value.title));
   if (!title) {
     return null;
   }
+  const headline =
+    firstDisplayText([
+      asString(value.headline),
+      asString(value.heroTitle),
+      asString(value.hero),
+    ]) || undefined;
+  const imageUrl = imageFromRecord(value, [
+    'imageUrl',
+    'image_url',
+    'heroImageUrl',
+    'hero',
+    'headline',
+    'heroTitle',
+  ]);
+  const imageUrlLandscape = imageFromRecord(value, [
+    'imageUrlLandscape',
+    'image_url_landscape',
+  ]);
   return {
     title,
     collectionHandle: asString(value.collectionHandle),
@@ -177,21 +220,16 @@ function parseSeason(value: unknown): SeasonalTabConfig | null {
     start: asString(value.start),
     end: asString(value.end),
     audience: asAudience(value.audience) ?? undefined,
-    heroTitle:
-      firstString(value, ['headline', 'heroTitle']) ||
-      asString(value.heroTitle) ||
-      undefined,
-    heroImageUrl:
-      firstString(value, ['heroImageUrl', 'imageUrl', 'image_url']) || undefined,
+    heroTitle: headline,
+    heroImageUrl: imageUrl,
     imageKey: firstString(value, ['imageKey', 'image_key']) || undefined,
     imageKeyLandscape:
       firstString(value, ['imageKeyLandscape', 'image_key_landscape']) || undefined,
-    imageUrl: firstString(value, ['imageUrl', 'image_url']) || undefined,
-    imageUrlLandscape:
-      firstString(value, ['imageUrlLandscape', 'image_url_landscape']) || undefined,
+    imageUrl,
+    imageUrlLandscape,
     productHandle: firstString(value, ['productHandle', 'product_handle']) || undefined,
-    headline: firstString(value, ['headline']) || undefined,
-    alt: firstString(value, ['alt']) || undefined,
+    headline,
+    alt: displayText(firstString(value, ['alt'])) || undefined,
     scrim: asScrim(value.scrim) ?? 'dark',
     scrimLandscape: asScrim(value.scrimLandscape ?? value.scrim_landscape),
   };

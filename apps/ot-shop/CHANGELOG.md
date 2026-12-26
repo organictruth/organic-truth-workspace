@@ -2,6 +2,16 @@
 
 Every user-facing change bumps `version` in `app.config.ts` and `package.json`, and the iOS build number and Android `versionCode`.
 
+## 0.7.3 — device polish
+
+- A live `hero` value that is an image URL is used as the hero picture. The Cormorant title falls back to the bundled headline, and no URL or path is rendered as text.
+- `headline` is the title. `image_url` and `image_url_landscape` are the pictures. A live image still gets the scrim. With no live image, Winter keeps the fox hero and Valentine's keeps the heart hero.
+- The product page keeps the shipping line and the rest of the page above the sticky Add to bag bar. The gallery stays full-bleed, with a top scrim, a light status bar, and ivory circles behind Back and Bag.
+- Signed-out Account scrolls Help & legal fully above the pinned Sign In buttons.
+- Sort chips keep their full labels and scroll sideways, with the fade and chevron when more chips sit past the edge.
+- The Shop search header is solid ivory with a hairline shadow, so content does not show through it.
+- Tab screens leave room under the last tile so the floating tab bar does not cut collection labels.
+
 ## 0.7.2 — editorial hero images
 
 - Shop home shows a two-slide hero carousel: crystal wind chime, then the pearl set. Each slide opens its product.

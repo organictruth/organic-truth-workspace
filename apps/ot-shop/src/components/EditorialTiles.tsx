@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { HeroScrim } from '@/components/HeroScrim';
 import { Text } from '@/components/Text';
 import { heroAsset } from '@/heroes/assets';
+import { displayText } from '@/remoteConfig/safeText';
 import type { EditorialTileConfig } from '@/remoteConfig/types';
 import { isDateInWindow } from '@/seasonal/resolveSeasonalTab';
 import { heroScrimTextColor } from '@/theme/heroScrim';
@@ -64,7 +65,7 @@ export function EditorialTiles({ tiles, now = new Date() }: Props) {
                     numberOfLines={2}
                     style={[styles.label, { color: textColor }]}
                   >
-                    {tile.headline}
+                    {displayText(tile.headline)}
                   </Text>
                 </View>
               </Pressable>

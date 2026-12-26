@@ -4,7 +4,7 @@ Every user-facing change bumps `version` in `app.config.ts` and `package.json`, 
 
 ## 0.7.0 — luxury polish
 
-- Text Back, Bag, and Save controls are Phosphor Light icons, with a live bag count and a wishlist heart that fills when saved.
+- Text Back, Bag, and Save controls are thin-stroke icons, with a live bag count and a wishlist heart that fills when saved.
 - Tab screens keep one large Cormorant title. The brand mark stays quiet in a slim header, and the title returns there after scroll on Seasonal and Account.
 - Product pages use a full-bleed gallery, a transparent header that becomes solid on scroll, a sticky price and Add to bag bar, a three-line description, and Details, Shipping & returns, and Care accordions.
 - Seasonal opens with an editorial hero. Product cards keep a 4:5 crop, two-line titles, and a heart on the image.

@@ -8,6 +8,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 
+import { productGalleryWidth } from '@/catalog/productGalleryWidth';
 import { CatalogImage } from '@/components/CatalogImage';
 import { Text } from '@/components/Text';
 import type { ImageAsset } from '@/storefront/types';
@@ -24,7 +25,7 @@ export function ProductGallery({ images, title }: Props) {
   const reduceMotion = useReduceMotion();
   const [zoomIndex, setZoomIndex] = useState<number | null>(null);
   const slides = images.length > 0 ? images : [null];
-  const slideWidth = Math.min(width, 560);
+  const slideWidth = productGalleryWidth(width);
   const slideHeight = Math.min(Math.round(slideWidth * 0.95), Math.round(height * 0.62));
 
   return (

@@ -1,5 +1,16 @@
 import type { ExpoConfig } from 'expo/config';
 
+const easBuild = process.env.EAS_BUILD === 'true' || process.env.EAS_BUILD === '1';
+if (
+  easBuild &&
+  process.env.EAS_BUILD_PROFILE === 'production' &&
+  !process.env.EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN?.trim()
+) {
+  throw new Error(
+    'EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN is required for production builds so Storefront can read app_remote_config.',
+  );
+}
+
 const AUTH_SCHEME = 'shop.81841127734.app';
 
 const config: ExpoConfig = {

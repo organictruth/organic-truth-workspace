@@ -20,6 +20,8 @@ import { AuthProvider } from '@/auth/AuthProvider';
 import { BagProvider } from '@/bag/BagProvider';
 import { CheckoutProvider } from '@/checkout/CheckoutProvider';
 import { InAppMessageSheet } from '@/components/InAppMessageSheet';
+import { env } from '@/config/env';
+import { warnIfStorefrontTokenMissing } from '@/config/storefrontToken';
 import { initSentry } from '@/monitoring/sentry';
 import { PushNotificationBridge } from '@/notifications/PushNotificationBridge';
 import {
@@ -30,6 +32,7 @@ import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { WishlistProvider } from '@/wishlist/WishlistProvider';
 
 initSentry();
+warnIfStorefrontTokenMissing(env.storefrontToken, __DEV__);
 
 SplashScreen.preventAutoHideAsync();
 

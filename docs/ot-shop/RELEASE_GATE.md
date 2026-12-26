@@ -64,7 +64,8 @@ Do not claim the account is gone until Shopify erasure completes.
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| Unit tests | pass | Jest: seasonal dates, price format, Storefront mapping, remote config, missing metaobject fields, expired live Winter window, metafield contract, retry and Sentry scrubbing, Customer Account config, catalog mode, collection sort/filter helpers, barcode/SKU matching, recommendation and predictive web-only exclusion, WCAG contrast pairs, iOS-only accelerated checkout gate, cart quantity rules, and web-only cart-line removal. |
+| Unit tests | pass | Jest: seasonal dates, price format, Storefront mapping, remote config, missing metaobject fields, expired live Winter window, metafield contract, Storefront token checks, retry and Sentry scrubbing, Customer Account config, catalog mode, collection sort/filter helpers, barcode/SKU matching, recommendation and predictive web-only exclusion, WCAG contrast pairs, iOS-only accelerated checkout gate, cart quantity rules, and web-only cart-line removal. |
+| Production Storefront token | pass | On 25 Dec 2026 at 9:19 PM ET, the Headless public Storefront token read `app_remote_config` / `current` on Storefront `2026-10` and returned Winter, `2026-11-01` to `2027-01-10`, audience `all`. Tokenless reads are denied. Production builds must set `EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN`. Development warns when it is missing. A production EAS build fails if it is missing. |
 | Maestro e2e for existing screens | pass | Existing flows plus `.maestro/seasonal.yml`, `notifications.yml`, `perks.yml`, `deletion.yml`, and `notifications-prompt.yml`. Notification permission is not requested on first launch. No simulator was attached here, so the YAML was not executed on a device. |
 | E2e: checkout handoff | pass | `.maestro/add-to-bag.yml` and `.maestro/checkout-handoff.yml` cover add to bag and checkout handoff. The flow returns to the bag and does not complete payment. iOS may show Shop Pay / Apple Pay buttons when a Storefront token and Apple Pay merchant ID are configured. Android uses the checkout sheet. |
 | E2e: sign in and orders | pass | `.maestro/sign-in.yml` and `.maestro/orders.yml` cover the signed-out entry points. Real hosted login needs a development build and a test customer. See `MANUAL_AUTH_TEST.md`. |
@@ -94,7 +95,7 @@ Do not claim the account is gone until Shopify erasure completes.
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| QA report for Matthew | pass | [`QA_REPORT.md`](./QA_REPORT.md) records the web and live Storefront pass. Device sign-off is still hold. |
+| QA report for Matthew | pass | [`QA_REPORT.md`](./QA_REPORT.md) records the web and live Storefront pass. Sign-off is hold for the device pass only. |
 
 ## 7. Google Play
 

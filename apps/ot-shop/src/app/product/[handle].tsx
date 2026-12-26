@@ -1,7 +1,14 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 
 import { useBag } from '@/bag/BagProvider';
 import { Button } from '@/components/Button';
@@ -10,6 +17,7 @@ import { ProductCard } from '@/components/ProductCard';
 import { ProductGallery } from '@/components/ProductGallery';
 import { Text } from '@/components/Text';
 import { VariantPicker } from '@/components/VariantPicker';
+import { productGalleryWidth } from '@/catalog/productGalleryWidth';
 import { loadRecentlyViewed, rememberRecentlyViewed } from '@/catalog/recentlyViewed';
 import { RETURNS_POLICY_URL, SHIPPING_POLICY_URL } from '@/config/links';
 import { descriptionBlocks } from '@/storefront/catalogBrowse';
@@ -27,6 +35,9 @@ export default function ProductScreen() {
   const bag = useBag();
   const wishlist = useWishlist();
   const theme = useTheme();
+  const { width } = useWindowDimensions();
+  const galleryWidth = productGalleryWidth(width);
+  const matchGalleryWidth = width > galleryWidth;
   const [lookup, setLookup] = useState<ProductLookup | null>(null);
   const [recent, setRecent] = useState<ProductCardModel[]>([]);
   const [selected, setSelected] = useState<Record<string, string>>({});
@@ -280,31 +291,33 @@ export default function ProductScreen() {
           { backgroundColor: theme.background, borderTopColor: theme.border },
         ]}
       >
-        <Button
-          testID="add-to-bag"
-          label={soldOut ? 'Sold out' : added ? 'Added to bag' : 'Add to bag'}
-          disabled={soldOut || !variant}
-          onPress={() => {
-            if (!variant) {
-              return;
-            }
-            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            void bag
-              .addItem({
-                variantId: variant.id,
-                productHandle: product.handle,
-                title: product.title,
-                variantTitle: variant.title,
-                price: variant.price,
-                image: product.image,
-              })
-              .then(() => {
-                setAdded(true);
-                markMeaningfulMoment();
-              })
-              .catch(() => setAdded(false));
-          }}
-        />
+        <View style={matchGalleryWidth ? { width: galleryWidth } : styles.fullWidth}>
+          <Button
+            testID="add-to-bag"
+            label={soldOut ? 'Sold out' : added ? 'Added to bag' : 'Add to bag'}
+            disabled={soldOut || !variant}
+            onPress={() => {
+              if (!variant) {
+                return;
+              }
+              void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              void bag
+                .addItem({
+                  variantId: variant.id,
+                  productHandle: product.handle,
+                  title: product.title,
+                  variantTitle: variant.title,
+                  price: variant.price,
+                  image: product.image,
+                })
+                .then(() => {
+                  setAdded(true);
+                  markMeaningfulMoment();
+                })
+                .catch(() => setAdded(false));
+            }}
+          />
+        </View>
       </View>
     </View>
   );
@@ -324,7 +337,9 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 960,
     alignSelf: 'center',
+    alignItems: 'center',
   },
+  fullWidth: { width: '100%' },
   pad: { padding: spacing.lg, gap: spacing.md },
   wish: { minHeight: 44, justifyContent: 'center' },
   related: { gap: spacing.md, paddingTop: spacing.md },

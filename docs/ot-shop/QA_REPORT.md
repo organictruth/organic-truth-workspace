@@ -36,7 +36,9 @@ Admin read of `app_remote_config` / `current` on 26 Dec 2026:
 | `hero` | empty |
 | `payload` | empty |
 
-Storefront `2026-10` tokenless read of that metaobject failed with `Access denied for metaobject field. Required access: unauthenticated_read_metaobjects`. The app falls back to the bundled document when that read fails. Missing or empty live fields also fall back field by field. If the live window does not cover today in America/Detroit, the bundled schedule is used, so 11 Jan 2027 shows Valentine's even if the live entry still says Winter.
+On 25 Dec 2026 at 9:19 PM ET, Storefront `2026-10` read `metaobject(handle:{type:"app_remote_config", handle:"current"})` with the Headless channel public Storefront token and returned that entry: audience `all`, start `2026-11-01`, end `2027-01-10`, title `Winter`. Production builds must set `EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN`. A production EAS build fails if that value is missing. Development warns and can still use tokenless catalog reads. Tokenless Storefront reads of the metaobject are denied with `unauthenticated_read_metaobjects`.
+
+The app falls back to the bundled document when a metaobject read fails. Missing or empty live fields also fall back field by field. If the live window does not cover today in America/Detroit, the bundled schedule is used, so 11 Jan 2027 shows Valentine's even if the live entry still says Winter.
 
 Bundled live fallbacks `gifts-under-50` and `gifts-under-25` both resolved to a product on the live store.
 
@@ -60,11 +62,10 @@ See [`RELEASE_GATE.md`](./RELEASE_GATE.md). Device QA, store metadata, and crash
 
 | Severity | Screen | What happened | Repro |
 | --- | --- | --- | --- |
-| high | Remote config | Tokenless Storefront cannot read `app_remote_config`. Production needs the Headless public token with `unauthenticated_read_metaobjects`. | `npm run smoke:live` without `EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN` |
+| resolved | Remote config | Headless public Storefront token read `app_remote_config` / `current` on Storefront `2026-10` at 9:19 PM ET on 25 Dec 2026 and returned Winter, `2026-11-01` to `2027-01-10`, audience `all`. Tokenless reads are denied. Production builds must set `EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN`. | Storefront query with the Headless public token |
 | medium | Seasonal | Live entry omits `collection_handle` and `hero`. The app uses bundled Winter collection and hero copy. | Admin entry `current` |
 | low | Devices | iPhone, iPad, VoiceOver, TalkBack, and Dynamic Type device passes were not run here. | Attach a device and run Maestro plus the release gate. |
-| low | Desktop PDP | After the gallery fix, title and price are visible. Add to bag is wider than the gallery image. | Open a product at 1280px. |
 
 ## Sign-off
 
-Matthew: hold until a device pass and a Storefront token that can read the metaobject.
+Matthew: hold until a device pass.

@@ -12,7 +12,7 @@ The default catalog mode is **live**. The live app channel currently returns 1,9
 
 Products tagged `channel:os-only` stay on the website. The tag is `EXPO_PUBLIC_WEB_ONLY_PRODUCT_TAG`. The app excludes them from listings and shows an organictruth.shop handoff if someone opens one by deep link.
 
-Storefront catalog reads currently work tokenless on this shop. Add the public token when you have it in gitignored `.env` or EAS env. When `EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN` is set, the app sends `X-Shopify-Storefront-Access-Token`.
+Storefront catalog reads currently work tokenless on this shop. Production builds must set `EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN` to the Headless public token. That token read `app_remote_config` / `current` on Storefront `2026-10` at 9:19 PM ET on 25 Dec 2026. Tokenless metaobject reads are denied. Development warns when the token is missing. A production EAS build fails if it is missing. When the token is set, the app sends `X-Shopify-Storefront-Access-Token`.
 
 Barcode search uses the camera. The permission copy is: "Organic Truth uses the camera to scan product barcodes and open the matching piece."
 

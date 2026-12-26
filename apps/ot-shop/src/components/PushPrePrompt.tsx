@@ -5,6 +5,7 @@ import { Modal, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
 import { isFreeAppleTeam } from '@/config/env';
+import { shouldSuppressE2EPrompts } from '@/e2e/mode';
 import { registerPushToken } from '@/notifications/push';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useReduceMotion } from '@/theme/useReduceMotion';
@@ -28,14 +29,17 @@ export function PushPrePrompt({ visible }: { visible: boolean }) {
     });
   }, [visible]);
 
-  if (!open || isFreeAppleTeam()) {
+  if (!open || isFreeAppleTeam() || shouldSuppressE2EPrompts()) {
     return null;
   }
 
   return (
     <Modal transparent animationType={reduceMotion ? 'none' : 'fade'} visible={open}>
-      <View style={styles.backdrop}>
-        <View style={[styles.card, { backgroundColor: theme.surface }]}>
+      <View style={styles.backdrop} testID="push-pre-prompt">
+        <View
+          style={[styles.card, { backgroundColor: theme.surface }]}
+          accessibilityViewIsModal
+        >
           <Text variant="title">Stay close to the shop</Text>
           <Text variant="body" tone="muted">
             Get order updates, early-access drops, and seasonal notes. You can change this
@@ -52,6 +56,7 @@ export function PushPrePrompt({ visible }: { visible: boolean }) {
           <Button
             label="Not now"
             variant="secondary"
+            testID="push-prompt-dismiss"
             onPress={() => {
               void AsyncStorage.setItem(PROMPT_KEY, '1');
               setOpen(false);

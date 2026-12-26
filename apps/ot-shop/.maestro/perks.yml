@@ -1,7 +1,10 @@
 appId: shop.organictruth.app
 ---
-- launchApp
+- launchApp:
+    clearState: true
+    arguments:
+      otE2E: true
 - extendedWaitUntil:
-    visible: 'Ships internationally'
+    visible: Ships internationally
     timeout: 20000
 - takeScreenshot: perks

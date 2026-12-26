@@ -1,14 +1,22 @@
 appId: shop.organictruth.app
 ---
-- launchApp
-- openLink: shop.81841127734.app://product/botanical-soap-bar-set
+- launchApp:
+    clearState: true
+    arguments:
+      otE2E: true
+      otShowPrompts: true
+- openLink: 'shop.81841127734.app://product/botanical-soap-bar-set'
 - extendedWaitUntil:
-    visible: 'Add to bag'
+    visible:
+      id: add-to-bag
     timeout: 20000
 - tapOn:
-    id: 'add-to-bag'
+    id: add-to-bag
 - extendedWaitUntil:
-    visible: 'Stay close to the shop'
-    timeout: 10000
-- tapOn: 'Not now'
+    visible:
+      id: push-pre-prompt
+    timeout: 15000
+- assertVisible: Stay close to the shop
+- tapOn:
+    id: push-prompt-dismiss
 - takeScreenshot: notifications-prompt

@@ -116,7 +116,7 @@ export default function ShopScreen() {
         ))}
 
         {home && home.newArrivals.length > 0 ? (
-          <View style={styles.arrivals}>
+          <View style={styles.arrivals} testID="new-arrivals">
             <Text variant="heading">New arrivals</Text>
             <ProductGrid products={home.newArrivals} />
           </View>

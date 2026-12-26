@@ -182,6 +182,7 @@ export default function ProductScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Open bag"
+              testID="open-bag"
               onPress={() => router.push('/bag')}
               style={{ minHeight: 44, minWidth: 44, justifyContent: 'center' }}
             >
@@ -203,6 +204,7 @@ export default function ProductScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={saved ? 'Remove from wishlist' : 'Save to wishlist'}
+            testID="save-wishlist"
             onPress={() => wishlist.toggle(product)}
             style={styles.wish}
           >

@@ -1,0 +1,19 @@
+appId: shop.organictruth.app
+---
+- launchApp:
+    clearState: true
+    arguments:
+      otE2E: true
+      otShowPrompts: true
+- extendedWaitUntil:
+    visible:
+      id: welcome-sheet
+    timeout: 20000
+- assertVisible: Welcome
+- tapOn:
+    id: dismiss-message
+- extendedWaitUntil:
+    visible:
+      id: shop-screen
+    timeout: 15000
+- takeScreenshot: welcome

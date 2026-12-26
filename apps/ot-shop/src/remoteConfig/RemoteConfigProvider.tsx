@@ -20,6 +20,7 @@ import {
   matchesAudience,
 } from '@/remoteConfig/filter';
 import bundled from '@/remoteConfig/bundled.json';
+import { shouldSuppressE2EPrompts } from '@/e2e/mode';
 import { loadRemoteConfig, REMOTE_CONFIG_CACHE_KEY } from '@/remoteConfig/load';
 import { parseRemoteConfig } from '@/remoteConfig/parse';
 import type {
@@ -118,7 +119,7 @@ export function RemoteConfigProvider({ children }: { children: ReactNode }) {
       perks: document
         ? filterPerkBanners(document.perkBanners, now, signedIn, customerTags)
         : [],
-      message: messages[0] ?? null,
+      message: shouldSuppressE2EPrompts() ? null : (messages[0] ?? null),
       seasonalTab: (() => {
         const campaigns = (document?.seasonalTabs ?? []).filter(
           (campaign) =>

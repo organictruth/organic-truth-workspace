@@ -1,15 +1,13 @@
 appId: shop.organictruth.app
 ---
-- launchApp
+- launchApp:
+    clearState: true
+    arguments:
+      otE2E: true
 - tapOn:
-    id: 'seasonal-screen'
-    optional: true
-- tapOn: 'Winter'
-  optional: true
-- tapOn: "Valentine's"
-  optional: true
-- tapOn: 'Trending'
-  optional: true
-- assertVisible:
-    id: 'seasonal-screen'
+    id: tab-seasonal
+- extendedWaitUntil:
+    visible:
+      id: seasonal-screen
+    timeout: 20000
 - takeScreenshot: seasonal

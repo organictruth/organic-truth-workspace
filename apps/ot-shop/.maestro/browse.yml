@@ -1,13 +1,25 @@
 appId: shop.organictruth.app
 ---
-- launchApp
+- launchApp:
+    clearState: true
+    arguments:
+      otE2E: true
 - extendedWaitUntil:
-    visible: 'Shop by collection'
+    visible:
+      id: shop-screen
     timeout: 20000
-- tapOn: 'See all'
+- scrollUntilVisible:
+    element:
+      id: see-all
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: see-all
 - extendedWaitUntil:
-    visible: 'Featured'
+    visible:
+      id: collection-screen
     timeout: 20000
-- assertVisible: 'Price: low to high'
+- assertVisible:
+    id: collection-sort
 - tapOn: 'Price: low to high'
 - takeScreenshot: browse

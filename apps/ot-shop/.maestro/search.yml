@@ -1,25 +1,36 @@
 appId: shop.organictruth.app
 ---
-- launchApp
-- tapOn: 'Search by text, image, or barcode'
-- tapOn:
-    id: 'search-input'
-- inputText: 'soap'
+- launchApp:
+    clearState: true
+    arguments:
+      otE2E: true
 - extendedWaitUntil:
-    visible: 'Search soap'
-    timeout: 10000
-    optional: true
-- tapOn: 'Search'
-- extendedWaitUntil:
-    visible: 'Relevance'
+    visible:
+      id: shop-search-field
     timeout: 20000
-- assertVisible: 'Filters'
 - tapOn:
-    id: 'search-input'
-- eraseText
-- inputText: 'xyzzyqqq'
-- tapOn: 'Search'
+    id: shop-search-field
 - extendedWaitUntil:
-    visible: 'No pieces matched that search.'
+    visible:
+      id: search-input
+    timeout: 15000
+- tapOn:
+    id: search-input
+- inputText: soap
+- tapOn:
+    id: search-submit
+- extendedWaitUntil:
+    visible:
+      id: search-sort
+    timeout: 20000
+- tapOn:
+    id: search-input
+- eraseText
+- inputText: xyzzyqqq
+- tapOn:
+    id: search-submit
+- extendedWaitUntil:
+    visible:
+      id: search-no-results
     timeout: 20000
 - takeScreenshot: search

@@ -11,6 +11,7 @@ export type TabBarItem = {
   focused: boolean;
   onPress: () => void;
   badge?: number;
+  testID?: string;
 };
 
 type Props = {
@@ -49,6 +50,7 @@ export function TabBar({ items, placement = 'bottom' }: Props) {
             accessibilityRole="tab"
             accessibilityState={{ selected: item.focused }}
             accessibilityLabel={item.label}
+            testID={item.testID}
             onPress={item.onPress}
             style={[styles.item, item.focused ? { backgroundColor: brand.copper } : null]}
           >

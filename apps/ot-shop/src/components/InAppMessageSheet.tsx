@@ -27,7 +27,7 @@ export function InAppMessageSheet({ message, onDismiss }: Props) {
       visible
       onRequestClose={() => onDismiss(message.id)}
     >
-      <View style={styles.overlay}>
+      <View style={styles.overlay} testID="welcome-sheet">
         <View style={styles.sheet} accessibilityViewIsModal>
           <Text variant="heading">{message.title}</Text>
           <Text variant="body" tone="muted">
@@ -43,6 +43,7 @@ export function InAppMessageSheet({ message, onDismiss }: Props) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Dismiss message"
+            testID="dismiss-message"
             onPress={() => onDismiss(message.id)}
             style={styles.dismiss}
           >

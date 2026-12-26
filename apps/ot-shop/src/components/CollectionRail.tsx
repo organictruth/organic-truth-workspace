@@ -22,7 +22,12 @@ export function CollectionRail({ collection }: Props) {
           {collection.title}
         </Text>
         <Link href={`/collection/${collection.handle}`} asChild>
-          <Pressable accessibilityRole="link" style={styles.seeAll}>
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel={`See all ${collection.title}`}
+            testID="see-all"
+            style={styles.seeAll}
+          >
             <Text variant="caption" tone="copper">
               See all
             </Text>

@@ -13,11 +13,16 @@ function useTabItems(): TabBarItem[] {
   const bag = useBag();
 
   const destinations = [
-    { name: 'index', href: '/', label: 'Shop' },
-    { name: 'seasonal', href: '/seasonal', label: seasonal.title },
-    { name: 'wishlist', href: '/wishlist', label: 'Wishlist' },
-    { name: 'bag', href: '/bag', label: 'Bag' },
-    { name: 'account', href: '/account', label: 'Account' },
+    { name: 'index', href: '/', label: 'Shop', testID: 'tab-shop' },
+    {
+      name: 'seasonal',
+      href: '/seasonal',
+      label: seasonal.title,
+      testID: 'tab-seasonal',
+    },
+    { name: 'wishlist', href: '/wishlist', label: 'Wishlist', testID: 'tab-wishlist' },
+    { name: 'bag', href: '/bag', label: 'Bag', testID: 'tab-bag' },
+    { name: 'account', href: '/account', label: 'Account', testID: 'tab-account' },
   ] as const;
 
   return destinations.map((destination) => ({
@@ -27,6 +32,7 @@ function useTabItems(): TabBarItem[] {
       destination.href === '/'
         ? pathname === '/' || pathname === '/index'
         : pathname.startsWith(destination.href),
+    testID: destination.testID,
     badge: destination.name === 'bag' ? bag.itemCount : undefined,
     onPress: () => {
       router.navigate(destination.href);
@@ -58,6 +64,16 @@ function BrandTabBar({
                 : route.name === 'bag'
                   ? 'Bag'
                   : 'Account';
+        const testID =
+          route.name === 'index'
+            ? 'tab-shop'
+            : route.name === 'seasonal'
+              ? 'tab-seasonal'
+              : route.name === 'wishlist'
+                ? 'tab-wishlist'
+                : route.name === 'bag'
+                  ? 'tab-bag'
+                  : 'tab-account';
         const href =
           route.name === 'index'
             ? '/'
@@ -66,6 +82,7 @@ function BrandTabBar({
         return {
           key: route.key,
           label,
+          testID,
           focused,
           badge: route.name === 'bag' ? bag.itemCount : undefined,
           onPress: () => {

@@ -53,6 +53,8 @@ npx expo start
 maestro test .maestro
 ```
 
+Each flow launches with `clearState: true` and `arguments.otE2E: true`. That hides the welcome sheet and the push pre-prompt. `welcome.yml` and `notifications-prompt.yml` also pass `otShowPrompts: true` so those sheets can be tested. Maestro `-e` only sets flow variables. It does not reach the app. Rebuild the simulator or device app after pulling this change, because `react-native-launch-arguments` is a native module. The `e2e-test` profile also sets `EXPO_PUBLIC_OT_E2E=1`.
+
 Maestro finds a USB Android phone automatically when USB debugging is on. The app must already be installed.
 
 8. Collect screenshots for visual review. Nothing is uploaded:
@@ -129,12 +131,15 @@ Or locally:
 npx expo run:ios
 ```
 
-3. Boot a simulator, install the app, and run:
+3. Boot a simulator, install the rebuilt app, and run:
 
 ```bash
+cd apps/ot-shop
 maestro test .maestro
 npm run qa:screenshots
 ```
+
+The flows pass `otE2E: true` on launch. `welcome.yml` and `notifications-prompt.yml` also pass `otShowPrompts: true`. Do not rely on `maestro test -e`, because that flag does not become an app launch argument.
 
 The simulator build keeps remote notifications enabled unless `OT_FREE_APPLE_TEAM=1` is set. The notification prompt flow expects **Stay close to the shop** after the first add to bag.
 

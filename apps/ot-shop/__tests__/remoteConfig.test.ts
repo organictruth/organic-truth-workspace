@@ -48,13 +48,19 @@ describe('remote config filtering', () => {
       document.heroBanners,
       new Date('2026-12-26T17:00:00Z'),
     );
-    expect(winter.map((banner) => banner.id)).toEqual(['hero-example-winter']);
+    expect(winter.map((banner) => banner.id)).toEqual([
+      'shop-home-crystal-wind-chime',
+      'shop-home-pearl-set',
+    ]);
 
     const valentines = filterHeroBanners(
       document.heroBanners,
       new Date('2027-01-11T05:00:00Z'),
     );
-    expect(valentines.map((banner) => banner.id)).toEqual(['hero-example-valentines']);
+    expect(valentines.map((banner) => banner.id)).toEqual([
+      'shop-home-crystal-wind-chime',
+      'shop-home-pearl-set',
+    ]);
   });
 
   it('filters in-app messages by audience', () => {

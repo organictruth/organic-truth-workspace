@@ -39,6 +39,7 @@ type RemoteConfigContextValue = {
   document: RemoteConfigDocument | null;
   source: string;
   hero: HeroBannerConfig | null;
+  heroes: HeroBannerConfig[];
   perk: PerkBannerConfig | null;
   perks: PerkBannerConfig[];
   message: InAppMessageConfig | null;
@@ -117,6 +118,7 @@ export function RemoteConfigProvider({ children }: { children: ReactNode }) {
       document,
       source,
       hero: heroes[0] ?? null,
+      heroes,
       perk: document ? filterPerkBanner(document.perkBanner, now) : null,
       perks: document
         ? filterPerkBanners(document.perkBanners, now, signedIn, customerTags)

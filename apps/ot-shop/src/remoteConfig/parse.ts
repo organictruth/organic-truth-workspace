@@ -6,6 +6,7 @@ import type {
   PerkBannerConfig,
   RemoteConfigDocument,
   SeasonalTabConfig,
+  EditorialTileConfig,
 } from '@/remoteConfig/types';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -32,6 +33,10 @@ function asHeroKind(value: unknown): HeroBannerConfig['kind'] {
 
 function asScrim(value: unknown): HeroBannerConfig['scrim'] {
   return value === 'light' ? 'light' : value === 'dark' ? 'dark' : undefined;
+}
+
+function asOffset(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 }
 
 function firstString(record: Record<string, unknown>, keys: string[]): string {
@@ -66,6 +71,8 @@ function parseHero(value: unknown): HeroBannerConfig | null {
     ctaLabel: asString(value.ctaLabel, 'Shop'),
     ctaHref,
     imageKey: asString(value.imageKey, 'hero-example'),
+    imageKeyLandscape:
+      firstString(value, ['imageKeyLandscape', 'image_key_landscape']) || undefined,
     imageUrl: firstString(value, ['imageUrl', 'image_url']) || undefined,
     imageUrlLandscape:
       firstString(value, ['imageUrlLandscape', 'image_url_landscape']) || undefined,
@@ -73,6 +80,38 @@ function parseHero(value: unknown): HeroBannerConfig | null {
     headline: headline || undefined,
     alt: firstString(value, ['alt']) || undefined,
     scrim: asScrim(value.scrim) ?? 'dark',
+    scrimLandscape: asScrim(value.scrimLandscape ?? value.scrim_landscape),
+    titleOffset: asOffset(value.titleOffset ?? value.title_offset),
+    titleOffsetLandscape: asOffset(
+      value.titleOffsetLandscape ?? value.title_offset_landscape,
+    ),
+    start: asString(value.start),
+    end: asString(value.end),
+  };
+}
+
+function parseTile(value: unknown): EditorialTileConfig | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+  const id = asString(value.id);
+  const headline = firstString(value, ['headline']);
+  const imageKey = asString(value.imageKey);
+  if (!id || !headline || !imageKey) {
+    return null;
+  }
+  return {
+    id,
+    collectionHandle:
+      firstString(value, ['collectionHandle', 'collection_handle']) || undefined,
+    productHandle: firstString(value, ['productHandle', 'product_handle']) || undefined,
+    headline,
+    alt: firstString(value, ['alt']) || headline,
+    imageKey,
+    imageKeyLandscape:
+      firstString(value, ['imageKeyLandscape', 'image_key_landscape']) || undefined,
+    scrim: asScrim(value.scrim) ?? 'dark',
+    scrimLandscape: asScrim(value.scrimLandscape ?? value.scrim_landscape),
     start: asString(value.start),
     end: asString(value.end),
   };
@@ -144,6 +183,9 @@ function parseSeason(value: unknown): SeasonalTabConfig | null {
       undefined,
     heroImageUrl:
       firstString(value, ['heroImageUrl', 'imageUrl', 'image_url']) || undefined,
+    imageKey: firstString(value, ['imageKey', 'image_key']) || undefined,
+    imageKeyLandscape:
+      firstString(value, ['imageKeyLandscape', 'image_key_landscape']) || undefined,
     imageUrl: firstString(value, ['imageUrl', 'image_url']) || undefined,
     imageUrlLandscape:
       firstString(value, ['imageUrlLandscape', 'image_url_landscape']) || undefined,
@@ -151,6 +193,7 @@ function parseSeason(value: unknown): SeasonalTabConfig | null {
     headline: firstString(value, ['headline']) || undefined,
     alt: firstString(value, ['alt']) || undefined,
     scrim: asScrim(value.scrim) ?? 'dark',
+    scrimLandscape: asScrim(value.scrimLandscape ?? value.scrim_landscape),
   };
 }
 
@@ -186,6 +229,16 @@ export function parseRemoteConfig(value: unknown): RemoteConfigDocument | null {
         .map(parseSeason)
         .filter((item): item is SeasonalTabConfig => item !== null)
     : [];
+  const collectionTiles = Array.isArray(value.collectionTiles)
+    ? value.collectionTiles
+        .map(parseTile)
+        .filter((item): item is EditorialTileConfig => item !== null)
+    : [];
+  const productTiles = Array.isArray(value.productTiles)
+    ? value.productTiles
+        .map(parseTile)
+        .filter((item): item is EditorialTileConfig => item !== null)
+    : [];
 
   if (heroBanners.length === 0 && seasonalTabs.length === 0) {
     return null;
@@ -194,6 +247,8 @@ export function parseRemoteConfig(value: unknown): RemoteConfigDocument | null {
   return {
     version: typeof value.version === 'number' ? value.version : 1,
     heroBanners,
+    collectionTiles,
+    productTiles,
     perkBanner: singlePerk ?? perkBanners[0] ?? null,
     perkBanners: perkBanners.length > 0 ? perkBanners : singlePerk ? [singlePerk] : [],
     inAppMessages,

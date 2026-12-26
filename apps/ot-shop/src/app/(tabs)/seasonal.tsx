@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
 import {
   PixelRatio,
@@ -14,6 +15,7 @@ import { BrandHeader } from '@/components/BrandHeader';
 import { Button } from '@/components/Button';
 import { CatalogImage } from '@/components/CatalogImage';
 import { HeroScrim } from '@/components/HeroScrim';
+import { heroAsset } from '@/heroes/assets';
 import { ProductCard } from '@/components/ProductCard';
 import { SeasonalSkeleton } from '@/components/Skeleton';
 import { Text } from '@/components/Text';
@@ -87,7 +89,13 @@ export default function SeasonalScreen() {
   const heroTitle = seasonal.isActive
     ? seasonal.headline || seasonal.heroTitle || seasonal.title
     : 'No seasonal campaign is active today.';
-  const scrim = seasonal.scrim ?? 'dark';
+  const wide = layoutWidth >= 768;
+  const scrim = wide
+    ? (seasonal.scrimLandscape ?? seasonal.scrim ?? 'dark')
+    : (seasonal.scrim ?? 'dark');
+  const localHero = heroAsset(
+    wide ? seasonal.imageKeyLandscape || seasonal.imageKey : seasonal.imageKey,
+  );
   const heroText = heroScrimTextColor(scrim);
   const heroTone = scrim === 'light' ? 'espresso' : 'ivory';
 
@@ -109,7 +117,16 @@ export default function SeasonalScreen() {
         scrollEventThrottle={16}
       >
         <View style={styles.hero}>
-          <CatalogImage image={heroImage} style={styles.heroImage} />
+          {localHero && !heroUrl ? (
+            <Image
+              source={localHero}
+              style={styles.heroImage}
+              contentFit="cover"
+              accessibilityLabel={seasonal.alt ?? heroTitle}
+            />
+          ) : (
+            <CatalogImage image={heroImage} style={styles.heroImage} />
+          )}
           <HeroScrim tone={scrim} />
           <View style={styles.heroCopy}>
             <Text

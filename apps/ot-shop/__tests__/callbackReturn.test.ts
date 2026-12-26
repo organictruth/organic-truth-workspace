@@ -2,16 +2,19 @@ import {
   authReturnExpected,
   authSessionPending,
   callbackHref,
+  handleAuthCallback,
   incompleteSignInMessage,
   isAuthCallbackUrl,
   markAuthSessionFinished,
   markAuthSessionStarted,
+  peekIncompleteSignInMessage,
+  resetAuthCallbackState,
 } from '@/auth/callbackReturn';
 import { redirectSystemPath } from '@/app/+native-intent';
 
 describe('sign-in callback', () => {
   beforeEach(() => {
-    markAuthSessionFinished();
+    resetAuthCallbackState();
   });
 
   it('recognizes the customer account callback and rewrites it to the callback route', () => {
@@ -40,5 +43,24 @@ describe('sign-in callback', () => {
     markAuthSessionStarted();
     markAuthSessionFinished();
     expect(authReturnExpected()).toBe(true);
+  });
+
+  it('records the incomplete message for a cold callback', () => {
+    const complete = jest.fn();
+    const result = handleAuthCallback(
+      'shop.81841127734.app://callback?code=test&state=x',
+      complete,
+    );
+    expect(complete).toHaveBeenCalledTimes(1);
+    expect(result.handled).toBe(true);
+    expect(result.message).toBe("Sign-in didn't complete, try again");
+    expect(peekIncompleteSignInMessage()).toBe("Sign-in didn't complete, try again");
+  });
+
+  it('records the same message for a startup callback that never opens the callback screen', () => {
+    handleAuthCallback('shop.81841127734.app://callback?code=test&state=x');
+    expect(peekIncompleteSignInMessage()).toBe("Sign-in didn't complete, try again");
+    handleAuthCallback('shop.81841127734.app://callback?code=test&state=x');
+    expect(peekIncompleteSignInMessage()).toBe("Sign-in didn't complete, try again");
   });
 });

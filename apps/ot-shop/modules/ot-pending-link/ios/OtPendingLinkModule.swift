@@ -8,6 +8,10 @@ public class OtPendingLinkModule: Module {
       nil
     }
 
+    Function("peekCallbackUrl") { () -> String? in
+      nil
+    }
+
     Function("clearPendingUrl") {
       // iOS delivers launch URLs through Linking.
     }

@@ -51,3 +51,47 @@ export function callbackHref(path: string): string | null {
 export function incompleteSignInMessage(pending: boolean): string | null {
   return pending ? null : INCOMPLETE_SIGN_IN_MESSAGE;
 }
+
+let incompleteMessage: string | null = null;
+const handledCallbacks = new Set<string>();
+const listeners = new Set<() => void>();
+
+export function subscribeIncompleteSignIn(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function peekIncompleteSignInMessage(): string | null {
+  return incompleteMessage;
+}
+
+export function handleAuthCallback(
+  url: string | null | undefined,
+  complete: () => void = () => undefined,
+): { handled: boolean; message: string | null } {
+  if (!isAuthCallbackUrl(url) || !url) {
+    return { handled: false, message: incompleteMessage };
+  }
+  if (handledCallbacks.has(url)) {
+    return { handled: true, message: incompleteMessage };
+  }
+  handledCallbacks.add(url);
+  complete();
+  const message = incompleteSignInMessage(authReturnExpected());
+  if (message) {
+    incompleteMessage = message;
+    for (const listener of listeners) {
+      listener();
+    }
+  }
+  return { handled: true, message };
+}
+
+export function resetAuthCallbackState(): void {
+  incompleteMessage = null;
+  handledCallbacks.clear();
+  authInProgress = false;
+  authFinishedAt = 0;
+}

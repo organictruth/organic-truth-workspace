@@ -10,10 +10,11 @@ describe('native pending link holder', () => {
     'utf8',
   );
 
-  it('stores only shopper VIEW links and ignores the sign-in callback', () => {
+  it('stores shopper VIEW links and keeps a callback from replacing them', () => {
     expect(source).toContain('Intent.ACTION_VIEW');
     expect(source).toContain('"product", "collection", "seasonal"');
-    expect(source).not.toContain('"callback"');
+    expect(source).toContain('pendingCallbackUrl');
+    expect(source).toContain('host == "callback"');
   });
 
   it('expires a pending link and clears it on a plain launcher start', () => {

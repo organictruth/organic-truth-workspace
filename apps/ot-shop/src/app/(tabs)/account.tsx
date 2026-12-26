@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import {
   Linking,
   Pressable,
@@ -10,6 +11,10 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/auth/AuthProvider';
+import {
+  peekIncompleteSignInMessage,
+  subscribeIncompleteSignIn,
+} from '@/auth/callbackReturn';
 import { BrandHeader } from '@/components/BrandHeader';
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
@@ -26,6 +31,13 @@ export default function AccountScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const tabBarOwnsBottomInset = width < 768;
+  const [callbackMessage, setCallbackMessage] = useState(peekIncompleteSignInMessage);
+
+  useEffect(() => {
+    return subscribeIncompleteSignIn(() => {
+      setCallbackMessage(peekIncompleteSignInMessage());
+    });
+  }, []);
 
   return (
     <SafeAreaView
@@ -45,9 +57,9 @@ export default function AccountScreen() {
             Sign in to see orders, addresses, and saved details.
           </Text>
         )}
-        {auth.error ? (
-          <Text variant="bodySmall" tone="copper">
-            {auth.error}
+        {auth.error || callbackMessage ? (
+          <Text variant="bodySmall" tone="copper" testID="sign-in-message">
+            {auth.error ?? callbackMessage}
           </Text>
         ) : null}
         {auth.session ? (

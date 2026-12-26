@@ -1,5 +1,6 @@
 import OtPendingLink from '../../modules/ot-pending-link';
 
+import { isAuthCallbackUrl } from '@/auth/callbackReturn';
 import { isShopperDeepLink } from '@/linking/deepLink';
 
 export function readCapturedLaunchUrl(): string | null {
@@ -21,4 +22,13 @@ export function clearCapturedLaunchUrl(): void {
 
 export function hasPendingShopperLink(): boolean {
   return isShopperDeepLink(readCapturedLaunchUrl());
+}
+
+export function readCapturedCallbackUrl(): string | null {
+  try {
+    const url = OtPendingLink?.peekCallbackUrl() ?? null;
+    return isAuthCallbackUrl(url) ? url : null;
+  } catch {
+    return null;
+  }
 }

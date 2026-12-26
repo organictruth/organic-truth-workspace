@@ -2,6 +2,10 @@
 
 Every user-facing change bumps `version` in `app.config.ts` and `package.json`, and the iOS build number and Android `versionCode`.
 
+## 0.6.10 — cold sign-in callback message
+
+- Every sign-in callback, including a cold launch and the startup race, goes through one handler. The handler completes the auth session when one is waiting, and otherwise Account shows "Sign-in didn't complete, try again".
+
 ## 0.6.9 — welcome after a link, and sign-in callback
 
 - A launch that opened from a link keeps the Welcome sheet hidden for the rest of that session, including after the product route is showing.

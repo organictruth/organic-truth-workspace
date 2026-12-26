@@ -16,9 +16,11 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { Linking, useColorScheme } from 'react-native';
+import * as WebBrowser from 'expo-web-browser';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AuthProvider } from '@/auth/AuthProvider';
+import { handleAuthCallback, isAuthCallbackUrl } from '@/auth/callbackReturn';
 import { BagProvider } from '@/bag/BagProvider';
 import { readHeroUrl } from '@/catalog/heroCache';
 import { CheckoutProvider } from '@/checkout/CheckoutProvider';
@@ -35,6 +37,7 @@ import {
 import {
   clearCapturedLaunchUrl,
   hasPendingShopperLink,
+  readCapturedCallbackUrl,
   readCapturedLaunchUrl,
 } from '@/linking/pendingLink';
 import {
@@ -74,6 +77,13 @@ try {
 const capturedLaunchUrl = readCapturedLaunchUrl();
 noteLaunchUrl(capturedLaunchUrl);
 bufferEarlyLink(capturedLaunchUrl);
+const capturedCallbackUrl = readCapturedCallbackUrl();
+if (capturedCallbackUrl) {
+  noteLaunchUrl(capturedCallbackUrl);
+  handleAuthCallback(capturedCallbackUrl, () => {
+    WebBrowser.maybeCompleteAuthSession();
+  });
+}
 
 export const unstable_settings = {
   initialRouteName: '(tabs)',
@@ -123,6 +133,15 @@ function RootNavigator() {
       if (sessionOpenedFromLink()) {
         setOpenedFromLink(true);
       }
+      if (isAuthCallbackUrl(url)) {
+        handleAuthCallback(url, () => {
+          WebBrowser.maybeCompleteAuthSession();
+        });
+        if (pathname !== '/account') {
+          router.replace('/account');
+        }
+        return;
+      }
       settle(url);
       const href = nextDeepLinkHref(url, pathname, handledLinks.current);
       if (!href) {
@@ -143,11 +162,13 @@ function RootNavigator() {
           console.log('[ot-shop] getLinkingURL unavailable');
         }
       }
+      openUrl(readCapturedCallbackUrl());
       openUrl(readCapturedLaunchUrl());
       void Linking.getInitialURL()
         .then((url) => {
           if (!cancelled) {
             openUrl(url);
+            openUrl(readCapturedCallbackUrl());
             openUrl(readCapturedLaunchUrl());
           }
         })

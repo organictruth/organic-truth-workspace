@@ -4,13 +4,13 @@ plugins {
 }
 
 group = 'shop.organictruth.app'
-version = '0.6.9'
+version = '0.6.10'
 
 android {
   namespace "expo.modules.otpendinglink"
   defaultConfig {
     versionCode 1
-    versionName "0.6.9"
+    versionName "0.6.10"
   }
   lintOptions {
     abortOnError false

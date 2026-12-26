@@ -1,0 +1,8 @@
+appId: shop.organictruth.app
+---
+- launchApp
+- tapOn: 'Search by text, image, or barcode'
+- tapOn: 'Search by text, image, or barcode'
+- inputText: 'soap'
+- tapOn: 'Search'
+- assertVisible: 'Search'

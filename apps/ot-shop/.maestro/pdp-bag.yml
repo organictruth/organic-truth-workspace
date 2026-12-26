@@ -1,0 +1,11 @@
+appId: shop.organictruth.app
+---
+- launchApp
+- extendedWaitUntil:
+    visible: 'New arrivals'
+    timeout: 20000
+- tapOn:
+    id: 'add-to-bag'
+    optional: true
+- tapOn: 'Bag'
+- assertVisible: 'Bag'

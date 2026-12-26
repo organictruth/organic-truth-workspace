@@ -1,0 +1,136 @@
+import { useCallback, useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { BrandHeader } from '@/components/BrandHeader';
+import { Button } from '@/components/Button';
+import { CategoryTiles } from '@/components/CategoryTiles';
+import { CollectionRail } from '@/components/CollectionRail';
+import { HeroBanner } from '@/components/HeroBanner';
+import { PerkBanner } from '@/components/PerkBanner';
+import { ProductGrid } from '@/components/ProductGrid';
+import { SearchField } from '@/components/SearchField';
+import { ShopSkeleton } from '@/components/Skeleton';
+import { Text } from '@/components/Text';
+import { isMockCatalogMode } from '@/config/env';
+import { useRemoteConfig } from '@/remoteConfig/RemoteConfigProvider';
+import { getStorefrontClient } from '@/storefront/client';
+import type { ShopHome } from '@/storefront/types';
+import { colors, spacing } from '@/theme/tokens';
+
+export default function ShopScreen() {
+  const remote = useRemoteConfig();
+  const [home, setHome] = useState<ShopHome | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const loadHome = useCallback(() => {
+    getStorefrontClient()
+      .getShopHome()
+      .then((data) => {
+        setHome(data);
+        setError(null);
+      })
+      .catch((err: unknown) => {
+        setError(err instanceof Error ? err.message : 'Unable to load the shop');
+      });
+  }, []);
+
+  useEffect(() => {
+    loadHome();
+  }, [loadHome, reloadKey]);
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['top']} testID="shop-screen">
+      <BrandHeader />
+      <View style={styles.search}>
+        <SearchField />
+      </View>
+      {remote.perks.length > 0 ? <PerkBanner banners={remote.perks} /> : null}
+      <ScrollView contentContainerStyle={styles.content}>
+        {remote.hero && (isMockCatalogMode() || home) ? (
+          <HeroBanner
+            kind={remote.hero.kind}
+            eyebrow={remote.hero.eyebrow}
+            title={remote.hero.title}
+            subtitle={remote.hero.subtitle}
+            ctaLabel={remote.hero.ctaLabel}
+            ctaHref={remote.hero.ctaHref}
+            imageKey={remote.hero.imageKey}
+            imageUrl={remote.hero.imageUrl}
+            fallbackImage={
+              home?.collections[0]?.image ?? home?.newArrivals[0]?.image ?? null
+            }
+            compact={remote.document?.experiments.shopHero === 'compact'}
+          />
+        ) : null}
+
+        {isMockCatalogMode() ? (
+          <Text variant="caption" tone="muted" style={styles.mode}>
+            Mock catalog · example products
+          </Text>
+        ) : null}
+
+        {error ? (
+          <View style={styles.error}>
+            <Text variant="body" tone="muted">
+              The shop could not load. Try again.
+            </Text>
+            <Button
+              label="Retry"
+              testID="shop-retry"
+              onPress={() => setReloadKey((value) => value + 1)}
+            />
+          </View>
+        ) : null}
+
+        {!home && !error ? <ShopSkeleton /> : null}
+
+        {home ? <CategoryTiles collections={home.collections} /> : null}
+
+        {home?.collections.map((collection) => (
+          <CollectionRail key={collection.id} collection={collection} />
+        ))}
+
+        {home && home.newArrivals.length > 0 ? (
+          <View style={styles.arrivals}>
+            <Text variant="heading">New arrivals</Text>
+            <ProductGrid products={home.newArrivals} />
+          </View>
+        ) : null}
+
+        {home && home.newArrivals.length === 0 && home.collections.length === 0 ? (
+          <Text variant="body" tone="muted" style={styles.mode}>
+            No pieces are available right now.
+          </Text>
+        ) : null}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: colors.ivory,
+  },
+  search: {
+    paddingBottom: spacing.sm,
+  },
+  content: {
+    paddingBottom: spacing.xxl,
+    gap: spacing.xl,
+  },
+  mode: {
+    paddingHorizontal: spacing.lg,
+    textTransform: 'uppercase',
+  },
+  error: {
+    paddingHorizontal: spacing.lg,
+    gap: spacing.md,
+  },
+  arrivals: {
+    paddingHorizontal: spacing.lg,
+    gap: spacing.md,
+  },
+});

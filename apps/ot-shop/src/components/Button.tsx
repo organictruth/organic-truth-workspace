@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, type PressableProps } from 'react-native';
 
 import { Text } from '@/components/Text';
-import { colors, radii, spacing, touchTarget } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
+import { brand, radii, spacing, touchTarget } from '@/theme/tokens';
 
 type Props = PressableProps & {
   label: string;
@@ -10,6 +11,7 @@ type Props = PressableProps & {
 };
 
 export function Button({ label, variant = 'primary', disabled, ...rest }: Props) {
+  const theme = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -18,7 +20,11 @@ export function Button({ label, variant = 'primary', disabled, ...rest }: Props)
       {...rest}
       style={({ pressed }) => [
         styles.base,
-        variantStyles[variant],
+        variant === 'primary'
+          ? { backgroundColor: brand.copper, borderColor: brand.copper }
+          : variant === 'secondary'
+            ? { backgroundColor: theme.surface, borderColor: theme.border }
+            : { backgroundColor: 'transparent', borderColor: theme.border },
         pressed && styles.pressed,
         disabled && styles.disabled,
       ]}
@@ -33,21 +39,6 @@ export function Button({ label, variant = 'primary', disabled, ...rest }: Props)
     </Pressable>
   );
 }
-
-const variantStyles = StyleSheet.create({
-  primary: {
-    backgroundColor: colors.copper,
-    borderColor: colors.copper,
-  },
-  secondary: {
-    backgroundColor: colors.linen,
-    borderColor: colors.sand,
-  },
-  ghost: {
-    backgroundColor: 'transparent',
-    borderColor: colors.sand,
-  },
-});
 
 const styles = StyleSheet.create({
   base: {

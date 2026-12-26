@@ -16,10 +16,12 @@ import { isMockCatalogMode } from '@/config/env';
 import { useRemoteConfig } from '@/remoteConfig/RemoteConfigProvider';
 import { getStorefrontClient } from '@/storefront/client';
 import type { ShopHome } from '@/storefront/types';
-import { colors, spacing } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
+import { spacing } from '@/theme/tokens';
 
 export default function ShopScreen() {
   const remote = useRemoteConfig();
+  const theme = useTheme();
   const [home, setHome] = useState<ShopHome | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -41,7 +43,11 @@ export default function ShopScreen() {
   }, [loadHome, reloadKey]);
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']} testID="shop-screen">
+    <SafeAreaView
+      style={[styles.safe, { backgroundColor: theme.background }]}
+      edges={['top']}
+      testID="shop-screen"
+    >
       <BrandHeader />
       <View style={styles.search}>
         <SearchField />
@@ -112,7 +118,6 @@ export default function ShopScreen() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: colors.ivory,
   },
   search: {
     paddingBottom: spacing.sm,

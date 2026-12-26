@@ -16,6 +16,7 @@ export type ProductCardModel = {
   image: ImageAsset | null;
   price: Money;
   compareAtPrice: Money | null;
+  availableForSale: boolean;
 };
 
 export type CollectionCardModel = {
@@ -39,14 +40,37 @@ export type ProductVariant = {
   price: Money;
   compareAtPrice: Money | null;
   image: ImageAsset | null;
+  barcode: string | null;
+  sku: string | null;
 };
 
 export type ProductDetail = ProductCardModel & {
   description: string;
+  descriptionHtml: string;
   availableForSale: boolean;
   images: ImageAsset[];
   options: ProductOption[];
   variants: ProductVariant[];
+  recommendations: ProductCardModel[];
+};
+
+export type CatalogFilterValue = {
+  id: string;
+  label: string;
+  count: number;
+  input: string;
+};
+
+export type CatalogFilter = {
+  id: string;
+  label: string;
+  type: string;
+  values: CatalogFilterValue[];
+};
+
+export type PageInfo = {
+  hasNextPage: boolean;
+  endCursor: string | null;
 };
 
 export type CollectionDetail = {
@@ -56,6 +80,8 @@ export type CollectionDetail = {
   description: string;
   image: ImageAsset | null;
   products: ProductCardModel[];
+  filters: CatalogFilter[];
+  pageInfo: PageInfo;
 };
 
 export type ShopHome = {
@@ -68,10 +94,50 @@ export type ProductLookup =
   | { status: 'web-only'; handle: string; title: string; storeUrl: string }
   | { status: 'missing' };
 
+export type CollectionSort =
+  'featured' | 'price-asc' | 'price-desc' | 'newest' | 'best-selling';
+
+export type SearchSort = 'relevance' | 'price-asc' | 'price-desc';
+
+export type ProductFilterInput = Record<string, unknown>;
+
+export type CollectionBrowseOptions = {
+  after?: string | null;
+  sort?: CollectionSort;
+  filters?: ProductFilterInput[];
+};
+
+export type SearchBrowseOptions = {
+  after?: string | null;
+  sort?: SearchSort;
+  filters?: ProductFilterInput[];
+};
+
+export type SearchPage = {
+  products: ProductCardModel[];
+  filters: CatalogFilter[];
+  pageInfo: PageInfo;
+};
+
+export type PredictiveSearchResult = {
+  queries: string[];
+  products: ProductCardModel[];
+};
+
+export type BarcodeLookup =
+  | { status: 'available'; handle: string; title: string }
+  | { status: 'web-only'; handle: string; title: string; storeUrl: string }
+  | { status: 'missing'; code: string };
+
 export type StorefrontClient = {
   mode: 'mock' | 'live';
   getShopHome: () => Promise<ShopHome>;
-  getCollection: (handle: string) => Promise<CollectionDetail | null>;
+  getCollection: (
+    handle: string,
+    options?: CollectionBrowseOptions,
+  ) => Promise<CollectionDetail | null>;
   getProduct: (handle: string) => Promise<ProductLookup>;
-  search: (query: string) => Promise<ProductCardModel[]>;
+  search: (query: string, options?: SearchBrowseOptions) => Promise<SearchPage>;
+  predictiveSearch: (query: string) => Promise<PredictiveSearchResult>;
+  lookupBarcode: (code: string) => Promise<BarcodeLookup>;
 };

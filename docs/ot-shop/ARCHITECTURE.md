@@ -1,6 +1,6 @@
 # Organic Truth shop app — architecture
 
-Week 1 scaffold for the Organic Truth iOS/Android shopping app in `apps/ot-shop`.
+Week 2 catalog browsing for the Organic Truth iOS/Android shopping app in `apps/ot-shop`.
 
 ## Stack
 
@@ -9,6 +9,7 @@ Week 1 scaffold for the Organic Truth iOS/Android shopping app in `apps/ot-shop`
 - Shopify Customer Account API planned as OAuth 2.0 PKCE via `expo-auth-session` (stubbed in week 1)
 - Checkout planned with `@shopify/checkout-sheet-kit` (architecture only in week 1)
 - Remote config for banners, in-app messages, seasonal tab, and A/B flags
+- Design tokens follow the internal luxury blueprint (kept outside the repo). See [`BLUEPRINT_COMPLIANCE.md`](./BLUEPRINT_COMPLIANCE.md).
 
 ## Folders
 
@@ -33,7 +34,7 @@ docs/ot-shop/              Product and engineering docs
 
 1. `src/config/env.ts` reads `EXPO_PUBLIC_*` values.
 2. `getStorefrontClient()` uses the live Storefront adapter by default. Set `EXPO_PUBLIC_CATALOG_MODE=mock` for the example-catalog fallback. A public Storefront token is sent when present; tokenless catalog reads are used otherwise.
-3. Both adapters implement `StorefrontClient`: shop home, collection, product, search.
+3. Both adapters implement `StorefrontClient`: shop home, collection browse (sort, Storefront filters, cursor pagination), product detail with recommendations, search, predictive search, and barcode/SKU lookup.
 4. GraphQL responses pass through `src/storefront/mapper.ts` into UI models. Products tagged with `EXPO_PUBLIC_WEB_ONLY_PRODUCT_TAG` (`channel:os-only`) are excluded server-side where the Storefront API allows it, and again in the mapper.
 5. Remote config loads independently and drives hero banners, the promo strip, in-app messages, the seasonal tab, and experiment flags. See [`UX_SPEC.md`](./UX_SPEC.md) for navigation and Shop chrome.
 6. Bag and wishlist are local React stores in week 1. Cart mutations and checkout come later.
@@ -64,10 +65,11 @@ Week 3 will:
 
 Apple Pay is planned through Checkout Sheet Kit, not a separate payments SDK.
 
+Accelerated Shop Pay and Apple Pay buttons are iOS only. `canShowAcceleratedCheckoutButtons()` returns true only on iOS. On Android, Shop Pay and Google Pay appear inside the Checkout Sheet when enabled on the store. Do not render one-tap wallet buttons on Android.
+
 ## Later native modules (not installed yet)
 
 - `expo-notifications` for push
-- `expo-camera` for barcode search
 - EAS Build for store binaries
 - Seasonal tab content from a Shopify metaobject (remote config already models this)
 

@@ -9,7 +9,7 @@ const config: ExpoConfig = {
   orientation: 'portrait',
   icon: './assets/brand/app-icon-ivory.png',
   scheme: AUTH_SCHEME,
-  userInterfaceStyle: 'light',
+  userInterfaceStyle: 'automatic',
   ios: {
     supportsTablet: true,
     bundleIdentifier: 'shop.organictruth.app',
@@ -41,6 +41,16 @@ const config: ExpoConfig = {
   },
   plugins: [
     'expo-router',
+    [
+      'expo-camera',
+      {
+        cameraPermission:
+          'Organic Truth uses the camera to scan product barcodes and open the matching piece.',
+        microphonePermission: false,
+        recordAudioAndroid: false,
+        barcodeScannerEnabled: true,
+      },
+    ],
     [
       'expo-splash-screen',
       {

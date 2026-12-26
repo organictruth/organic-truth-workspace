@@ -4,7 +4,7 @@ import { View, useWindowDimensions } from 'react-native';
 import { useBag } from '@/bag/BagProvider';
 import { TabBar, type TabBarItem } from '@/components/TabBar';
 import { useRemoteConfig } from '@/remoteConfig/RemoteConfigProvider';
-import { colors } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
 
 function useTabItems(): TabBarItem[] {
   const router = useRouter();
@@ -82,16 +82,17 @@ export default function TabLayout() {
   const { width } = useWindowDimensions();
   const wide = width >= 768;
   const items = useTabItems();
+  const theme = useTheme();
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.ivory }}>
+    <View style={{ flex: 1, backgroundColor: theme.background }}>
       {wide ? <TabBar placement="top" items={items} /> : null}
       <Tabs
         tabBar={wide ? () => null : ({ state }) => <BrandTabBar state={state} />}
         screenOptions={{
           headerShown: false,
-          tabBarActiveTintColor: colors.copper,
-          tabBarInactiveTintColor: colors.espressoSoft,
+          tabBarActiveTintColor: theme.accent,
+          tabBarInactiveTintColor: theme.textMuted,
         }}
       >
         <Tabs.Screen name="index" options={{ title: 'Shop' }} />

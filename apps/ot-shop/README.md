@@ -1,6 +1,6 @@
 # Organic Truth shop app
 
-Week 1 Expo app for the Organic Truth storefront.
+Week 2 Expo app for the Organic Truth storefront.
 
 ```bash
 cd apps/ot-shop

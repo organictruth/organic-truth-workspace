@@ -1,22 +1,42 @@
 import { env, STOREFRONT_API_VERSION } from '@/config/env';
 import {
+  COLLECTION_PAGE_SIZE,
+  SEARCH_PAGE_SIZE,
+  collectionSortVariables,
+  normalizeScanCode,
+  searchSortVariables,
+} from '@/storefront/catalogBrowse';
+import { excludeWebOnlyQuery } from '@/storefront/channelFilter';
+import {
+  BARCODE_LOOKUP_QUERY,
   COLLECTION_QUERY,
+  PREDICTIVE_SEARCH_QUERY,
   PRODUCT_QUERY,
+  PRODUCT_RECOMMENDATIONS_QUERY,
   SEARCH_QUERY,
   SHOP_HOME_QUERY,
 } from '@/storefront/documents';
-import { excludeWebOnlyQuery } from '@/storefront/channelFilter';
 import {
+  mapBarcodeLookup,
   mapCollectionDetail,
+  mapPredictiveSearch,
+  mapProductDetail,
   mapProductLookup,
-  mapSearchResults,
+  mapSearchPage,
   mapShopHome,
+  type GraphqlBarcodeProduct,
   type GraphqlCollection,
+  type GraphqlFilter,
+  type GraphqlPageInfo,
   type GraphqlProductCard,
   type GraphqlProductDetail,
   type ShopHomeQueryData,
 } from '@/storefront/mapper';
-import type { StorefrontClient } from '@/storefront/types';
+import type {
+  CollectionBrowseOptions,
+  SearchBrowseOptions,
+  StorefrontClient,
+} from '@/storefront/types';
 
 type GraphqlResponse<T> = {
   data?: T;
@@ -80,10 +100,18 @@ export function createLiveStorefrontClient(): StorefrontClient {
         newArrivals: home.newArrivals.slice(0, 8),
       };
     },
-    async getCollection(handle: string) {
+    async getCollection(handle: string, options: CollectionBrowseOptions = {}) {
+      const sort = collectionSortVariables(options.sort);
       const data = await storefrontFetch<{ collection: GraphqlCollection | null }>(
         COLLECTION_QUERY,
-        { handle, productCount: 40 },
+        {
+          handle,
+          productCount: COLLECTION_PAGE_SIZE,
+          after: options.after ?? null,
+          sortKey: sort.sortKey,
+          reverse: sort.reverse,
+          filters: options.filters ?? [],
+        },
       );
       return mapCollectionDetail(data.collection);
     },
@@ -92,13 +120,70 @@ export function createLiveStorefrontClient(): StorefrontClient {
         PRODUCT_QUERY,
         { handle },
       );
-      return mapProductLookup(data.product);
+      const lookup = mapProductLookup(data.product);
+      if (lookup.status !== 'available' || !data.product?.id) {
+        return lookup;
+      }
+      try {
+        const related = await storefrontFetch<{
+          productRecommendations: GraphqlProductCard[] | null;
+        }>(PRODUCT_RECOMMENDATIONS_QUERY, { productId: data.product.id });
+        const product = mapProductDetail(
+          data.product,
+          (related.productRecommendations ?? []).filter((item) => item.handle !== handle),
+        );
+        return product ? { status: 'available', product } : lookup;
+      } catch {
+        return lookup;
+      }
     },
-    async search(query: string) {
+    async search(query: string, options: SearchBrowseOptions = {}) {
+      const sort = searchSortVariables(options.sort);
+      // Search ranking breaks when the web-only tag clause is appended:
+      // nonsense queries can return unrelated hits, and typo matches do not
+      // contain the misspelled token. Query the shopper text, then drop
+      // web-only products in the mapper.
       const data = await storefrontFetch<{
-        search: { nodes: ({ __typename?: string } & Partial<GraphqlProductCard>)[] };
-      }>(SEARCH_QUERY, { query: excludeWebOnlyQuery(query), count: 24 });
-      return mapSearchResults(data.search.nodes);
+        search: {
+          nodes: ({ __typename?: string } & Partial<GraphqlProductCard>)[];
+          productFilters?: GraphqlFilter[] | null;
+          pageInfo?: GraphqlPageInfo;
+        };
+      }>(SEARCH_QUERY, {
+        query: query.trim(),
+        count: SEARCH_PAGE_SIZE,
+        after: options.after ?? null,
+        sortKey: sort.sortKey,
+        reverse: sort.reverse,
+        productFilters: options.filters ?? [],
+      });
+      return mapSearchPage(data.search);
+    },
+    async predictiveSearch(query: string) {
+      const trimmed = query.trim();
+      if (trimmed.length < 2) {
+        return { queries: [], products: [] };
+      }
+      const data = await storefrontFetch<{
+        predictiveSearch: {
+          queries?: { text?: string | null }[] | null;
+          products?: GraphqlProductCard[] | null;
+        };
+      }>(PREDICTIVE_SEARCH_QUERY, {
+        query: trimmed,
+        limit: 6,
+      });
+      return mapPredictiveSearch(data.predictiveSearch);
+    },
+    async lookupBarcode(code: string) {
+      const normalized = normalizeScanCode(code);
+      if (!normalized) {
+        return { status: 'missing' as const, code: normalized };
+      }
+      const data = await storefrontFetch<{
+        products: { nodes: GraphqlBarcodeProduct[] };
+      }>(BARCODE_LOOKUP_QUERY, { query: normalized });
+      return mapBarcodeLookup(data.products.nodes, normalized);
     },
   };
 }

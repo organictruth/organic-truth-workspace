@@ -164,6 +164,99 @@ async function main() {
       .join(', ')}`,
   );
 
+  const collection = await storefront(
+    `query CollectionBrowse($handle: String!) {
+      collection(handle: $handle) {
+        handle
+        products(first: 4, sortKey: PRICE, filters: []) {
+          filters { id label }
+          pageInfo { hasNextPage endCursor }
+          nodes { handle tags }
+        }
+      }
+    }`,
+    { handle: 'bath-body' },
+  );
+  const collectionLeak = (collection.collection?.products.nodes ?? []).filter((node) =>
+    (node.tags ?? []).includes('channel:os-only'),
+  );
+  if (collectionLeak.length) {
+    throw new Error('Collection browse returned a web-only product');
+  }
+  console.log(
+    `collection bath-body filters: ${(collection.collection?.products.filters ?? [])
+      .map((filter) => filter.label)
+      .slice(0, 4)
+      .join(', ')}`,
+  );
+
+  const productId = await storefront(
+    `query ProductId($handle: String!) { product(handle: $handle) { id } }`,
+    { handle: firstHandle },
+  );
+  const recommendations = await storefront(
+    `query Recs($id: ID!) {
+      productRecommendations(productId: $id) { handle tags }
+    }`,
+    { id: productId.product.id },
+  );
+  const recLeak = (recommendations.productRecommendations ?? []).filter((node) =>
+    (node.tags ?? []).includes('channel:os-only'),
+  );
+  if (recLeak.length) {
+    throw new Error('Recommendations returned a web-only product');
+  }
+  console.log(
+    `recommendations: ${(recommendations.productRecommendations ?? [])
+      .map((node) => node.handle)
+      .slice(0, 4)
+      .join(', ')}`,
+  );
+
+  const predictive = await storefront(
+    `query Predictive($query: String!) {
+      predictiveSearch(query: $query, types: [PRODUCT, QUERY], limit: 4) {
+        queries { text }
+        products { handle tags }
+      }
+    }`,
+    { query: "soap -tag:'channel:os-only'" },
+  );
+  const predLeak = (predictive.predictiveSearch.products ?? []).filter((node) =>
+    (node.tags ?? []).includes('channel:os-only'),
+  );
+  if (predLeak.length) {
+    throw new Error('Predictive search returned a web-only product');
+  }
+  console.log(
+    `predictive "soap": ${(predictive.predictiveSearch.products ?? [])
+      .map((node) => node.handle)
+      .join(', ')}`,
+  );
+
+  const barcode = await storefront(
+    `query Barcode($query: String!) {
+      products(first: 10, query: $query) {
+        nodes {
+          handle
+          tags
+          variants(first: 20) { nodes { barcode sku } }
+        }
+      }
+    }`,
+    { query: '00850031326705' },
+  );
+  const barcodeHit = (barcode.products.nodes ?? []).find((node) =>
+    (node.variants.nodes ?? []).some(
+      (variant) =>
+        variant.barcode === '00850031326705' || variant.sku === '00850031326705',
+    ),
+  );
+  if (!barcodeHit) {
+    throw new Error('Barcode lookup did not match a variant');
+  }
+  console.log(`barcode match: ${barcodeHit.handle}`);
+
   console.log('Live Storefront smoke passed.');
 }
 

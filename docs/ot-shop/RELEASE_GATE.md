@@ -4,13 +4,13 @@ Living checklist. No TestFlight or Google Play build ships until every required 
 
 Status key: **pass** / **fail** / **n/a**
 
-Last updated: 26 Dec 2026, week 1 branch.
+Last updated: 26 Dec 2026, week 2 branch.
 
 ## 1. App Store Review Guidelines
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| 4.2 Minimum functionality: native shopping app, not a thin web wrapper | pass | Expo Router native tabs, Storefront catalog, local bag, PDP, search. Checkout Sheet Kit is week 3. |
+| 4.2 Minimum functionality: native shopping app, not a thin web wrapper | pass | Expo Router native tabs, Storefront catalog, collection browse with sort/filter, PDP gallery and recommendations, predictive search, barcode lookup, local bag. Checkout Sheet Kit is week 3. |
 | 5.1.1(v) In-app account deletion | fail | Customer Account API has no delete-account mutation. Week 1 adds a signed-out deletion request entry on Account. Full signed-in request flow is week 4. See design below. |
 | Privacy nutrition labels inventory | fail | Inventory drafted below. Labels are completed in App Store Connect before submission. |
 | Privacy policy URL linked in-app | pass | Account links `https://organictruth.shop/policies/privacy-policy`. |
@@ -40,32 +40,33 @@ Do not claim the account is gone until Shopify erasure completes.
 | Contact info | Yes, at checkout / account | Yes | No | Fulfillment, account |
 | Payment info | Yes, via Shopify checkout | Yes | No | Purchase |
 | Product interaction | Yes, bag / wishlist / browse | Optional | No | App functionality |
-| Search history | Local only in later weeks | No | No | App functionality |
+| Search history | Local only | No | No | App functionality |
 | Crash data | Planned, Sentry free tier | No | No | Diagnostics |
 | Device ID for ads | No | n/a | No | n/a |
 | Precise location | No | n/a | No | n/a |
-| Camera | Later, barcode only | No | No | Product lookup |
+| Camera | Yes, barcode scan only | No | No | Product lookup |
 | Photos | Later, image search only if approved | No | No | Product lookup |
 
 ## 2. Human Interface Guidelines
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| Dynamic Type | pass | Shared `Text` uses `allowFontScaling` and `maxFontSizeMultiplier={2}`. |
-| VoiceOver labels and roles | pass | Buttons, tabs, search, images, wishlist, promo pause, privacy link have labels/roles. Full audit in week 6. |
-| 44pt minimum targets | pass | Buttons, tabs, search, pause, account links use `minHeight: 44`. |
+| Dynamic Type | pass | Body text scales to 200%. Display and screen titles cap at 1.4 so headers do not overflow. |
+| VoiceOver labels and roles | pass | Buttons, tabs, search, images, wishlist, promo pause, privacy link, sort chips, filters, gallery zoom, variant options, and barcode controls have labels/roles. Full audit in week 6. |
+| Touch targets | pass | iOS controls use 44 pt. Android controls use 48 dp via `touchTarget`. |
 | Safe areas | pass | Tab screens use `SafeAreaView`; tab bar uses safe-area insets. |
 | Reduce Motion | pass | Promo auto-rotate stops when Reduce Motion is on; skeleton pulse also respects it. Pause control remains when rotating. |
-| Dark mode decision | pass | v1 is **light-only**. `userInterfaceStyle: "light"` locks ivory appearance on purpose. |
+| Dark mode | pass | Follows system appearance. Dark surfaces use espresso with sand text. Rose-gold is used for dark-mode accents because copper on espresso is 2.15:1. Device QA still week 6. |
+| Contrast | pass | Text pairs meet WCAG AA 4.5:1 in `__tests__/contrast.test.ts`. Rose-gold on ivory is decoration only. |
 | iPad layout | pass | Width ≥ 768 uses the top segmented control from the UX spec. Device QA still week 6. |
 
 ## 3. Automated tests
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| Unit tests | pass | Jest: seasonal dates, price format, Storefront mapping, remote config, Customer Account config, catalog mode. |
-| Maestro e2e for existing screens | pass | `.maestro/shop.yml`, `search.yml`, `pdp-bag.yml`. Device run is week 6 if no simulator is attached here. |
-| E2e: checkout handoff | fail | Week 3. |
+| Unit tests | pass | Jest: seasonal dates, price format, Storefront mapping, remote config, Customer Account config, catalog mode, collection sort/filter helpers, barcode/SKU matching, recommendation and predictive web-only exclusion, WCAG contrast pairs, iOS-only accelerated checkout gate. |
+| Maestro e2e for existing screens | pass | `.maestro/shop.yml`, `browse.yml`, `search.yml`, `pdp.yml`, `pdp-bag.yml`, `barcode.yml`, `web-only-deeplink.yml`. Device run is week 6 if no simulator is attached here. |
+| E2e: checkout handoff | fail | Week 3. iOS may show accelerated Shop Pay / Apple Pay buttons. Android payment stays inside the Checkout Sheet. |
 | E2e: sign in and orders | fail | Week 4. |
 | E2e: wishlist sync | fail | Local wishlist exists; signed-in sync is week 4. |
 
@@ -73,12 +74,12 @@ Do not claim the account is gone until Shopify erasure completes.
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| Cold start target | fail | Target: interactive Shop under 3s on a mid iPhone. Measure in week 6. |
+| Cold start target | fail | Target: usable Shop under 2s on a mid-range device. Measure in week 6. |
 | Image caching | pass | `expo-image` with `cachePolicy="memory-disk"`. |
-| List virtualization | pass | Product grids use `FlatList` with `initialNumToRender` and `windowSize`. FlashList can replace this later if lists get long. |
-| Skeleton loaders | pass | Shop and collection loading states. |
-| Offline / empty / error + retry | pass | Shop retry, collection retry and empty copy, bag/wishlist empty copy. |
-| Sentry crash-free sessions | fail | Planned, free tier, wired after week 1. Target: ≥ 99.5% crash-free sessions before submission. |
+| List virtualization | pass | Collection and search results use `FlatList` with cursor pagination, `initialNumToRender`, and `windowSize`. Home new arrivals still use a nested `FlatList`. |
+| Skeleton loaders | pass | Shop, collection, and search loading states. |
+| Offline / empty / error + retry | pass | Shop retry, collection retry and empty copy, search empty and no-result states, barcode not-found with text-search fallback, bag/wishlist empty copy. |
+| Sentry crash-free sessions | fail | Planned, free tier, wired later. Target: ≥ 99.8% crash-free sessions before submission. |
 
 ## 5. Real-device QA (week 6)
 
@@ -123,6 +124,6 @@ Verified 26 Dec 2026 against current Play Console Help.
 | Purchase history | Yes | Shopify | Orders, support |
 | App interactions | Yes, bag / wishlist / browse | No ads sharing planned | App functionality |
 | Crash logs | Planned, Sentry free tier | Sentry | Diagnostics |
-| Photos / camera | Later, barcode or approved image search | No | Product lookup |
+| Photos / camera | Camera for barcode scan only | No | Product lookup |
 | Location | No | No | n/a |
 | Advertising ID | No | No | n/a |

@@ -1,17 +1,26 @@
 import { Link } from 'expo-router';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 
 import { Text } from '@/components/Text';
-import { colors, radii, spacing } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
+import { layout, radii, spacing } from '@/theme/tokens';
 
 export function SearchField() {
+  const theme = useTheme();
+  const { width } = useWindowDimensions();
+  const marginHorizontal =
+    width >= 768 ? layout.screenPaddingTablet : layout.screenPaddingPhone;
+
   return (
     <Link href="/search" asChild>
       <Pressable
         accessibilityRole="search"
         accessibilityLabel="Search by text, image, or barcode"
         testID="shop-search-field"
-        style={styles.field}
+        style={StyleSheet.flatten([
+          styles.field,
+          { backgroundColor: theme.surface, marginHorizontal },
+        ])}
       >
         <Text variant="bodySmall" tone="muted">
           Search by text, image, or barcode
@@ -23,10 +32,8 @@ export function SearchField() {
 
 const styles = StyleSheet.create({
   field: {
-    marginHorizontal: spacing.lg,
     minHeight: 48,
     borderRadius: radii.pill,
-    backgroundColor: colors.linen,
     paddingHorizontal: spacing.md,
     justifyContent: 'center',
   },

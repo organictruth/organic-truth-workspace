@@ -20,11 +20,13 @@ UX behavior follows [`UX_SPEC.md`](./UX_SPEC.md). Week 1 implements the shell an
 
 ## Week 2 — PDP, collections, search, barcode
 
-Richer product detail (gallery zoom, sold-out variants, related rail), collection grid with filter/sort, search results polish, `expo-camera` barcode lookup.
+Richer product detail (gallery zoom, sold-out variants, related rail), collection grid with filter/sort and cursor pagination, predictive search with recent queries and filters, `expo-camera` barcode lookup by variant barcode or SKU.
 
 ## Week 3 — bag and checkout sheet
 
 Storefront cart, quantity steppers, `@shopify/checkout-sheet-kit`, Shop Pay. Apple Pay through Checkout Sheet Kit. Guest checkout allowed.
+
+Accelerated Shop Pay and Apple Pay buttons are iOS only. On Android, payment happens inside the Checkout Sheet. Gate this with `canShowAcceleratedCheckoutButtons()`.
 
 ## Week 4 — Customer Account and wishlist sync
 
@@ -45,6 +47,10 @@ iOS and Android device passes, VoiceOver / TalkBack, Dynamic Type, Reduce Motion
 Only after the week 6 gate is green. EAS Build (free tier as available), TestFlight, Android App Bundle, store listing prep, privacy nutrition labels / Play Data safety, IARC rating, accurate metadata.
 
 Google Play closed testing: personal accounts created after 13 Nov 2023 need 12 testers opted in for 14 days. Organization accounts are exempt and need a D-U-N-S number. Which account type applies is not confirmed yet.
+
+## Search quality
+
+Live Storefront search already returns relevant products for common misspellings such as `sope`, `necklase`, and `dres`. Predictive query suggestions often disappear on those typos. Appending `-tag:'channel:os-only'` can make a nonsense query return unrelated products, so search and predictive search send the shopper text and drop web-only products in the mapper. If ranking is still weak in week 6, add a “did you mean” row from predictive queries and keep the no-result path.
 
 ## Later / not week 1
 

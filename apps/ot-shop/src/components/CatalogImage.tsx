@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import type { ImageAsset } from '@/storefront/types';
-import { colors } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
 
 type Props = {
   image: ImageAsset | null;
@@ -11,10 +11,11 @@ type Props = {
 };
 
 export function CatalogImage({ image, style, accessibilityLabel }: Props) {
+  const theme = useTheme();
   const source = image?.local ? image.local : image?.url ? { uri: image.url } : null;
 
   return (
-    <View style={[styles.frame, style]}>
+    <View style={[styles.frame, { backgroundColor: theme.surface }, style]}>
       {source ? (
         <Image
           source={source}
@@ -38,7 +39,6 @@ export function CatalogImage({ image, style, accessibilityLabel }: Props) {
 
 const styles = StyleSheet.create({
   frame: {
-    backgroundColor: colors.linen,
     overflow: 'hidden',
   },
   image: {

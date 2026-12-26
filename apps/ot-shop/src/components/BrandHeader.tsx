@@ -1,16 +1,24 @@
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { Text } from '@/components/Text';
-import { colors, spacing } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
+import { layout, spacing } from '@/theme/tokens';
 
 type Props = {
   title?: string;
 };
 
 export function BrandHeader({ title = 'Shop' }: Props) {
+  const theme = useTheme();
+  const { width } = useWindowDimensions();
+  const paddingHorizontal =
+    width >= 768 ? layout.screenPaddingTablet : layout.screenPaddingPhone;
+
   return (
-    <View style={styles.header}>
+    <View
+      style={[styles.header, { backgroundColor: theme.background, paddingHorizontal }]}
+    >
       <Image
         source={require('../../assets/brand/logo-gold-fire-o-520w.png')}
         style={styles.logo}
@@ -29,9 +37,7 @@ export function BrandHeader({ title = 'Shop' }: Props) {
 
 const styles = StyleSheet.create({
   header: {
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-    backgroundColor: colors.ivory,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,

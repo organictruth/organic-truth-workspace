@@ -7,18 +7,24 @@ import { BrandHeader } from '@/components/BrandHeader';
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
 import { ACCOUNT_DELETION_WEB_URL, PRIVACY_POLICY_URL } from '@/config/links';
-import { colors, spacing } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
+import { spacing } from '@/theme/tokens';
 
 const auth = createStubCustomerAccountAuth();
 
 export default function AccountScreen() {
   const [notice, setNotice] = useState<string | null>(null);
+  const theme = useTheme();
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']} testID="account-screen">
+    <SafeAreaView
+      style={[styles.safe, { backgroundColor: theme.background }]}
+      edges={['top']}
+      testID="account-screen"
+    >
       <BrandHeader title="Account" />
       <View style={styles.body}>
-        <Text variant="display">Account</Text>
+        <Text variant="title">Account</Text>
         <Text variant="body" tone="muted">
           Sign in to see orders and saved details. Account access arrives in a later week.
         </Text>
@@ -68,7 +74,7 @@ export default function AccountScreen() {
           </Text>
         </Pressable>
       </View>
-      <View style={styles.actions}>
+      <View style={[styles.actions, { borderTopColor: theme.border }]}>
         <Button
           label="Sign In"
           testID="sign-in-button"
@@ -94,13 +100,12 @@ export default function AccountScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.ivory },
+  safe: { flex: 1 },
   body: { flex: 1, padding: spacing.lg, gap: spacing.md },
   link: { minHeight: 44, justifyContent: 'center' },
   actions: {
     padding: spacing.lg,
     gap: spacing.sm,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.sand,
   },
 });

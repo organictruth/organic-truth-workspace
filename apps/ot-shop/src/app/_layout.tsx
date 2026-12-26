@@ -25,6 +25,7 @@ import { BagProvider } from '@/bag/BagProvider';
 import { readHeroUrl } from '@/catalog/heroCache';
 import { CheckoutProvider } from '@/checkout/CheckoutProvider';
 import { InAppMessageSheet } from '@/components/InAppMessageSheet';
+import { StackHeaderBack } from '@/components/StackHeaderBack';
 import { env } from '@/config/env';
 import { warnIfStorefrontTokenMissing } from '@/config/storefrontToken';
 import { shouldSuppressWelcome } from '@/e2e/mode';
@@ -213,14 +214,18 @@ function RootNavigator() {
           headerTintColor: theme.text,
           headerShadowVisible: false,
           contentStyle: { backgroundColor: theme.background },
-          headerBackTitle: 'Back',
-          headerBackButtonDisplayMode: 'default',
+          headerBackTitle: '',
+          headerBackButtonDisplayMode: 'minimal',
+          headerLeft: () => <StackHeaderBack />,
           gestureEnabled: true,
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Shop' }} />
-        <Stack.Screen name="product/[handle]" options={{ title: 'Product' }} />
-        <Stack.Screen name="collection/[handle]" options={{ title: 'Collection' }} />
+        <Stack.Screen
+          name="product/[handle]"
+          options={{ title: '', headerShown: false }}
+        />
+        <Stack.Screen name="collection/[handle]" options={{ title: '' }} />
         <Stack.Screen name="search" options={{ title: 'Search' }} />
         <Stack.Screen name="barcode" options={{ title: 'Barcode' }} />
         <Stack.Screen name="account/profile" options={{ title: 'Profile' }} />

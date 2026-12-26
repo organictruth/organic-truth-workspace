@@ -7,6 +7,8 @@ import {
   StyleSheet,
   View,
   useWindowDimensions,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -17,6 +19,7 @@ import {
 } from '@/auth/callbackReturn';
 import { BrandHeader } from '@/components/BrandHeader';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { Text } from '@/components/Text';
 import { env } from '@/config/env';
 import { ACCOUNT_DELETION_WEB_URL, PRIVACY_POLICY_URL } from '@/config/links';
@@ -32,6 +35,7 @@ export default function AccountScreen() {
   const { width } = useWindowDimensions();
   const tabBarOwnsBottomInset = width < 768;
   const [callbackMessage, setCallbackMessage] = useState(peekIncompleteSignInMessage);
+  const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
     return subscribeIncompleteSignIn(() => {
@@ -45,9 +49,15 @@ export default function AccountScreen() {
       edges={['top']}
       testID="account-screen"
     >
-      <BrandHeader title="Account" />
-      <ScrollView contentContainerStyle={styles.body}>
-        <Text variant="title">Account</Text>
+      <BrandHeader title="Account" collapsed={collapsed} />
+      <ScrollView
+        contentContainerStyle={styles.body}
+        onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
+          setCollapsed(event.nativeEvent.contentOffset.y > 36);
+        }}
+        scrollEventThrottle={16}
+      >
+        <Text variant="title">Your Organic Truth account</Text>
         {auth.session ? (
           <Text variant="body" tone="muted">
             Signed in{auth.session.email ? ` as ${auth.session.email}` : ''}.
@@ -57,6 +67,13 @@ export default function AccountScreen() {
             Sign in to see orders, addresses, and saved details.
           </Text>
         )}
+        {!auth.session ? (
+          <View style={styles.benefits}>
+            <BenefitRow icon="orders" label="Orders and tracking" />
+            <BenefitRow icon="saved" label="Saved pieces" />
+            <BenefitRow icon="early-access" label="Early access" />
+          </View>
+        ) : null}
         {auth.error || callbackMessage ? (
           <Text variant="bodySmall" tone="copper" testID="sign-in-message">
             {auth.error ?? callbackMessage}
@@ -81,11 +98,6 @@ export default function AccountScreen() {
               label="Notification settings"
               onPress={() => router.push('/account/notifications')}
             />
-            <AccountLink
-              label="Delete account"
-              testID="account-deletion-link"
-              onPress={() => router.push('/account/delete')}
-            />
             <Button
               label="Sign out"
               variant="secondary"
@@ -93,44 +105,56 @@ export default function AccountScreen() {
             />
           </View>
         ) : null}
-        <Pressable
-          accessibilityRole="link"
-          accessibilityLabel={`Email support at ${env.supportEmail}`}
-          testID="support-email-link"
-          onPress={() => {
-            void Linking.openURL(`mailto:${env.supportEmail}`);
-          }}
-          style={styles.link}
-        >
-          <Text variant="bodySmall" tone="copper">
-            {env.supportEmail}
+        <View style={styles.help} testID="help-legal">
+          <Text variant="caption" tone="muted" style={styles.helpLabel}>
+            Help & legal
           </Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="link"
-          accessibilityLabel="Privacy policy"
-          testID="privacy-policy-link"
-          onPress={() => {
-            void Linking.openURL(PRIVACY_POLICY_URL);
-          }}
-          style={styles.link}
-        >
-          <Text variant="bodySmall" tone="copper">
-            Privacy policy
-          </Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="link"
-          accessibilityLabel="Account deletion on the web"
-          onPress={() => {
-            void Linking.openURL(ACCOUNT_DELETION_WEB_URL);
-          }}
-          style={styles.link}
-        >
-          <Text variant="bodySmall" tone="copper">
-            Account deletion on the web
-          </Text>
-        </Pressable>
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel={`Email support at ${env.supportEmail}`}
+            testID="support-email-link"
+            onPress={() => {
+              void Linking.openURL(`mailto:${env.supportEmail}`);
+            }}
+            style={styles.link}
+          >
+            <Text variant="bodySmall" tone="muted">
+              {env.supportEmail}
+            </Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel="Privacy policy"
+            testID="privacy-policy-link"
+            onPress={() => {
+              void Linking.openURL(PRIVACY_POLICY_URL);
+            }}
+            style={styles.link}
+          >
+            <Text variant="bodySmall" tone="muted">
+              Privacy policy
+            </Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel="Account deletion on the web"
+            onPress={() => {
+              void Linking.openURL(ACCOUNT_DELETION_WEB_URL);
+            }}
+            style={styles.link}
+          >
+            <Text variant="bodySmall" tone="muted">
+              Account deletion on the web
+            </Text>
+          </Pressable>
+          {auth.session ? (
+            <AccountLink
+              label="Delete account"
+              testID="account-deletion-link"
+              onPress={() => router.push('/account/delete')}
+            />
+          ) : null}
+        </View>
       </ScrollView>
       {!auth.session ? (
         <View
@@ -159,6 +183,22 @@ export default function AccountScreen() {
         </View>
       ) : null}
     </SafeAreaView>
+  );
+}
+
+function BenefitRow({
+  icon,
+  label,
+}: {
+  icon: 'orders' | 'saved' | 'early-access';
+  label: string;
+}) {
+  const theme = useTheme();
+  return (
+    <View style={styles.benefit}>
+      <Icon name={icon} color={theme.text} />
+      <Text variant="body">{label}</Text>
+    </View>
   );
 }
 
@@ -194,7 +234,24 @@ const styles = StyleSheet.create({
     maxWidth: 720,
     alignSelf: 'center',
   },
+  benefits: {
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+  },
+  benefit: {
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
   links: { gap: spacing.sm },
+  help: {
+    gap: spacing.xs,
+    paddingTop: spacing.lg,
+  },
+  helpLabel: {
+    textTransform: 'uppercase',
+  },
   link: { minHeight: 44, justifyContent: 'center' },
   actions: {
     padding: spacing.lg,

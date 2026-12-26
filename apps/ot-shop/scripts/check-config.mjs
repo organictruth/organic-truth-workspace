@@ -27,8 +27,8 @@ if (config.android?.package !== 'shop.organictruth.app') {
 if (config.scheme !== 'shop.81841127734.app') {
   failures.push('URL scheme is not shop.81841127734.app');
 }
-if (config.version !== '0.6.13') {
-  failures.push(`version is ${config.version}, expected 0.6.13`);
+if (config.version !== '0.7.0') {
+  failures.push(`version is ${config.version}, expected 0.7.0`);
 }
 if (config.ios?.icon !== './assets/brand/AppIcon.icon') {
   failures.push('iOS icon is not the AppIcon.icon bundle');

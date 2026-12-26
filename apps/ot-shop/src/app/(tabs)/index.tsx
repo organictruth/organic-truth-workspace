@@ -176,8 +176,8 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.sm,
   },
   content: {
-    paddingBottom: spacing.xxl,
-    gap: spacing.xl,
+    paddingBottom: spacing.xxxl,
+    gap: spacing.xxl,
   },
   mode: {
     paddingHorizontal: spacing.lg,

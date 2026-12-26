@@ -45,7 +45,7 @@ export default function SearchScreen() {
   const columns = width >= 768 ? 3 : 2;
   const contentWidth = Math.min(width, 960);
   const cardWidth = Math.floor(
-    (contentWidth - spacing.lg * 2 - spacing.md * (columns - 1)) / columns,
+    (contentWidth - spacing.lg * 2 - spacing.lg * (columns - 1)) / columns,
   );
 
   const [query, setQuery] = useState('');
@@ -382,6 +382,6 @@ const styles = StyleSheet.create({
   modes: { gap: spacing.sm },
   block: { gap: spacing.sm },
   recent: { minHeight: 44, justifyContent: 'center' },
-  row: { gap: spacing.md },
+  row: { gap: spacing.lg },
   footer: { paddingVertical: spacing.md },
 });

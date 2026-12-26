@@ -36,7 +36,7 @@ export default function CollectionScreen() {
   const columns = width >= 768 ? 3 : 2;
   const contentWidth = Math.min(width, 960);
   const cardWidth = Math.floor(
-    (contentWidth - spacing.lg * 2 - spacing.md * (columns - 1)) / columns,
+    (contentWidth - spacing.lg * 2 - spacing.lg * (columns - 1)) / columns,
   );
 
   const [collection, setCollection] = useState<CollectionDetail | null>(null);
@@ -200,13 +200,13 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.lg,
     paddingBottom: spacing.xxl,
-    gap: spacing.md,
+    gap: spacing.lg,
     width: '100%',
     maxWidth: 960,
     alignSelf: 'center',
   },
   header: { gap: spacing.md, marginBottom: spacing.md },
-  row: { gap: spacing.md },
+  row: { gap: spacing.lg },
   block: { gap: spacing.md },
   footer: { paddingVertical: spacing.md },
 });

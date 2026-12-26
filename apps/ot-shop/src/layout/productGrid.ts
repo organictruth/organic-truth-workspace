@@ -1,7 +1,7 @@
 import { spacing } from '@/theme/tokens';
 
 export const MIN_PRODUCT_CARD_WIDTH = 140;
-export const PRODUCT_GRID_GAP = spacing.md;
+export const PRODUCT_GRID_GAP = spacing.lg;
 export const PRODUCT_GRID_PADDING = spacing.lg;
 
 export function productColumnCount(widthDp: number, fontScale: number): number {

@@ -2,6 +2,15 @@
 
 Every user-facing change bumps `version` in `app.config.ts` and `package.json`, and the iOS build number and Android `versionCode`.
 
+## 0.7.0 — luxury polish
+
+- Text Back, Bag, and Save controls are Phosphor Light icons, with a live bag count and a wishlist heart that fills when saved.
+- Tab screens keep one large Cormorant title. The brand mark stays quiet in a slim header, and the title returns there after scroll on Seasonal and Account.
+- Product pages use a full-bleed gallery, a transparent header that becomes solid on scroll, a sticky price and Add to bag bar, a three-line description, and Details, Shipping & returns, and Care accordions.
+- Seasonal opens with an editorial hero. Product cards keep a 4:5 crop, two-line titles, and a heart on the image.
+- Signed-out Account leads with a welcome block and three benefit rows. Privacy, support, and account deletion sit in Help & legal.
+- Before: Galaxy S24 screens showed text Back/Bag/Save, duplicated Account and Winter titles, and a generic Product header. After: icon controls, one editorial title, and a flagship product layout.
+
 ## 0.6.13 — iOS sort hint at large Dynamic Type
 
 - After the sort chip row is swiped to the end, the right-edge fade and chevron hide at extra-extra-large Dynamic Type. End detection uses an 8 dp tolerance, content inset, and the settled scroll position.

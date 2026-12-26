@@ -8,5 +8,9 @@ appId: shop.organictruth.app
     id: tab-account
 - assertVisible:
     id: sign-in-button
+- scrollUntilVisible:
+    element: Account deletion on the web
+    direction: DOWN
+    timeout: 15000
 - assertVisible: Account deletion on the web
 - takeScreenshot: deletion

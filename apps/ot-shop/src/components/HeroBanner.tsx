@@ -80,7 +80,7 @@ export const HeroBanner = memo(function HeroBanner({
             {resolvedEyebrow}
           </Text>
         ) : null}
-        <Text variant={compact ? 'title' : 'display'} tone="ivory">
+        <Text variant={compact ? 'title' : 'display'} tone="ivory" heading>
           {title}
         </Text>
         {subtitle ? (
@@ -104,12 +104,12 @@ export const HeroBanner = memo(function HeroBanner({
 
 const styles = StyleSheet.create({
   hero: {
-    minHeight: 460,
+    minHeight: 520,
     justifyContent: 'flex-end',
-    backgroundColor: colors.sand,
+    backgroundColor: colors.linen,
   },
   compact: {
-    minHeight: 320,
+    minHeight: 360,
   },
   image: {
     ...StyleSheet.absoluteFill,

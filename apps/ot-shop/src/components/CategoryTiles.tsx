@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
     width: '48.5%',
     aspectRatio: 3 / 4,
     overflow: 'hidden',
-    backgroundColor: colors.sand,
+    backgroundColor: colors.linen,
   },
   image: {
     ...StyleSheet.absoluteFill,

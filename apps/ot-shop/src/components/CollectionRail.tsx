@@ -49,7 +49,7 @@ export function CollectionRail({ collection }: Props) {
 
 const styles = StyleSheet.create({
   wrap: {
-    gap: spacing.md,
+    gap: spacing.lg,
   },
   header: {
     paddingHorizontal: spacing.lg,
@@ -67,6 +67,6 @@ const styles = StyleSheet.create({
   },
   rail: {
     paddingHorizontal: spacing.lg,
-    gap: spacing.md,
+    gap: spacing.lg,
   },
 });

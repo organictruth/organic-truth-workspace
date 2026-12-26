@@ -1,15 +1,14 @@
 import { useRouter } from 'expo-router';
-import { Pressable } from 'react-native';
 
-import { Text } from '@/components/Text';
+import { IconButton } from '@/components/IconButton';
 
 export function StackHeaderBack() {
   const router = useRouter();
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Back"
+    <IconButton
+      name="back"
+      label="Back"
       testID="stack-back"
       onPress={() => {
         if (router.canGoBack()) {
@@ -18,9 +17,6 @@ export function StackHeaderBack() {
         }
         router.replace('/');
       }}
-      style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingRight: 8 }}
-    >
-      <Text variant="bodySmall">Back</Text>
-    </Pressable>
+    />
   );
 }

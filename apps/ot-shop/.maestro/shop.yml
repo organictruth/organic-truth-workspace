@@ -22,6 +22,11 @@ appId: shop.organictruth.app
     id: sign-in-button
 - assertVisible:
     id: create-account-button
+- scrollUntilVisible:
+    element:
+      id: privacy-policy-link
+    direction: DOWN
+    timeout: 15000
 - assertVisible:
     id: privacy-policy-link
 - takeScreenshot: shop

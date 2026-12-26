@@ -12,10 +12,16 @@ const document = parseRemoteConfig(bundled) as RemoteConfigDocument;
 
 describe('remote config filtering', () => {
   it('keeps only hero banners inside the date window', () => {
-    const winter = filterHeroBanners(document.heroBanners, new Date(2026, 11, 26));
+    const winter = filterHeroBanners(
+      document.heroBanners,
+      new Date('2026-12-26T17:00:00Z'),
+    );
     expect(winter.map((banner) => banner.id)).toEqual(['hero-example-winter']);
 
-    const valentines = filterHeroBanners(document.heroBanners, new Date(2027, 0, 11));
+    const valentines = filterHeroBanners(
+      document.heroBanners,
+      new Date('2027-01-11T05:00:00Z'),
+    );
     expect(valentines.map((banner) => banner.id)).toEqual(['hero-example-valentines']);
   });
 
@@ -26,14 +32,14 @@ describe('remote config filtering', () => {
 
     const signedOut = filterInAppMessages(
       document.inAppMessages,
-      new Date(2026, 11, 26),
+      new Date('2026-12-26T17:00:00Z'),
       false,
     );
     expect(signedOut.map((message) => message.id)).toEqual(['welcome-signed-out']);
 
     const signedIn = filterInAppMessages(
       document.inAppMessages,
-      new Date(2026, 11, 26),
+      new Date('2026-12-26T17:00:00Z'),
       true,
     );
     expect(signedIn.map((message) => message.id)).toEqual(['welcome-signed-in']);

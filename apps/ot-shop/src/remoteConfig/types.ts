@@ -22,6 +22,8 @@ export type PerkBannerConfig = {
   href: string;
   start: string;
   end: string;
+  audience?: MessageAudience;
+  requiredTag?: string;
 };
 
 export type InAppMessageConfig = {
@@ -41,6 +43,9 @@ export type SeasonalTabConfig = {
   liveCollectionHandle?: string;
   start: string;
   end: string;
+  audience?: MessageAudience;
+  heroTitle?: string;
+  heroImageUrl?: string;
 };
 
 export type ExperimentFlags = {

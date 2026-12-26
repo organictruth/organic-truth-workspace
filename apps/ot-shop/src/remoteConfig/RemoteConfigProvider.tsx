@@ -8,13 +8,16 @@ import {
   type ReactNode,
 } from 'react';
 
-import { createStubCustomerAccountAuth } from '@/auth/stubAuth';
+import { useAuth } from '@/auth/AuthProvider';
+import { customerAccountFetch } from '@/auth/customerAccountApi';
 import { isMockCatalogMode } from '@/config/env';
 import {
+  canSeeEarlyAccess,
   filterHeroBanners,
   filterInAppMessages,
   filterPerkBanner,
   filterPerkBanners,
+  matchesAudience,
 } from '@/remoteConfig/filter';
 import { loadRemoteConfig, REMOTE_CONFIG_CACHE_KEY } from '@/remoteConfig/load';
 import type {
@@ -41,20 +44,19 @@ type RemoteConfigContextValue = {
 };
 
 const RemoteConfigContext = createContext<RemoteConfigContextValue | null>(null);
-const auth = createStubCustomerAccountAuth();
-
 export function RemoteConfigProvider({ children }: { children: ReactNode }) {
+  const auth = useAuth();
   const [document, setDocument] = useState<RemoteConfigDocument | null>(null);
   const [source, setSource] = useState('bundled');
   const [dismissed, setDismissed] = useState<string[]>([]);
-  const [signedIn, setSignedIn] = useState(false);
+  const [tags, setTags] = useState<string[]>([]);
+  const signedIn = Boolean(auth.session);
   const now = useMemo(() => new Date(), []);
 
   useEffect(() => {
     let cancelled = false;
 
     async function boot() {
-      const session = await auth.getSession();
       const snapshot = await loadRemoteConfig({
         cache: {
           read: () => AsyncStorage.getItem(REMOTE_CONFIG_CACHE_KEY),
@@ -65,7 +67,6 @@ export function RemoteConfigProvider({ children }: { children: ReactNode }) {
       if (cancelled) {
         return;
       }
-      setSignedIn(Boolean(session));
       setDocument(snapshot.document);
       setSource(snapshot.source);
       setDismissed(stored ? (JSON.parse(stored) as string[]) : []);
@@ -77,8 +78,24 @@ export function RemoteConfigProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!auth.session) {
+      return;
+    }
+    void customerAccountFetch<{ customer: { tags?: string[] | null } }>(
+      'query CustomerTags { customer { tags } }',
+    )
+      .then((data) => setTags(data.customer.tags ?? []))
+      .catch(() => setTags([]));
+  }, [auth.session]);
+
   const value = useMemo<RemoteConfigContextValue>(() => {
-    const heroes = document ? filterHeroBanners(document.heroBanners, now) : [];
+    const customerTags = signedIn ? tags : [];
+    const heroes = document
+      ? filterHeroBanners(document.heroBanners, now).filter(
+          (banner) => banner.kind !== 'early-access' || canSeeEarlyAccess(customerTags),
+        )
+      : [];
     const messages = document
       ? filterInAppMessages(document.inAppMessages, now, signedIn).filter(
           (item) => !dismissed.includes(item.id),
@@ -91,10 +108,16 @@ export function RemoteConfigProvider({ children }: { children: ReactNode }) {
       source,
       hero: heroes[0] ?? null,
       perk: document ? filterPerkBanner(document.perkBanner, now) : null,
-      perks: document ? filterPerkBanners(document.perkBanners, now) : [],
+      perks: document
+        ? filterPerkBanners(document.perkBanners, now, signedIn, customerTags)
+        : [],
       message: messages[0] ?? null,
       seasonalTab: (() => {
-        const resolved = resolveSeasonalTab(now, document?.seasonalTabs ?? []);
+        const campaigns = (document?.seasonalTabs ?? []).filter(
+          (campaign) =>
+            !campaign.audience || matchesAudience(campaign.audience, signedIn),
+        );
+        const resolved = resolveSeasonalTab(now, campaigns);
         if (!isMockCatalogMode() && resolved.liveCollectionHandle) {
           return { ...resolved, collectionHandle: resolved.liveCollectionHandle };
         }
@@ -111,7 +134,7 @@ export function RemoteConfigProvider({ children }: { children: ReactNode }) {
         });
       },
     };
-  }, [dismissed, document, now, signedIn, source]);
+  }, [dismissed, document, now, signedIn, source, tags]);
 
   return (
     <RemoteConfigContext.Provider value={value}>{children}</RemoteConfigContext.Provider>

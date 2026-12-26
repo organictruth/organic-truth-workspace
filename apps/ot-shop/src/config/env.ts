@@ -14,6 +14,12 @@ function readCatalogMode(value: string | undefined): CatalogMode {
   return readPublic(value).toLowerCase() === 'mock' ? 'mock' : 'live';
 }
 
+export function isProductionBuild(): boolean {
+  return typeof __DEV__ !== 'undefined'
+    ? !__DEV__
+    : process.env.NODE_ENV === 'production';
+}
+
 export const env = {
   storeDomain:
     readPublic(process.env.EXPO_PUBLIC_SHOPIFY_STORE_DOMAIN) || SHOPIFY_STORE_DOMAIN,
@@ -23,7 +29,7 @@ export const env = {
   ),
   catalogMode: readCatalogMode(process.env.EXPO_PUBLIC_CATALOG_MODE),
   remoteConfigSource: (readPublic(process.env.EXPO_PUBLIC_REMOTE_CONFIG_SOURCE) ||
-    'bundled') as RemoteConfigSource,
+    (isProductionBuild() ? 'metaobject' : 'bundled')) as RemoteConfigSource,
   remoteConfigUrl: readPublic(process.env.EXPO_PUBLIC_REMOTE_CONFIG_URL),
   remoteConfigMetaobjectType:
     readPublic(process.env.EXPO_PUBLIC_REMOTE_CONFIG_METAOBJECT_TYPE) ||
@@ -34,12 +40,6 @@ export const env = {
     readPublic(process.env.EXPO_PUBLIC_WEB_ONLY_PRODUCT_TAG) || 'channel:os-only',
   applePayMerchantId: readPublic(process.env.EXPO_PUBLIC_APPLE_PAY_MERCHANT_ID),
 };
-
-export function isProductionBuild(): boolean {
-  return typeof __DEV__ !== 'undefined'
-    ? !__DEV__
-    : process.env.NODE_ENV === 'production';
-}
 
 export function isMockCatalogMode(): boolean {
   if (isProductionBuild()) {

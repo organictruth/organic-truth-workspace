@@ -10,7 +10,7 @@ Status key: **done** / **in progress** / **later**
 | --- | --- | --- |
 | Design tokens, two fonts, light and dark semantic colors | done | Cormorant + Instrument Sans. Light and dark palettes follow system appearance. Rose-gold is decoration on light surfaces. |
 | Tab shell | done | Shop, Seasonal, Wishlist, Bag, Account. |
-| Editorial home | in progress | Live collections, hero, rails. Campaign metaobject content is week 5. |
+| Editorial home | done | Live collections, hero, rails, and seasonal campaign content from the remote-config metaobject with bundled fallback. |
 | Collection grid | in progress | Virtualized `FlatList` with sort, filters, pagination. FlashList is a later swap if profiling needs it. |
 | Filters, sort, applied filters, in-stock | in progress | Storefront filters and sort are live. Applied-filter chips and a dedicated in-stock control are still being tightened. |
 | Text search, predictive suggestions, recents | done | Predictive products, recent searches, empty and no-result states. Live typo results are below. |
@@ -24,13 +24,13 @@ Status key: **done** / **in progress** / **later**
 | Guest wishlist, sync after sign-in | in progress | Guests stay local. Sign-in merges into `organic_truth.wishlist` when the metafield definition allows customer writes. |
 | Signed-out, empty, error, sold-out states | done | Shop, collection, search, PDP, barcode, bag, wishlist. |
 | Accessibility | in progress | Labels, Dynamic Type, contrast tests, 44 pt / 48 dp targets. Device audit is week 6. |
-| Push priming | later | Week 5. No first-launch prompt. |
+| Push priming | done | Soft pre-prompt appears after add to bag, not on first launch. Settings cover order updates, drops, and seasonal notes. |
 | Deep links | in progress | Custom scheme works. Universal links need domain files. |
 | In-app account deletion path | done | Signed-in confirmation records a request, clears local data, and signs out. |
 | Privacy policy | done | Account links the store policy. |
 | Analytics events | later | First-party taxonomy after core shopping works. |
 | Crash reporting | later | Sentry after a free-tier confirmation. Gate target is 99.8% crash-free sessions. |
-| Tests | done | Jest, contrast, payment gate, cart quantity, Maestro browse/search/PDP/barcode/bag/checkout handoff. |
+| Tests | done | Jest includes the Detroit seasonal boundary, early-access tag gate, and notification routes. Maestro covers seasonal, perks, and no launch notification prompt. |
 | Skeletons, haptics | in progress | Skeletons exist. Haptics on size choice and add to bag. Shared-element transition is later. |
 
 ## Phase 2

@@ -1,0 +1,6 @@
+appId: shop.organictruth.app
+---
+- launchApp
+- tapOn: 'Account'
+- assertVisible: 'Sign In'
+- assertNotVisible: 'Allow notifications'

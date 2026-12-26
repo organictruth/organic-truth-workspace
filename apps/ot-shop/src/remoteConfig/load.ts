@@ -43,10 +43,6 @@ async function defaultFetchJson(url: string): Promise<unknown> {
 }
 
 async function defaultFetchMetaobject(): Promise<unknown> {
-  if (!env.storefrontToken) {
-    throw new Error('Storefront token required for metaobject remote config');
-  }
-
   const data = await storefrontFetch<{
     metaobject: { fields: { key: string; value: string | null }[] } | null;
   }>(REMOTE_CONFIG_METAOBJECT_QUERY, {
@@ -56,11 +52,61 @@ async function defaultFetchMetaobject(): Promise<unknown> {
     },
   });
 
-  const payload = data.metaobject?.fields.find((field) => field.key === 'payload')?.value;
-  if (!payload) {
-    throw new Error('Remote config metaobject is missing payload');
+  const fields = data.metaobject?.fields ?? [];
+  const payload = fields.find((field) => field.key === 'payload')?.value;
+  if (payload) {
+    return JSON.parse(payload) as unknown;
   }
-  return JSON.parse(payload) as unknown;
+  return metaobjectFieldsToConfig(fields);
+}
+
+export function metaobjectFieldsToConfig(
+  fields: { key: string; value: string | null }[],
+): unknown {
+  const read = (key: string) => fields.find((field) => field.key === key)?.value ?? '';
+  const title = read('title');
+  const collectionHandle = read('collection_handle');
+  if (!title || !collectionHandle) {
+    throw new Error('Remote config metaobject is missing title or collection handle');
+  }
+  const start = read('start');
+  const end = read('end');
+  const audience = read('audience') || 'all';
+  const hero = read('hero');
+  return {
+    version: 1,
+    heroBanners: hero
+      ? [
+          {
+            id: 'metaobject-hero',
+            kind: 'editorial',
+            eyebrow: title,
+            title: hero,
+            subtitle: '',
+            ctaLabel: 'Shop the edit',
+            ctaHref: '/seasonal',
+            imageKey: '',
+            start,
+            end,
+          },
+        ]
+      : [],
+    perkBanner: null,
+    perkBanners: [],
+    inAppMessages: [],
+    seasonalTabs: [
+      {
+        title,
+        collectionHandle,
+        liveCollectionHandle: collectionHandle,
+        start,
+        end,
+        audience,
+        heroTitle: hero,
+      },
+    ],
+    experiments: { shopHero: 'editorial' },
+  };
 }
 
 function readCacheEnvelope(raw: string | null, now: number): RemoteConfigDocument | null {

@@ -35,11 +35,13 @@
   },
   "perkBanners": [
     {
-      "id": "perk-app-preview",
-      "text": "Michigan to the world",
-      "href": "/",
+      "id": "perk-app-early-access",
+      "text": "App early access for invited customers",
+      "href": "/seasonal",
       "start": "2026-01-01",
-      "end": "2027-12-31"
+      "end": "2027-12-31",
+      "audience": "signed-in",
+      "requiredTag": "app-early-access"
     },
     {
       "id": "perk-ships-internationally",
@@ -77,14 +79,18 @@
       "collectionHandle": "example-winter",
       "liveCollectionHandle": "gifts-under-50",
       "start": "2026-11-01",
-      "end": "2027-01-10"
+      "end": "2027-01-10",
+      "audience": "all",
+      "heroTitle": "Quiet pieces for everyday rooms"
     },
     {
       "title": "Valentine's",
       "collectionHandle": "example-valentines",
       "liveCollectionHandle": "gifts-under-25",
       "start": "2027-01-11",
-      "end": "2027-02-14"
+      "end": "2027-02-14",
+      "audience": "all",
+      "heroTitle": "A smaller edit for February"
     }
   ],
   "experiments": {

@@ -22,6 +22,7 @@ const config: ExpoConfig = {
       foregroundImage: './assets/brand/app-icon-foreground.png',
     },
     predictiveBackGestureEnabled: true,
+    permissions: ['android.permission.POST_NOTIFICATIONS'],
     intentFilters: [
       {
         action: 'VIEW',
@@ -42,6 +43,12 @@ const config: ExpoConfig = {
   plugins: [
     'expo-router',
     'expo-secure-store',
+    [
+      'expo-notifications',
+      {
+        color: '#8A4526',
+      },
+    ],
     [
       'expo-camera',
       {

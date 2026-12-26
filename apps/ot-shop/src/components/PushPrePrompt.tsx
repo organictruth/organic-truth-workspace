@@ -1,0 +1,71 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useEffect, useState } from 'react';
+import { Modal, StyleSheet, View } from 'react-native';
+
+import { Button } from '@/components/Button';
+import { Text } from '@/components/Text';
+import { registerPushToken } from '@/notifications/push';
+import { useTheme } from '@/theme/ThemeProvider';
+import { spacing } from '@/theme/tokens';
+
+const PROMPT_KEY = 'ot-shop.push-prompt-seen';
+
+export function PushPrePrompt({ visible }: { visible: boolean }) {
+  const theme = useTheme();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!visible) {
+      return;
+    }
+    void AsyncStorage.getItem(PROMPT_KEY).then((seen) => {
+      if (!seen) {
+        setOpen(true);
+      }
+    });
+  }, [visible]);
+
+  if (!open) {
+    return null;
+  }
+
+  return (
+    <Modal transparent animationType="fade" visible={open}>
+      <View style={styles.backdrop}>
+        <View style={[styles.card, { backgroundColor: theme.surface }]}>
+          <Text variant="title">Stay close to the shop</Text>
+          <Text variant="body" tone="muted">
+            Get order updates, early-access drops, and seasonal notes. You can change this
+            later in Account.
+          </Text>
+          <Button
+            label="Allow notifications"
+            onPress={() => {
+              void AsyncStorage.setItem(PROMPT_KEY, '1');
+              void registerPushToken();
+              setOpen(false);
+            }}
+          />
+          <Button
+            label="Not now"
+            variant="secondary"
+            onPress={() => {
+              void AsyncStorage.setItem(PROMPT_KEY, '1');
+              setOpen(false);
+            }}
+          />
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  backdrop: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(41, 37, 31, 0.35)',
+    padding: spacing.lg,
+  },
+  card: { padding: spacing.lg, gap: spacing.md },
+});

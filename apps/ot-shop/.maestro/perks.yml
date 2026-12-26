@@ -1,0 +1,6 @@
+appId: shop.organictruth.app
+---
+- launchApp
+- extendedWaitUntil:
+    visible: 'Ships internationally'
+    timeout: 20000

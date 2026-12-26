@@ -26,7 +26,6 @@ import { InAppMessageSheet } from '@/components/InAppMessageSheet';
 import { env } from '@/config/env';
 import { warnIfStorefrontTokenMissing } from '@/config/storefrontToken';
 import { shouldSuppressWelcome } from '@/e2e/mode';
-import { isShopperDeepLink } from '@/linking/deepLink';
 import {
   bufferEarlyLink,
   markDeepLinkHandled,
@@ -38,6 +37,11 @@ import {
   hasPendingShopperLink,
   readCapturedLaunchUrl,
 } from '@/linking/pendingLink';
+import {
+  noteLaunchUrl,
+  sessionOpenedFromLink,
+  shouldHideWelcome,
+} from '@/linking/launchSession';
 import { initSentry } from '@/monitoring/sentry';
 import { PushNotificationBridge } from '@/notifications/PushNotificationBridge';
 import {
@@ -53,17 +57,22 @@ warnIfStorefrontTokenMissing(env.storefrontToken, __DEV__);
 SplashScreen.preventAutoHideAsync();
 
 Linking.addEventListener('url', ({ url }) => {
+  noteLaunchUrl(url);
   bufferEarlyLink(url);
 });
 void Linking.getInitialURL().then((url) => {
+  noteLaunchUrl(url);
   bufferEarlyLink(url);
 });
 try {
-  bufferEarlyLink(getLinkingURL());
+  const linkingUrl = getLinkingURL();
+  noteLaunchUrl(linkingUrl);
+  bufferEarlyLink(linkingUrl);
 } catch {
   // The native linking module is unavailable in unit tests.
 }
 const capturedLaunchUrl = readCapturedLaunchUrl();
+noteLaunchUrl(capturedLaunchUrl);
 bufferEarlyLink(capturedLaunchUrl);
 
 export const unstable_settings = {
@@ -77,15 +86,16 @@ function RootNavigator() {
   const router = useRouter();
   const pathname = usePathname();
   const [launchChecked, setLaunchChecked] = useState(false);
-  const [pendingShopperLink, setPendingShopperLink] = useState(hasPendingShopperLink);
+  const [openedFromLink, setOpenedFromLink] = useState(sessionOpenedFromLink);
   const handledLinks = useRef(new Set<string>());
 
   useEffect(() => {
     let cancelled = false;
     void Linking.getInitialURL()
       .then((url) => {
-        if (!cancelled && (isShopperDeepLink(url) || hasPendingShopperLink())) {
-          setPendingShopperLink(true);
+        noteLaunchUrl(url);
+        if (!cancelled && sessionOpenedFromLink()) {
+          setOpenedFromLink(true);
         }
       })
       .catch(() => undefined)
@@ -105,17 +115,19 @@ function RootNavigator() {
     const settle = (url: string | null | undefined) => {
       if (markDeepLinkHandled(url, pathname, handledLinks.current)) {
         clearCapturedLaunchUrl();
-        setPendingShopperLink(false);
       }
     };
 
     const openUrl = (url: string | null | undefined) => {
+      noteLaunchUrl(url);
+      if (sessionOpenedFromLink()) {
+        setOpenedFromLink(true);
+      }
       settle(url);
       const href = nextDeepLinkHref(url, pathname, handledLinks.current);
       if (!href) {
         return;
       }
-      setPendingShopperLink(true);
       try {
         router.push(href as '/');
       } catch {
@@ -154,9 +166,6 @@ function RootNavigator() {
     const poll = setInterval(recoverLaunchUrl, 250);
     const stop = setTimeout(() => {
       clearInterval(poll);
-      if (!hasPendingShopperLink()) {
-        setPendingShopperLink(false);
-      }
     }, 5000);
 
     return () => {
@@ -167,10 +176,13 @@ function RootNavigator() {
     };
   }, [pathname, router]);
 
-  const message =
-    !launchChecked || pendingShopperLink || shouldSuppressWelcome()
-      ? null
-      : remote.message;
+  const message = shouldHideWelcome({
+    launchChecked,
+    openedFromLink: openedFromLink || sessionOpenedFromLink() || hasPendingShopperLink(),
+    suppressWelcome: shouldSuppressWelcome(),
+  })
+    ? null
+    : remote.message;
 
   return (
     <>
@@ -196,6 +208,10 @@ function RootNavigator() {
         <Stack.Screen name="account/order/[id]" options={{ title: 'Order' }} />
         <Stack.Screen name="account/notifications" options={{ title: 'Notifications' }} />
         <Stack.Screen name="account/delete" options={{ title: 'Delete account' }} />
+        <Stack.Screen
+          name="callback"
+          options={{ title: 'Account', headerShown: false }}
+        />
       </Stack>
       <InAppMessageSheet message={message} onDismiss={remote.dismissMessage} />
       <PushNotificationBridge />

@@ -19,6 +19,7 @@ import {
   type StoredCustomerSession,
 } from '@/auth/sessionStore';
 import type { CustomerAccountAuth, CustomerSession } from '@/auth/types';
+import { markAuthSessionFinished, markAuthSessionStarted } from '@/auth/callbackReturn';
 import { env } from '@/config/env';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -56,9 +57,15 @@ async function completeSignIn(): Promise<CustomerSession | null> {
     usePKCE: true,
     responseType: AuthSession.ResponseType.Code,
   });
-  const result = await request.promptAsync({
-    authorizationEndpoint: discovery.openId.authorization_endpoint,
-  });
+  markAuthSessionStarted();
+  let result: AuthSession.AuthSessionResult;
+  try {
+    result = await request.promptAsync({
+      authorizationEndpoint: discovery.openId.authorization_endpoint,
+    });
+  } finally {
+    markAuthSessionFinished();
+  }
   if (result.type !== 'success' || !result.params.code || !request.codeVerifier) {
     return null;
   }

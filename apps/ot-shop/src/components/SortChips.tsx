@@ -52,6 +52,11 @@ export function SortChips<T extends string>({
           );
         })}
       </ScrollView>
+      <View pointerEvents="none" style={styles.hint} accessibilityElementsHidden>
+        <Text variant="caption" tone="muted">
+          ›
+        </Text>
+      </View>
       <View pointerEvents="none" style={styles.fade}>
         <View
           style={[styles.fadeStep, { backgroundColor: theme.background, opacity: 0 }]}
@@ -88,6 +93,14 @@ const styles = StyleSheet.create({
   selected: {
     backgroundColor: colors.copper,
     borderColor: colors.copper,
+  },
+  hint: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.xs,
   },
   fade: {
     position: 'absolute',

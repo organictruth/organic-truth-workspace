@@ -2,6 +2,13 @@
 
 Every user-facing change bumps `version` in `app.config.ts` and `package.json`, and the iOS build number and Android `versionCode`.
 
+## 0.6.9 — welcome after a link, and sign-in callback
+
+- A launch that opened from a link keeps the Welcome sheet hidden for the rest of that session, including after the product route is showing.
+- The sign-in callback opens Account instead of an unmatched route. If no sign-in is waiting, Account says "Sign-in didn't complete, try again".
+- The browse flow swipes the sort chip row itself so the price chip can be tapped on iOS. The row shows a scroll hint.
+- Prettier and ESLint ignore leftover native build folders under `modules/`.
+
 ## 0.6.8 — pending link hardening
 
 - The Android holder keeps only shopper `VIEW` links for the app scheme or `organictruth.shop`. A sign-in callback cannot replace a pending product link, and this path does not route the callback.

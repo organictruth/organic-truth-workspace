@@ -6,7 +6,15 @@ module.exports = defineConfig([
   expoConfig,
   prettier,
   {
-    ignores: ['dist/*', 'web-build/*', '.expo/*', 'coverage/*', '.bundle-budget/*'],
+    ignores: [
+      'dist/*',
+      'web-build/*',
+      '.expo/*',
+      'coverage/*',
+      '.bundle-budget/*',
+      'modules/*/android/build/**',
+      'modules/*/ios/build/**',
+    ],
   },
   {
     files: ['jest.setup.js', '__tests__/**/*.{ts,tsx}'],

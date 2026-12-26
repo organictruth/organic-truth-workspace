@@ -20,6 +20,7 @@ type AuthContextValue = {
   createAccount: () => Promise<void>;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
+  reportIncompleteSignIn: (message: string) => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -65,6 +66,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const reportIncompleteSignIn = useCallback((message: string) => {
+    setError(message);
+  }, []);
+
   const signOut = useCallback(async () => {
     setError(null);
     try {
@@ -76,8 +81,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ session, loading, error, signIn, createAccount, signOut, refresh }),
-    [createAccount, error, loading, refresh, session, signIn, signOut],
+    () => ({
+      session,
+      loading,
+      error,
+      signIn,
+      createAccount,
+      signOut,
+      refresh,
+      reportIncompleteSignIn,
+    }),
+    [
+      createAccount,
+      error,
+      loading,
+      refresh,
+      reportIncompleteSignIn,
+      session,
+      signIn,
+      signOut,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

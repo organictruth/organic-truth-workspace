@@ -1,0 +1,21 @@
+appId: shop.organictruth.app
+---
+- launchApp
+- openLink: shop.81841127734.app://product/botanical-soap-bar-set
+- extendedWaitUntil:
+    visible: 'Add to bag'
+    timeout: 20000
+- tapOn:
+    id: 'add-to-bag'
+- tapOn: 'Bag'
+- extendedWaitUntil:
+    visible: 'Checkout'
+    timeout: 20000
+- tapOn:
+    id: 'checkout-button'
+- extendedWaitUntil:
+    visible: 'Checkout'
+    timeout: 15000
+    optional: true
+- back
+- assertVisible: 'Bag'

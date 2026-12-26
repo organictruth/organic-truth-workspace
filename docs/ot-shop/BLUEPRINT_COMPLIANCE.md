@@ -17,9 +17,9 @@ Status key: **done** / **in progress** / **later**
 | Barcode search | done | `expo-camera` plus barcode/SKU lookup and a not-found path. |
 | PDP gallery, zoom, size buttons, wishlist | in progress | Gallery zoom, sold-out options, wishlist, shipping/returns links. Size guide and pinch-zoom on Android are later polish. |
 | Related products and recently viewed | done | `productRecommendations` plus local recently viewed. |
-| Bag and guest checkout | later | Week 3. Guest checkout stays allowed. |
-| iOS accelerated Shop Pay / Apple Pay buttons | later | Week 3, iOS only. See payment gate below. |
-| Android checkout | later | Week 3. Payment stays inside the Checkout Sheet. |
+| Bag and guest checkout | done | Storefront cart, quantity steppers, discount codes, subtotal, estimated tax, and shipping note. Guest checkout stays allowed. |
+| iOS accelerated Shop Pay / Apple Pay buttons | in progress | Buttons render on iOS only. They need the Storefront token; Apple Pay also needs `EXPO_PUBLIC_APPLE_PAY_MERCHANT_ID`. |
+| Android checkout | done | Android payment stays inside the Checkout Sheet. |
 | Sign-in, orders, tracking | later | Week 4. |
 | Guest wishlist, sync after sign-in | in progress | Local wishlist exists. Sync is week 4. |
 | Signed-out, empty, error, sold-out states | done | Shop, collection, search, PDP, barcode, bag, wishlist. |
@@ -30,7 +30,7 @@ Status key: **done** / **in progress** / **later**
 | Privacy policy | done | Account links the store policy. |
 | Analytics events | later | First-party taxonomy after core shopping works. |
 | Crash reporting | later | Sentry after a free-tier confirmation. Gate target is 99.8% crash-free sessions. |
-| Tests | done | Jest, contrast, payment gate, Maestro browse/search/PDP/barcode. |
+| Tests | done | Jest, contrast, payment gate, cart quantity, Maestro browse/search/PDP/barcode/bag/checkout handoff. |
 | Skeletons, haptics | in progress | Skeletons exist. Haptics on size choice and add to bag. Shared-element transition is later. |
 
 ## Phase 2

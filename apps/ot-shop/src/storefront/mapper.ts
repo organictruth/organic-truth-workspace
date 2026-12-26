@@ -88,6 +88,11 @@ export type GraphqlProductDetail = GraphqlProductCard & {
           availableForSale?: boolean | null;
           barcode?: string | null;
           sku?: string | null;
+          quantityRule?: {
+            minimum?: number | null;
+            maximum?: number | null;
+            increment?: number | null;
+          } | null;
           selectedOptions?: { name: string; value: string }[] | null;
           price?: GraphqlMoney;
           compareAtPrice?: GraphqlMoney;
@@ -223,6 +228,11 @@ function mapVariant(
     image: mapImage(node.image),
     barcode: node.barcode ?? null,
     sku: node.sku ?? null,
+    quantityRule: {
+      minimum: node.quantityRule?.minimum ?? 1,
+      maximum: node.quantityRule?.maximum ?? null,
+      increment: node.quantityRule?.increment ?? 1,
+    },
   };
 }
 

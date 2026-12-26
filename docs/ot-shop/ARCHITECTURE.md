@@ -54,14 +54,13 @@ Later weeks will complete the PKCE sign-in UI, store tokens in secure storage, q
 
 ## Checkout plan
 
-Week 1 keeps a local bag. `CheckoutAdapter.present(checkoutUrl)` is stubbed.
-
-Week 3 will:
+The bag uses the Storefront Cart API. The cart ID is stored with `expo-secure-store` on device.
 
 1. Create or update a Storefront cart.
 2. Read `cart.checkoutUrl`.
-3. Present native checkout with `@shopify/checkout-sheet-kit`, including Shop Pay.
-4. Keep a web fallback that opens the checkout URL.
+3. Preload and present native checkout with `@shopify/checkout-sheet-kit`.
+4. Clear the bag only after a completed checkout. Cancel and failure keep the bag and offer retry.
+5. Keep a web fallback that opens the checkout URL.
 
 Apple Pay is planned through Checkout Sheet Kit, not a separate payments SDK.
 

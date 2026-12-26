@@ -4,13 +4,13 @@ Living checklist. No TestFlight or Google Play build ships until every required 
 
 Status key: **pass** / **fail** / **n/a**
 
-Last updated: 26 Dec 2026, week 2 branch.
+Last updated: 26 Dec 2026, week 3 branch.
 
 ## 1. App Store Review Guidelines
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| 4.2 Minimum functionality: native shopping app, not a thin web wrapper | pass | Expo Router native tabs, Storefront catalog, collection browse with sort/filter, PDP gallery and recommendations, predictive search, barcode lookup, local bag. Checkout Sheet Kit is week 3. |
+| 4.2 Minimum functionality: native shopping app, not a thin web wrapper | pass | Expo Router native tabs, Storefront catalog, collection browse, PDP, search, barcode lookup, Storefront cart, and Checkout Sheet Kit handoff. Guest checkout is allowed. |
 | 5.1.1(v) In-app account deletion | fail | Customer Account API has no delete-account mutation. Week 1 adds a signed-out deletion request entry on Account. Full signed-in request flow is week 4. See design below. |
 | Privacy nutrition labels inventory | fail | Inventory drafted below. Labels are completed in App Store Connect before submission. |
 | Privacy policy URL linked in-app | pass | Account links `https://organictruth.shop/policies/privacy-policy`. |
@@ -64,9 +64,9 @@ Do not claim the account is gone until Shopify erasure completes.
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| Unit tests | pass | Jest: seasonal dates, price format, Storefront mapping, remote config, Customer Account config, catalog mode, collection sort/filter helpers, barcode/SKU matching, recommendation and predictive web-only exclusion, WCAG contrast pairs, iOS-only accelerated checkout gate. |
-| Maestro e2e for existing screens | pass | `.maestro/shop.yml`, `browse.yml`, `search.yml`, `pdp.yml`, `pdp-bag.yml`, `barcode.yml`, `web-only-deeplink.yml`. Device run is week 6 if no simulator is attached here. |
-| E2e: checkout handoff | fail | Week 3. iOS may show accelerated Shop Pay / Apple Pay buttons. Android payment stays inside the Checkout Sheet. |
+| Unit tests | pass | Jest: seasonal dates, price format, Storefront mapping, remote config, Customer Account config, catalog mode, collection sort/filter helpers, barcode/SKU matching, recommendation and predictive web-only exclusion, WCAG contrast pairs, iOS-only accelerated checkout gate, cart quantity rules, and web-only cart-line removal. |
+| Maestro e2e for existing screens | pass | `.maestro/shop.yml`, `browse.yml`, `search.yml`, `pdp.yml`, `pdp-bag.yml`, `barcode.yml`, `web-only-deeplink.yml`, `add-to-bag.yml`, `checkout-handoff.yml`. Checkout handoff opens the sheet and returns without placing an order. Device run is week 6 if no simulator is attached here. |
+| E2e: checkout handoff | pass | `.maestro/add-to-bag.yml` and `.maestro/checkout-handoff.yml` cover add to bag and checkout handoff. The flow returns to the bag and does not complete payment. iOS may show Shop Pay / Apple Pay buttons when a Storefront token and Apple Pay merchant ID are configured. Android uses the checkout sheet. |
 | E2e: sign in and orders | fail | Week 4. |
 | E2e: wishlist sync | fail | Local wishlist exists; signed-in sync is week 4. |
 

@@ -257,6 +257,34 @@ async function main() {
   }
   console.log(`barcode match: ${barcodeHit.handle}`);
 
+  const variant = await storefront(
+    `query Variant($handle: String!) {
+      product(handle: $handle) {
+        variants(first: 1) { nodes { id } }
+      }
+    }`,
+    { handle: 'botanical-soap-bar-set' },
+  );
+  const variantId = variant.product?.variants?.nodes?.[0]?.id;
+  if (!variantId) {
+    throw new Error('Cart smoke could not find a variant');
+  }
+  const cart = await storefront(
+    `mutation CartCreate($input: CartInput!) {
+      cartCreate(input: $input) {
+        cart { id checkoutUrl totalQuantity }
+        userErrors { message }
+      }
+    }`,
+    { input: { lines: [{ merchandiseId: variantId, quantity: 1 }] } },
+  );
+  if (cart.cartCreate.userErrors?.length || !cart.cartCreate.cart?.checkoutUrl) {
+    throw new Error('Cart create failed');
+  }
+  console.log(
+    `cart created with ${cart.cartCreate.cart.totalQuantity} line · checkout URL present`,
+  );
+
   console.log('Live Storefront smoke passed.');
 }
 

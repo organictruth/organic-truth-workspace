@@ -160,6 +160,11 @@ export const PRODUCT_QUERY = /* GraphQL */ `
           availableForSale
           barcode
           sku
+          quantityRule {
+            minimum
+            maximum
+            increment
+          }
           selectedOptions {
             name
             value

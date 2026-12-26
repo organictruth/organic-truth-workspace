@@ -1,3 +1,10 @@
+export type CheckoutHandlers = {
+  onCompleted?: () => void;
+  onCanceled?: () => void;
+  onFailed?: (message: string) => void;
+};
+
 export type CheckoutAdapter = {
-  present: (checkoutUrl: string) => Promise<void>;
+  preload: (checkoutUrl: string) => void;
+  present: (checkoutUrl: string, handlers?: CheckoutHandlers) => Promise<void>;
 };

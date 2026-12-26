@@ -5,9 +5,11 @@
     "resolveJsonModule": true,
     "esModuleInterop": true,
     "types": ["jest"],
+    "skipLibCheck": true,
     "paths": {
       "@/*": ["./src/*"],
-      "@/assets/*": ["./assets/*"]
+      "@/assets/*": ["./assets/*"],
+      "@shopify/checkout-sheet-kit": ["./src/types/checkout-sheet-kit.d.ts"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]

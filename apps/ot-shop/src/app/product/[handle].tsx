@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -130,6 +130,20 @@ export default function ProductScreen() {
       style={[styles.safe, { backgroundColor: theme.background }]}
       testID="product-screen"
     >
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Open bag"
+              onPress={() => router.push('/bag')}
+              style={{ minHeight: 44, minWidth: 44, justifyContent: 'center' }}
+            >
+              <Text variant="bodySmall">Bag</Text>
+            </Pressable>
+          ),
+        }}
+      />
       <ScrollView
         style={[styles.safe, { backgroundColor: theme.background }]}
         contentContainerStyle={styles.content}
@@ -240,15 +254,17 @@ export default function ProductScreen() {
               return;
             }
             void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            bag.addItem({
-              variantId: variant.id,
-              productHandle: product.handle,
-              title: product.title,
-              variantTitle: variant.title,
-              price: variant.price,
-              image: product.image,
-            });
-            setAdded(true);
+            void bag
+              .addItem({
+                variantId: variant.id,
+                productHandle: product.handle,
+                title: product.title,
+                variantTitle: variant.title,
+                price: variant.price,
+                image: product.image,
+              })
+              .then(() => setAdded(true))
+              .catch(() => setAdded(false));
           }}
         />
       </View>

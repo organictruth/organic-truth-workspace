@@ -27,6 +27,7 @@ function variant(
     image: null,
     barcode: id.replace('gid://example/Variant/', 'MOCK'),
     sku: id.replace('gid://example/Variant/', 'SKU-'),
+    quantityRule: { minimum: 1, maximum: 10, increment: 1 },
   };
 }
 

@@ -65,8 +65,8 @@ Do not claim the account is gone until Shopify erasure completes.
 | Item | Status | Evidence |
 | --- | --- | --- |
 | Strict validation | pass | `npm run validate:strict` runs `tsc --noEmit`, ESLint with `--max-warnings 0`, Prettier, Jest coverage thresholds, `expo-doctor`, Expo config sanity, the JS bundle-size budget, WCAG contrast tests, and the UI copy check. CI runs this command. |
-| Version and changelog | pass | App version is `0.6.4`, iOS build number `10`, Android `versionCode` 10. See [`../../apps/ot-shop/CHANGELOG.md`](../../apps/ot-shop/CHANGELOG.md). |
-| App icon set | pass | Matthew approved and locked the full-logo-on-white icon set: iOS light, dark, clear, and tinted; Android adaptive and themed; white splash. `__tests__/lockedIcons.test.ts` checks the SHA-256 of the master and generated files. |
+| Version and changelog | pass | App version is `0.6.5`, iOS build number `11`, Android `versionCode` 11. See [`../../apps/ot-shop/CHANGELOG.md`](../../apps/ot-shop/CHANGELOG.md). |
+| App icon set | pass | Matthew approved and locked the full-logo-on-white icon set: iOS light, dark, clear, and tinted; Android adaptive and themed; white splash. `__tests__/lockedIcons.test.ts` checks the SHA-256 of the master and generated files. On iOS 26 and later, `simctl ui appearance dark` changes the system appearance and does not by itself switch the Home Screen icon. Verify the dark icon from Home Screen, Edit, Customize, Dark. Auto follows Dark Mode. |
 | Locked identifiers | fail | Proposed and locked in code: bundle ID and Android package `shop.organictruth.app`, URL scheme `shop.81841127734.app`. `__tests__/lockedIdentifiers.test.ts` fails if `app.config.ts` changes them. Locked pending Matthew's final yes before first store submission. |
 | Version snapshots | fail | `docs/ot-shop/v0.6.1/` holds the 12 iPhone 17 screenshots from the `0.6.1` Mac run. `docs/ot-shop/v0.6.2/` is waiting for that run's screenshots. |
 | Visual QA | n/a | Optional. `VISUAL_QA=1 npm run visual-qa` sends snapshots to a Hugging Face vision model and writes a markdown report. It does not run in CI. |
@@ -84,7 +84,7 @@ Do not claim the account is gone until Shopify erasure completes.
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| Cold start target | fail | Target: usable Shop under 2s, and the hero photo fully drawn under 2s. On the 26 Dec iPhone 17 simulator run of `0.6.1`, Shop drawn was 1,223 ms and hero text was 1,573 ms. The hero photo fully drawn was 2,580 ms. `0.6.2` shows the hero immediately and prefetches a screen-sized image. |
+| Cold start target | fail | Target: usable Shop under 2s, and the hero photo fully drawn under 2s. `0.6.2` reached 1,817 ms median for the hero photo. `0.6.4` regressed to 2,745 ms median while Shop drawn stayed about 1,260 ms. The diff from `db7f7c1` to `f6fa8c5` did not change hero fetch, cache policy, or fade duration. It did add a splash asset and a launch-URL check that refreshed remote config and redrew Shop. `0.6.5` keeps that launch check off the remote-config tree, prefetches the saved hero URL at startup, and shows the hero with no fade. Remeasure on the next simulator run. |
 | Image caching | pass | `expo-image` with `cachePolicy="memory-disk"`. |
 | List virtualization | pass | Collection and search results use `FlatList` with cursor pagination, `initialNumToRender`, and `windowSize`. Home new arrivals still use a nested `FlatList`. |
 | Skeleton loaders | pass | Shop, collection, and search loading states. |

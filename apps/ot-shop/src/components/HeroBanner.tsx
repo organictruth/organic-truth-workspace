@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { Link } from 'expo-router';
-import { useEffect } from 'react';
+import { memo, useEffect, useMemo } from 'react';
 import {
   PixelRatio,
   Pressable,
@@ -13,7 +13,6 @@ import { shopifyImageWidth } from '@/catalog/shopifyImage';
 import { Text } from '@/components/Text';
 import { mockImageByKey, mockImages } from '@/storefront/mockImages';
 import { colors, spacing } from '@/theme/tokens';
-import { useReduceMotion } from '@/theme/useReduceMotion';
 
 type Props = {
   eyebrow?: string;
@@ -28,7 +27,7 @@ type Props = {
   kind?: 'editorial' | 'early-access' | 'preview';
 };
 
-export function HeroBanner({
+export const HeroBanner = memo(function HeroBanner({
   eyebrow,
   title,
   subtitle,
@@ -41,7 +40,6 @@ export function HeroBanner({
   kind = 'editorial',
 }: Props) {
   const { width } = useWindowDimensions();
-  const reduceMotion = useReduceMotion();
   const pixelWidth = Math.round(width * PixelRatio.get());
   const resolvedEyebrow =
     eyebrow ||
@@ -53,6 +51,7 @@ export function HeroBanner({
   const local = imageKey ? mockImageByKey[imageKey] : mockImages.hero;
   const remoteUrl = imageUrl || fallbackImage?.url;
   const sizedUrl = remoteUrl ? shopifyImageWidth(remoteUrl, pixelWidth) : undefined;
+  const source = useMemo(() => (sizedUrl ? { uri: sizedUrl } : local), [local, sizedUrl]);
 
   useEffect(() => {
     if (!sizedUrl) {
@@ -64,14 +63,14 @@ export function HeroBanner({
   return (
     <View style={[styles.hero, compact && styles.compact]}>
       <Image
-        source={sizedUrl ? { uri: sizedUrl } : local}
+        source={source}
         placeholder={local}
         placeholderContentFit="cover"
         style={styles.image}
         contentFit="cover"
         cachePolicy="memory-disk"
         recyclingKey={sizedUrl || imageKey || 'hero'}
-        transition={reduceMotion ? 0 : 150}
+        transition={0}
         testID="hero-image"
       />
       <View style={styles.scrim} />
@@ -101,7 +100,7 @@ export function HeroBanner({
       </View>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   hero: {

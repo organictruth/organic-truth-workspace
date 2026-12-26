@@ -7,13 +7,11 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { Linking } from 'react-native';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { customerAccountFetch } from '@/auth/customerAccountApi';
 import { isMockCatalogMode } from '@/config/env';
 import { shouldSuppressWelcome } from '@/e2e/mode';
-import { isShopperDeepLink } from '@/linking/deepLink';
 import bundled from '@/remoteConfig/bundled.json';
 import {
   canSeeEarlyAccess,
@@ -59,35 +57,10 @@ export function RemoteConfigProvider({ children }: { children: ReactNode }) {
   const [tags, setTags] = useState<string[]>([]);
   const signedIn = Boolean(auth.session);
   const [now, setNow] = useState(() => new Date());
-  const [launchChecked, setLaunchChecked] = useState(false);
-  const [deepLinkLaunch, setDeepLinkLaunch] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    void Linking.getInitialURL()
-      .then((url) => {
-        if (!cancelled) {
-          setDeepLinkLaunch(isShopperDeepLink(url));
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setDeepLinkLaunch(false);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setLaunchChecked(true);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
   useEffect(() => {
@@ -148,10 +121,7 @@ export function RemoteConfigProvider({ children }: { children: ReactNode }) {
       perks: document
         ? filterPerkBanners(document.perkBanners, now, signedIn, customerTags)
         : [],
-      message:
-        !launchChecked || deepLinkLaunch || shouldSuppressWelcome()
-          ? null
-          : (messages[0] ?? null),
+      message: shouldSuppressWelcome() ? null : (messages[0] ?? null),
       seasonalTab: (() => {
         const bundledTabs = bundledDocument?.seasonalTabs ?? [];
         const campaigns = (document?.seasonalTabs ?? bundledTabs).filter(
@@ -183,7 +153,7 @@ export function RemoteConfigProvider({ children }: { children: ReactNode }) {
         });
       },
     };
-  }, [deepLinkLaunch, dismissed, document, launchChecked, now, signedIn, source, tags]);
+  }, [dismissed, document, now, signedIn, source, tags]);
 
   return (
     <RemoteConfigContext.Provider value={value}>{children}</RemoteConfigContext.Provider>

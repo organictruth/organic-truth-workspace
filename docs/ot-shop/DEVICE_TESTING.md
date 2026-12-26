@@ -177,6 +177,8 @@ The flows pass `otE2E: true` on launch. `welcome.yml` passes `otShowWelcome: tru
 
 The simulator build keeps remote notifications enabled unless `OT_FREE_APPLE_TEAM=1` is set. The notification prompt flow expects **Stay close to the shop** after the first add to bag.
 
+On iOS 26 and later, system Dark Mode does not by itself change the Home Screen icon. `simctl ui appearance dark` can leave the light icon in place even when `Assets.car` contains a dark rendition. To verify the dark icon, touch and hold the Home Screen, tap Edit, tap Customize, then tap Dark. Auto switches the icon with Dark Mode. Clear and Tinted are in the same Customize panel.
+
 ## d. Manual iPhone checklist
 
 Maestro does not drive a physical iPhone. After the free-team build is installed, check these by hand:

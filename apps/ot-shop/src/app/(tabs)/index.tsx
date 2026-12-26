@@ -10,6 +10,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { readCachedShopHome, writeCachedShopHome } from '@/catalog/catalogCache';
+import { writeHeroUrl } from '@/catalog/heroCache';
 import { shopifyImageWidth } from '@/catalog/shopifyImage';
 import { BrandHeader } from '@/components/BrandHeader';
 import { OfflineBanner } from '@/components/OfflineBanner';
@@ -51,7 +52,9 @@ export default function ShopScreen() {
           data.collections[0]?.image?.url ||
           data.newArrivals[0]?.image?.url;
         if (heroUrl) {
-          void Image.prefetch(shopifyImageWidth(heroUrl, heroPixelWidth), 'memory-disk');
+          const sized = shopifyImageWidth(heroUrl, heroPixelWidth);
+          void writeHeroUrl(sized);
+          void Image.prefetch(sized, 'memory-disk');
         }
         const urls = [
           ...data.collections.map((collection) => collection.image?.url),
@@ -70,6 +73,14 @@ export default function ShopScreen() {
         });
       });
   }, [heroPixelWidth, remote.hero?.imageUrl]);
+
+  useEffect(() => {
+    void readCachedShopHome().then((cached) => {
+      if (cached) {
+        setHome((current) => current ?? cached);
+      }
+    });
+  }, []);
 
   useEffect(() => {
     loadHome();

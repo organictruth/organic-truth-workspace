@@ -2,6 +2,12 @@
 
 Every user-facing change bumps `version` in `app.config.ts` and `package.json`, and the iOS build number and Android `versionCode`.
 
+## 0.6.5 — hero timing and dark icon check
+
+- The welcome-sheet launch check no longer refreshes remote config, so it does not redraw the Shop hero.
+- The last hero image URL is saved and prefetched at startup. The hero photo appears with no fade.
+- iOS 26 and later show the dark home-screen icon only after Home Screen, Customize, Dark or Auto. System Dark Mode alone keeps the light icon.
+
 ## 0.6.4 — deep-link welcome and locked icons
 
 - A cold launch from a product, collection, or seasonal link does not show the welcome sheet. The sheet can still appear on a later normal Shop visit.

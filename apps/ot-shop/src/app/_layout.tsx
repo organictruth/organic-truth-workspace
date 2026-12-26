@@ -9,19 +9,23 @@ import {
   InstrumentSans_600SemiBold,
 } from '@expo-google-fonts/instrument-sans';
 import { useFonts } from 'expo-font';
+import { Image } from 'expo-image';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Linking, useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AuthProvider } from '@/auth/AuthProvider';
 import { BagProvider } from '@/bag/BagProvider';
+import { readHeroUrl } from '@/catalog/heroCache';
 import { CheckoutProvider } from '@/checkout/CheckoutProvider';
 import { InAppMessageSheet } from '@/components/InAppMessageSheet';
 import { env } from '@/config/env';
 import { warnIfStorefrontTokenMissing } from '@/config/storefrontToken';
+import { shouldSuppressWelcome } from '@/e2e/mode';
+import { isShopperDeepLink } from '@/linking/deepLink';
 import { initSentry } from '@/monitoring/sentry';
 import { PushNotificationBridge } from '@/notifications/PushNotificationBridge';
 import {
@@ -44,6 +48,34 @@ function RootNavigator() {
   const remote = useRemoteConfig();
   const theme = useTheme();
   const scheme = useColorScheme();
+  const [launchChecked, setLaunchChecked] = useState(false);
+  const [deepLinkLaunch, setDeepLinkLaunch] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void Linking.getInitialURL()
+      .then((url) => {
+        if (!cancelled) {
+          setDeepLinkLaunch(isShopperDeepLink(url));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setDeepLinkLaunch(false);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLaunchChecked(true);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const message =
+    !launchChecked || deepLinkLaunch || shouldSuppressWelcome() ? null : remote.message;
 
   return (
     <>
@@ -70,7 +102,7 @@ function RootNavigator() {
         <Stack.Screen name="account/notifications" options={{ title: 'Notifications' }} />
         <Stack.Screen name="account/delete" options={{ title: 'Delete account' }} />
       </Stack>
-      <InAppMessageSheet message={remote.message} onDismiss={remote.dismissMessage} />
+      <InAppMessageSheet message={message} onDismiss={remote.dismissMessage} />
       <PushNotificationBridge />
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
     </>
@@ -86,6 +118,14 @@ export default function RootLayout() {
     InstrumentSans_500Medium,
     InstrumentSans_600SemiBold,
   });
+
+  useEffect(() => {
+    void readHeroUrl().then((url) => {
+      if (url) {
+        void Image.prefetch(url, 'memory-disk');
+      }
+    });
+  }, []);
 
   useEffect(() => {
     if (loaded || error) {

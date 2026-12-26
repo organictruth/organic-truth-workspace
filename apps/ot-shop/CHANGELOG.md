@@ -2,6 +2,13 @@
 
 Every user-facing change bumps `version` in `app.config.ts` and `package.json`, and the iOS build number and Android `versionCode`.
 
+## 0.7.2 — editorial hero images
+
+- Shop home shows a two-slide hero carousel: crystal wind chime, then the pearl set. Each slide opens its product.
+- Winter uses the fox sweatshirt through 10 Jan 2027. Valentine's uses the heart jewelry set from 11 Jan through 14 Feb.
+- Collection and product tiles use the approved photos, headlines, alt text, and scrim values. The leopard puffer vest headline is "Leopard, zipped up warm".
+- The pearl landscape slide lifts its title so the necklace drop stays clear of the type.
+
 ## 0.7.1 — hero image scrim
 
 - Shop, Seasonal, and collection tiles use top and bottom gradient scrims so overlay titles stay readable on full-frame photos.

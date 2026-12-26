@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name           = 'OtPendingLink'
-  s.version        = '0.7.1'
+  s.version        = '0.7.2'
   s.summary        = 'Reads a launch URL captured before JavaScript starts.'
   s.description    = 'Android stores an early VIEW intent here. iOS returns null because Linking already delivers the launch URL.'
   s.license        = 'MIT'

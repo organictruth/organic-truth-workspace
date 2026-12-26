@@ -12,6 +12,7 @@ import {
 import { shopifyImageWidth } from '@/catalog/shopifyImage';
 import { HeroScrim } from '@/components/HeroScrim';
 import { Text } from '@/components/Text';
+import { heroAsset } from '@/heroes/assets';
 import { mockImageByKey, mockImages } from '@/storefront/mockImages';
 import { heroScrimTextColor, type HeroScrimTone } from '@/theme/heroScrim';
 import { colors, spacing } from '@/theme/tokens';
@@ -23,10 +24,14 @@ type Props = {
   ctaLabel?: string;
   ctaHref?: string;
   imageKey?: string;
+  imageKeyLandscape?: string;
   imageUrl?: string;
   imageUrlLandscape?: string;
   alt?: string;
   scrim?: HeroScrimTone;
+  scrimLandscape?: HeroScrimTone;
+  titleOffset?: number;
+  titleOffsetLandscape?: number;
   fallbackImage?: { url: string; altText: string | null } | null;
   compact?: boolean;
   kind?: 'editorial' | 'early-access' | 'preview';
@@ -39,10 +44,14 @@ export const HeroBanner = memo(function HeroBanner({
   ctaLabel,
   ctaHref = '/',
   imageKey,
+  imageKeyLandscape,
   imageUrl,
   imageUrlLandscape,
   alt,
   scrim = 'dark',
+  scrimLandscape,
+  titleOffset = 0,
+  titleOffsetLandscape = 0,
   fallbackImage,
   compact = false,
   kind = 'editorial',
@@ -56,13 +65,18 @@ export const HeroBanner = memo(function HeroBanner({
       : kind === 'preview'
         ? 'App preview'
         : undefined);
-  const local = imageKey ? mockImageByKey[imageKey] : mockImages.hero;
+  const wide = width >= 768;
+  const resolvedScrim = wide ? (scrimLandscape ?? scrim) : scrim;
+  const localKey = wide ? imageKeyLandscape || imageKey : imageKey;
+  const local =
+    heroAsset(localKey) ?? (imageKey ? mockImageByKey[imageKey] : mockImages.hero);
   const remoteUrl =
-    (width >= 768 ? imageUrlLandscape : undefined) || imageUrl || fallbackImage?.url;
+    (wide ? imageUrlLandscape : undefined) || imageUrl || fallbackImage?.url;
   const sizedUrl = remoteUrl ? shopifyImageWidth(remoteUrl, pixelWidth) : undefined;
   const source = useMemo(() => (sizedUrl ? { uri: sizedUrl } : local), [local, sizedUrl]);
-  const textColor = heroScrimTextColor(scrim);
-  const textTone = scrim === 'light' ? 'espresso' : 'ivory';
+  const textColor = heroScrimTextColor(resolvedScrim);
+  const textTone = resolvedScrim === 'light' ? 'espresso' : 'ivory';
+  const copyOffset = wide ? titleOffsetLandscape : titleOffset;
 
   useEffect(() => {
     if (!sizedUrl) {
@@ -85,8 +99,13 @@ export const HeroBanner = memo(function HeroBanner({
         accessibilityLabel={alt || title}
         testID="hero-image"
       />
-      <HeroScrim tone={scrim} />
-      <View style={styles.copy}>
+      <HeroScrim tone={resolvedScrim} />
+      <View
+        style={[
+          styles.copy,
+          copyOffset ? { paddingBottom: spacing.lg + copyOffset } : null,
+        ]}
+      >
         {resolvedEyebrow ? (
           <Text
             variant="caption"

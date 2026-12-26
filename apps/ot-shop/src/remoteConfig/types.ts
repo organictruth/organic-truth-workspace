@@ -13,12 +13,30 @@ export type HeroBannerConfig = {
   ctaLabel: string;
   ctaHref: string;
   imageKey: string;
+  imageKeyLandscape?: string;
   imageUrl?: string;
   imageUrlLandscape?: string;
   productHandle?: string;
   headline?: string;
   alt?: string;
   scrim?: HeroScrimTone;
+  scrimLandscape?: HeroScrimTone;
+  titleOffset?: number;
+  titleOffsetLandscape?: number;
+  start: string;
+  end: string;
+};
+
+export type EditorialTileConfig = {
+  id: string;
+  collectionHandle?: string;
+  productHandle?: string;
+  headline: string;
+  alt: string;
+  imageKey: string;
+  imageKeyLandscape?: string;
+  scrim?: HeroScrimTone;
+  scrimLandscape?: HeroScrimTone;
   start: string;
   end: string;
 };
@@ -53,12 +71,15 @@ export type SeasonalTabConfig = {
   audience?: MessageAudience;
   heroTitle?: string;
   heroImageUrl?: string;
+  imageKey?: string;
+  imageKeyLandscape?: string;
   imageUrl?: string;
   imageUrlLandscape?: string;
   productHandle?: string;
   headline?: string;
   alt?: string;
   scrim?: HeroScrimTone;
+  scrimLandscape?: HeroScrimTone;
 };
 
 export type ExperimentFlags = {
@@ -68,6 +89,8 @@ export type ExperimentFlags = {
 export type RemoteConfigDocument = {
   version: number;
   heroBanners: HeroBannerConfig[];
+  collectionTiles: EditorialTileConfig[];
+  productTiles: EditorialTileConfig[];
   perkBanner: PerkBannerConfig | null;
   perkBanners: PerkBannerConfig[];
   inAppMessages: InAppMessageConfig[];

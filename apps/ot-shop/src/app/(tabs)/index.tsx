@@ -17,7 +17,8 @@ import { OfflineBanner } from '@/components/OfflineBanner';
 import { Button } from '@/components/Button';
 import { CategoryTiles } from '@/components/CategoryTiles';
 import { CollectionRail } from '@/components/CollectionRail';
-import { HeroBanner } from '@/components/HeroBanner';
+import { EditorialTiles } from '@/components/EditorialTiles';
+import { HeroCarousel } from '@/components/HeroCarousel';
 import { PerkBanner } from '@/components/PerkBanner';
 import { ProductGrid } from '@/components/ProductGrid';
 import { SearchField } from '@/components/SearchField';
@@ -99,26 +100,9 @@ export default function ShopScreen() {
       </View>
       {remote.perks.length > 0 ? <PerkBanner banners={remote.perks} /> : null}
       <ScrollView contentContainerStyle={styles.content}>
-        {remote.hero ? (
-          <HeroBanner
-            kind={remote.hero.kind}
-            eyebrow={remote.hero.eyebrow}
-            title={remote.hero.headline || remote.hero.title}
-            subtitle={remote.hero.subtitle}
-            ctaLabel={remote.hero.ctaLabel}
-            ctaHref={
-              remote.hero.productHandle
-                ? `/product/${remote.hero.productHandle}`
-                : remote.hero.ctaHref
-            }
-            imageKey={remote.hero.imageKey}
-            imageUrl={remote.hero.imageUrl}
-            imageUrlLandscape={remote.hero.imageUrlLandscape}
-            alt={remote.hero.alt}
-            scrim={remote.hero.scrim}
-            fallbackImage={
-              home?.collections[0]?.image ?? home?.newArrivals[0]?.image ?? null
-            }
+        {remote.heroes.length > 0 ? (
+          <HeroCarousel
+            slides={remote.heroes}
             compact={remote.document?.experiments.shopHero === 'compact'}
           />
         ) : null}
@@ -144,7 +128,22 @@ export default function ShopScreen() {
 
         {!home && !error ? <ShopSkeleton /> : null}
 
-        {home ? <CategoryTiles collections={home.collections} /> : null}
+        {remote.document?.collectionTiles.length ? (
+          <EditorialTiles tiles={remote.document.collectionTiles} />
+        ) : null}
+        {remote.document?.productTiles.length ? (
+          <EditorialTiles tiles={remote.document.productTiles} />
+        ) : null}
+        {home ? (
+          <CategoryTiles
+            collections={home.collections.filter(
+              (collection) =>
+                !(remote.document?.collectionTiles ?? []).some(
+                  (tile) => tile.collectionHandle === collection.handle,
+                ),
+            )}
+          />
+        ) : null}
 
         {home?.collections.map((collection) => (
           <CollectionRail key={collection.id} collection={collection} />

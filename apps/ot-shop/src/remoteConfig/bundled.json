@@ -2,28 +2,117 @@
   "version": 1,
   "heroBanners": [
     {
-      "id": "hero-example-winter",
-      "kind": "preview",
+      "id": "shop-home-crystal-wind-chime",
+      "kind": "editorial",
       "eyebrow": "The shop",
-      "title": "Quiet pieces for everyday rooms",
-      "subtitle": "Michigan to the world",
-      "ctaLabel": "Shop new arrivals",
-      "ctaHref": "/",
-      "imageKey": "hero-example",
-      "start": "2026-11-01",
-      "end": "2027-01-10"
+      "title": "Light caught in crystal",
+      "headline": "Light caught in crystal",
+      "subtitle": "",
+      "ctaLabel": "Shop the wind chime",
+      "ctaHref": "/product/crystal-look-sun-catcher-wind-chime",
+      "productHandle": "crystal-look-sun-catcher-wind-chime",
+      "imageKey": "shop-home-01-crystal-wind-chime-portrait",
+      "imageKeyLandscape": "shop-home-01-crystal-wind-chime-landscape",
+      "alt": "Crystal-look sun catcher wind chimes hanging in a window, with colored agate slices and glass drops.",
+      "scrim": "dark",
+      "scrimLandscape": "light",
+      "start": "2026-01-01",
+      "end": "2027-12-31"
     },
     {
-      "id": "hero-example-valentines",
-      "kind": "early-access",
+      "id": "shop-home-pearl-set",
+      "kind": "editorial",
       "eyebrow": "The shop",
-      "title": "A smaller edit for February",
-      "subtitle": "Michigan to the world",
-      "ctaLabel": "See the seasonal edit",
-      "ctaHref": "/seasonal",
-      "imageKey": "hero-example",
+      "title": "Pearls in warm gold",
+      "headline": "Pearls in warm gold",
+      "subtitle": "",
+      "ctaLabel": "Shop the pearl set",
+      "ctaHref": "/product/faux-pearl-jewelry-set",
+      "productHandle": "faux-pearl-jewelry-set",
+      "imageKey": "shop-home-02-pearl-set-portrait",
+      "imageKeyLandscape": "shop-home-02-pearl-set-landscape",
+      "alt": "Faux pearl necklace, bracelet, and drop earrings laid on a warm beige surface.",
+      "scrim": "light",
+      "scrimLandscape": "light",
+      "titleOffsetLandscape": 28,
+      "start": "2026-01-01",
+      "end": "2027-12-31"
+    }
+  ],
+  "collectionTiles": [
+    {
+      "id": "tile-cozy-winter",
+      "collectionHandle": "cozy-winter",
+      "headline": "Soft leopard mornings",
+      "alt": "Woman in a leopard microfleece robe standing in a sunlit bedroom.",
+      "imageKey": "tile-cozy-winter-leopard-robe-portrait",
+      "imageKeyLandscape": "tile-cozy-winter-leopard-robe-landscape",
+      "scrim": "light",
+      "scrimLandscape": "dark",
+      "start": "2026-01-01",
+      "end": "2027-12-31"
+    },
+    {
+      "id": "tile-new-year",
+      "collectionHandle": "new-year",
+      "headline": "A red dress for midnight",
+      "alt": "Woman in a red sequin halter gown against a plain studio backdrop.",
+      "imageKey": "tile-new-year-sequin-gown-portrait",
+      "imageKeyLandscape": "tile-new-year-sequin-gown-landscape",
+      "scrim": "dark",
+      "scrimLandscape": "dark",
+      "start": "2026-01-01",
+      "end": "2027-12-31"
+    },
+    {
+      "id": "tile-after-christmas-gifts",
+      "collectionHandle": "after-christmas-gifts",
+      "headline": "Pearls on soft gray",
+      "alt": "Faux pearl necklace, bracelet, and drop earrings laid on gray fabric.",
+      "imageKey": "tile-after-christmas-pearl-set-portrait",
+      "imageKeyLandscape": "tile-after-christmas-pearl-set-landscape",
+      "scrim": "light",
+      "scrimLandscape": "light",
+      "start": "2026-01-01",
+      "end": "2027-12-31"
+    },
+    {
+      "id": "tile-valentines-day-gifts",
+      "collectionHandle": "valentines-day-gifts",
+      "headline": "Hearts in red and gold",
+      "alt": "Red heart necklace, bracelet, earrings, and ring arranged on blush pink with white flowers.",
+      "imageKey": "tile-valentines-day-gifts-heart-set-portrait",
+      "imageKeyLandscape": "tile-valentines-day-gifts-heart-set-landscape",
+      "scrim": "light",
+      "scrimLandscape": "light",
       "start": "2027-01-11",
       "end": "2027-02-14"
+    }
+  ],
+  "productTiles": [
+    {
+      "id": "tile-striped-cardigan",
+      "productHandle": "striped-cardigan-sweater",
+      "headline": "Stripes for slow mornings",
+      "alt": "Navy and cream striped cardigan worn indoors, cropped below the face, with a white sofa and checkered rug.",
+      "imageKey": "tile-striped-cardigan-portrait",
+      "imageKeyLandscape": "tile-striped-cardigan-landscape",
+      "scrim": "dark",
+      "scrimLandscape": "dark",
+      "start": "2026-01-01",
+      "end": "2027-12-31"
+    },
+    {
+      "id": "tile-leopard-puffer-vest",
+      "productHandle": "leopard-puffer-vest-coat-for-women",
+      "headline": "Leopard, zipped up warm",
+      "alt": "White puffer vest held open to show the leopard lining, cropped below the chin.",
+      "imageKey": "tile-leopard-puffer-vest-portrait",
+      "imageKeyLandscape": "tile-leopard-puffer-vest-landscape",
+      "scrim": "dark",
+      "scrimLandscape": "dark",
+      "start": "2026-01-01",
+      "end": "2027-12-31"
     }
   ],
   "perkBanner": {
@@ -81,7 +170,14 @@
       "start": "2026-11-01",
       "end": "2027-01-10",
       "audience": "all",
-      "heroTitle": "Quiet pieces for everyday rooms"
+      "heroTitle": "Fox under the moon",
+      "headline": "Fox under the moon",
+      "productHandle": "celestial-cottagecore-fox-sweatshirt",
+      "imageKey": "seasonal-winter-fox-sweatshirt-portrait",
+      "imageKeyLandscape": "seasonal-winter-fox-sweatshirt-landscape",
+      "alt": "Navy sweatshirt with a fox, crescent moons, and flowers, laid flat with a plant, a hat, and jeans.",
+      "scrim": "dark",
+      "scrimLandscape": "dark"
     },
     {
       "title": "Valentine's",
@@ -90,7 +186,14 @@
       "start": "2027-01-11",
       "end": "2027-02-14",
       "audience": "all",
-      "heroTitle": "A smaller edit for February"
+      "heroTitle": "Hearts in red and gold",
+      "headline": "Hearts in red and gold",
+      "productHandle": "heart-jewelry-set",
+      "imageKey": "seasonal-valentines-heart-jewelry-set-portrait",
+      "imageKeyLandscape": "seasonal-valentines-heart-jewelry-set-landscape",
+      "alt": "Red heart necklace, bracelet, earrings, and ring arranged on blush pink with white flowers.",
+      "scrim": "light",
+      "scrimLandscape": "light"
     }
   ],
   "experiments": {

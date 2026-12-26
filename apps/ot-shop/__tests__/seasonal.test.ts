@@ -112,8 +112,8 @@ describe('early access and notification routes', () => {
     const winter = config.seasonalTabs.find((tab) => tab.title === 'Winter');
     expect(winter?.collectionHandle).toBe('example-winter');
     expect(winter?.liveCollectionHandle).toBe('gifts-under-50');
-    expect(winter?.heroTitle).toBe('Quiet pieces for everyday rooms');
-    expect(config.heroBanners[0]?.title).toBe('Quiet pieces for everyday rooms');
+    expect(winter?.heroTitle).toBe('Fox under the moon');
+    expect(config.heroBanners[0]?.title).toBe('Light caught in crystal');
   });
 
   it("uses the bundled Valentine's schedule when the live Winter window has expired", () => {

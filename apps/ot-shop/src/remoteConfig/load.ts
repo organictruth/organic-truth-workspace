@@ -103,21 +103,7 @@ export function mergeLiveRemoteConfig(
 
   return {
     ...bundled,
-    heroBanners: bundled.heroBanners.map((banner) =>
-      isDateInWindow(now, banner.start, banner.end)
-        ? {
-            ...banner,
-            title: hero || banner.title,
-            headline: hero || banner.headline,
-            imageUrl: imageUrl || banner.imageUrl,
-            imageUrlLandscape: imageUrlLandscape || banner.imageUrlLandscape,
-            productHandle: productHandle || banner.productHandle,
-            alt: alt || banner.alt,
-            scrim: scrim ?? banner.scrim ?? 'dark',
-            ctaHref: productHandle ? `/product/${productHandle}` : banner.ctaHref,
-          }
-        : banner,
-    ),
+    heroBanners: bundled.heroBanners,
     seasonalTabs: bundled.seasonalTabs.map((tab) =>
       isDateInWindow(now, tab.start, tab.end)
         ? {

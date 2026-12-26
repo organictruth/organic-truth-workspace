@@ -64,6 +64,14 @@ Do not claim the account is gone until Shopify erasure completes.
 
 | Item | Status | Evidence |
 | --- | --- | --- |
+| Strict validation | pass | `npm run validate:strict` runs `tsc --noEmit`, ESLint with `--max-warnings 0`, Prettier, Jest coverage thresholds, `expo-doctor`, Expo config sanity, the JS bundle-size budget, WCAG contrast tests, and the UI copy check. CI runs this command. |
+| Version and changelog | pass | App version is `0.6.0`, iOS build number `6`, Android `versionCode` 6. See [`../../apps/ot-shop/CHANGELOG.md`](../../apps/ot-shop/CHANGELOG.md). |
+| Locked identifiers | fail | Proposed and locked in code: bundle ID and Android package `shop.organictruth.app`, URL scheme `shop.81841127734.app`. `__tests__/lockedIdentifiers.test.ts` fails if `app.config.ts` changes them. Locked pending Matthew's final yes before first store submission. |
+| Version snapshots | fail | `docs/ot-shop/v0.6/` is ready for the iOS Simulator screenshots. The Mac run supplies this version's images. |
+| Visual QA | n/a | Optional. `VISUAL_QA=1 npm run visual-qa` sends snapshots to a Hugging Face vision model and writes a markdown report. It does not run in CI. |
+
+| Item | Status | Evidence |
+| --- | --- | --- |
 | Unit tests | pass | Jest: seasonal dates, price format, Storefront mapping, remote config, missing metaobject fields, expired live Winter window, metafield contract, Storefront token checks, retry and Sentry scrubbing, Customer Account config, catalog mode, collection sort/filter helpers, barcode/SKU matching, recommendation and predictive web-only exclusion, WCAG contrast pairs, iOS-only accelerated checkout gate, cart quantity rules, and web-only cart-line removal. |
 | Production Storefront token | pass | On 25 Dec 2026 at 9:19 PM ET, the Headless public Storefront token read `app_remote_config` / `current` on Storefront `2026-10` and returned Winter, `2026-11-01` to `2027-01-10`, audience `all`. Tokenless reads are denied. Production builds must set `EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN`. Development warns when it is missing. A production EAS build fails if it is missing. |
 | Maestro e2e for existing screens | pass | Existing flows plus `.maestro/seasonal.yml`, `notifications.yml`, `perks.yml`, `deletion.yml`, and `notifications-prompt.yml`. Notification permission is not requested on first launch. No simulator was attached here, so the YAML was not executed on a device. |
@@ -90,11 +98,14 @@ Steps: [`DEVICE_TESTING.md`](./DEVICE_TESTING.md). None of these device runs hav
 | --- | --- | --- |
 | Maestro on a real Android phone | fail | Build `device-android`, install the APK over USB, run `maestro test .maestro`. |
 | Maestro on the iOS Simulator | fail | Keep the `e2e-test` simulator profile. Run the same Maestro suite on a booted simulator. |
+| Human real-device QA pass | fail | Required. A person runs the real-device checklist in `DEVICE_TESTING.md` on a phone. Simulator results do not replace this pass. |
 | Manual real-iPhone pass on the free dev build | fail | Free Apple Personal Team build with `OT_FREE_APPLE_TEAM=1`. Maestro does not support physical iPhones. Use the checklist in `DEVICE_TESTING.md`. |
 | iPhone pass | fail | Covered by the manual free-team checklist until TestFlight exists. |
 | iPad pass | fail | Top segmented nav exists; device pass is week 6. |
 | VoiceOver pass | fail | Include in the manual iPhone checklist. |
 | Dynamic Type largest sizes | fail | Include in the manual iPhone checklist. |
+| App Store Connect validation | fail | After enrollment: `xcrun altool --validate-app` or App Store Connect validation. |
+| Play pre-launch report | fail | After enrollment: Play Console pre-launch report. |
 | TestFlight on a real iPhone | fail | After Apple Developer Program enrollment. |
 | Play internal testing | fail | After Google Play enrollment. |
 | Push on a real iPhone | fail | After enrollment. Free Personal Team builds cannot use remote notifications. |

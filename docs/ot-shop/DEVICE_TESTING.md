@@ -6,6 +6,19 @@ App id: `shop.organictruth.app`
 
 The free paths below do not need a paid Apple Developer Program membership or a Google Play account.
 
+## Backup before install
+
+Before installing a new `.app` or `.apk` on a simulator or device, archive the build that is already there:
+
+```bash
+cd apps/ot-shop
+node scripts/archive-build.mjs path/to/OrganicTruth.app
+# or
+node scripts/archive-build.mjs path/to/app.apk
+```
+
+`npm run snapshots -- --artifact path/to/OrganicTruth.app` does the same archive step first. Archives go to `artifacts/v<version>/<timestamp>/` and stay local.
+
 ## Before you start
 
 1. Use the week 6 branch.

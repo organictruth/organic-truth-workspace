@@ -19,7 +19,7 @@ const freeAppleTeam =
 const config: ExpoConfig = {
   name: 'Organic Truth',
   slug: 'ot-shop',
-  version: '1.0.0',
+  version: '0.6.0',
   orientation: 'portrait',
   icon: './assets/brand/app-icon-ivory.png',
   scheme: AUTH_SCHEME,
@@ -27,10 +27,27 @@ const config: ExpoConfig = {
   ios: {
     supportsTablet: true,
     bundleIdentifier: 'shop.organictruth.app',
+    buildNumber: '6',
     associatedDomains: freeAppleTeam ? [] : undefined,
+    infoPlist: {
+      NSCameraUsageDescription:
+        'Organic Truth uses the camera to scan product barcodes and open the matching piece.',
+      NSUserNotificationsUsageDescription:
+        'Organic Truth uses notifications for order updates, drops, and seasonal notes.',
+    },
+    privacyManifests: {
+      NSPrivacyTracking: false,
+      NSPrivacyAccessedAPITypes: [
+        {
+          NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryUserDefaults',
+          NSPrivacyAccessedAPITypeReasons: ['CA92.1'],
+        },
+      ],
+    },
   },
   android: {
     package: 'shop.organictruth.app',
+    versionCode: 6,
     scheme: AUTH_SCHEME,
     adaptiveIcon: {
       backgroundColor: '#FAF7F2',

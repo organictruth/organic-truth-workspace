@@ -25,6 +25,18 @@ const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 const reviewDir = join(root, 'qa-screenshots', stamp);
 const maestroDir = join(reviewDir, 'maestro-output');
 const collectOnly = process.argv.includes('--collect-only');
+const artifactIndex = process.argv.indexOf('--artifact');
+
+if (artifactIndex >= 0) {
+  const artifact = process.argv[artifactIndex + 1];
+  const archived = spawnSync('node', ['scripts/archive-build.mjs', artifact], {
+    stdio: 'inherit',
+    cwd: root,
+  });
+  if (archived.status !== 0) {
+    process.exit(archived.status ?? 1);
+  }
+}
 
 function walk(dir, files = []) {
   if (!existsSync(dir)) {

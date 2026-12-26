@@ -1,29 +1,7 @@
 # v0.6.2 simulator snapshots
 
-This folder holds the iOS Simulator screenshots for app version `0.6.2`.
+This folder is reserved for the iPhone 17, iOS 27.3 screenshots from the `0.6.2` Mac run of `db7f7c1`.
 
-Expected screens:
+That run passed `validate:strict` and 17 of 18 Maestro flows. Shop drawn was 1,276 ms. The hero photo was fully drawn in 1,817 ms median.
 
-- Shop
-- Seasonal
-- Collection
-- Product detail
-- Search
-- Bag
-- Checkout handoff
-- Signed-out Account
-- Wishlist
-- Web-only handoff
-- Welcome
-- Notification prompt
-
-Generate them on a Mac with a booted simulator and the week 6 build installed:
-
-```bash
-cd apps/ot-shop
-npm run snapshots
-```
-
-The script archives the previous `.app` or `.apk` when you pass `--artifact`, runs the Maestro screenshot flows, copies whatever PNGs were collected into this folder, and writes `index.txt`. A failed flow still copies the screenshots and marks the index.
-
-The cloud agent environment has no iOS Simulator, so this folder starts with this README only. The next Mac simulator run supplies the images for `0.6.2`.
+The screenshot files were not attached to this change, so this README is the placeholder until they are committed here.

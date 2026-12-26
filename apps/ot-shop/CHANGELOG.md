@@ -2,8 +2,15 @@
 
 Every user-facing change bumps `version` in `app.config.ts` and `package.json`, and the iOS build number and Android `versionCode`.
 
+## 0.6.4 — deep-link welcome and locked icons
+
+- A cold launch from a product, collection, or seasonal link does not show the welcome sheet. The sheet can still appear on a later normal Shop visit.
+- The `pdp-bag` Maestro flow scrolls to New arrivals without the manual swipes that overshot the heading.
+- The approved full-logo icon set is locked. `__tests__/lockedIcons.test.ts` fails if those files change.
+
 ## 0.6.3 — full logo app icon
 
+- Matthew approved and locked this icon set: iOS light, dark, clear, and tinted; Android adaptive and themed; white splash.
 - The app icon is the full Organic Truth logo on white `#FFFFFF`: wreath, lettering, and fire O.
 - iOS uses an Icon Composer `.icon` bundle with a white light background and an espresso `#29251F` dark background. The logo fills about 86% of the icon height. The flat 1024 marketing icon is opaque RGB.
 - Android uses a white adaptive background, a foreground whose farthest pixel sits just inside the 66% safe zone, and a monochrome themed layer.
@@ -17,6 +24,7 @@ Every user-facing change bumps `version` in `app.config.ts` and `package.json`, 
 - The Shop hero paints immediately, prefetches a screen-sized Shopify image, and keeps a local placeholder.
 - `npm run snapshots` copies collected screenshots even when a Maestro flow fails, and writes an index.
 - Maestro covers the remaining simulator flows: larger Shop swipes, stack Back, and the checkout Close control.
+- iPhone 17 simulator: Maestro passed 17 of 18 flows. Shop drawn was 1,276 ms. The hero photo was fully drawn in 1,817 ms median.
 
 ## 0.6.1 — week 6 simulator fixes
 

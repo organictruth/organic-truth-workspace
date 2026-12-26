@@ -8,19 +8,12 @@ appId: shop.organictruth.app
     visible:
       id: shop-screen
     timeout: 20000
-- repeat:
-    times: 8
-    commands:
-      - swipe:
-          start: 50%, 82%
-          end: 50%, 18%
-          duration: 250
 - scrollUntilVisible:
     element:
       id: new-arrivals-heading
     direction: DOWN
-    speed: 90
-    timeout: 25000
+    speed: 70
+    timeout: 45000
 - tapOn:
     id: tab-bag
 - extendedWaitUntil:

@@ -42,6 +42,7 @@ export type ProductVariant = {
   image: ImageAsset | null;
   barcode: string | null;
   sku: string | null;
+  quantityRule: { minimum: number; maximum: number | null; increment: number };
 };
 
 export type ProductDetail = ProductCardModel & {

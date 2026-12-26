@@ -17,6 +17,7 @@ import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { BagProvider } from '@/bag/BagProvider';
+import { CheckoutProvider } from '@/checkout/CheckoutProvider';
 import { InAppMessageSheet } from '@/components/InAppMessageSheet';
 import {
   RemoteConfigProvider,
@@ -85,13 +86,15 @@ function RootShell() {
   const theme = useTheme();
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: theme.background }}>
-      <BagProvider>
-        <WishlistProvider>
-          <RemoteConfigProvider>
-            <RootNavigator />
-          </RemoteConfigProvider>
-        </WishlistProvider>
-      </BagProvider>
+      <CheckoutProvider>
+        <BagProvider>
+          <WishlistProvider>
+            <RemoteConfigProvider>
+              <RootNavigator />
+            </RemoteConfigProvider>
+          </WishlistProvider>
+        </BagProvider>
+      </CheckoutProvider>
     </GestureHandlerRootView>
   );
 }

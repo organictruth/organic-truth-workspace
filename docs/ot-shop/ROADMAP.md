@@ -24,7 +24,7 @@ Richer product detail (gallery zoom, sold-out variants, related rail), collectio
 
 ## Week 3 — bag and checkout sheet
 
-Storefront cart, quantity steppers, `@shopify/checkout-sheet-kit`, Shop Pay. Apple Pay through Checkout Sheet Kit. Guest checkout allowed.
+Storefront cart, quantity steppers, discount codes, `@shopify/checkout-sheet-kit`, Shop Pay. Apple Pay through Checkout Sheet Kit. Guest checkout allowed.
 
 Accelerated Shop Pay and Apple Pay buttons are iOS only. On Android, payment happens inside the Checkout Sheet. Gate this with `canShowAcceleratedCheckoutButtons()`.
 

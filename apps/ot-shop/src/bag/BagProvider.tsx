@@ -2,11 +2,17 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from 'react';
 
+import { getCartClient } from '@/cart/client';
+import { clampQuantity, nextQuantity } from '@/cart/quantity';
+import { clearCartId, loadCartId, saveCartId } from '@/cart/storage';
+import type { CartLine, CartSnapshot } from '@/cart/types';
+import { getCheckoutAdapter } from '@/checkout/checkoutClient';
 import type { ImageAsset, Money } from '@/storefront/types';
 
 export type BagLine = {
@@ -20,53 +26,217 @@ export type BagLine = {
 };
 
 type BagContextValue = {
-  lines: BagLine[];
+  lines: CartLine[];
   itemCount: number;
-  addItem: (line: Omit<BagLine, 'quantity'>, quantity?: number) => void;
-  updateQuantity: (variantId: string, quantity: number) => void;
-  removeItem: (variantId: string) => void;
+  cart: CartSnapshot | null;
+  loading: boolean;
+  error: string | null;
+  checkoutError: string | null;
+  addItem: (line: Omit<BagLine, 'quantity'>, quantity?: number) => Promise<void>;
+  updateQuantity: (lineId: string, quantity: number) => Promise<void>;
+  changeQuantity: (lineId: string, direction: 1 | -1) => Promise<void>;
+  removeItem: (lineId: string) => Promise<void>;
+  applyDiscount: (code: string) => Promise<void>;
+  checkout: () => Promise<void>;
+  retry: () => Promise<void>;
+  clearBag: () => Promise<void>;
 };
 
 const BagContext = createContext<BagContextValue | null>(null);
 
 export function BagProvider({ children }: { children: ReactNode }) {
-  const [lines, setLines] = useState<BagLine[]>([]);
+  const [cart, setCart] = useState<CartSnapshot | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
-  const addItem = useCallback((line: Omit<BagLine, 'quantity'>, quantity = 1) => {
-    setLines((current) => {
-      const existing = current.find((item) => item.variantId === line.variantId);
-      if (!existing) {
-        return [...current, { ...line, quantity }];
+  const persist = useCallback(async (next: CartSnapshot | null) => {
+    setCart(next);
+    if (next?.id) {
+      await saveCartId(next.id);
+      if (next.checkoutUrl) {
+        getCheckoutAdapter().preload(next.checkoutUrl);
       }
-      return current.map((item) =>
-        item.variantId === line.variantId
-          ? { ...item, quantity: item.quantity + quantity }
-          : item,
+    } else {
+      await clearCartId();
+    }
+  }, []);
+
+  const hydrate = useCallback(() => {
+    return loadCartId()
+      .then((cartId) => {
+        if (!cartId) {
+          setCart(null);
+          setError(null);
+          return;
+        }
+        return getCartClient()
+          .getCart(cartId)
+          .then((existing) => persist(existing))
+          .then(() => setError(null));
+      })
+      .catch((err: unknown) => {
+        setError(err instanceof Error ? err.message : 'Unable to load the bag');
+      })
+      .finally(() => setLoading(false));
+  }, [persist]);
+
+  useEffect(() => {
+    void hydrate();
+  }, [hydrate]);
+
+  const addItem = useCallback(
+    async (line: Omit<BagLine, 'quantity'>, quantity = 1) => {
+      setError(null);
+      try {
+        const client = getCartClient();
+        const next = cart?.id
+          ? await client.addLine(cart.id, line.variantId, quantity)
+          : await client.createCart(line.variantId, quantity);
+        await persist(next);
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Unable to add that piece';
+        setError(message);
+        throw err instanceof Error ? err : new Error(message);
+      }
+    },
+    [cart, persist],
+  );
+
+  const updateQuantity = useCallback(
+    async (lineId: string, quantity: number) => {
+      if (!cart?.id) {
+        return;
+      }
+      const line = cart.lines.find((item) => item.id === lineId);
+      if (!line) {
+        return;
+      }
+      setError(null);
+      try {
+        const client = getCartClient();
+        const nextQty = clampQuantity(quantity, line.quantityRule);
+        const next =
+          nextQty <= 0
+            ? await client.removeLine(cart.id, lineId)
+            : await client.updateLine(cart.id, lineId, nextQty);
+        await persist(next.lines.length > 0 ? next : null);
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : 'Unable to update that quantity');
+      }
+    },
+    [cart, persist],
+  );
+
+  const changeQuantity = useCallback(
+    async (lineId: string, direction: 1 | -1) => {
+      const line = cart?.lines.find((item) => item.id === lineId);
+      if (!line) {
+        return;
+      }
+      await updateQuantity(
+        lineId,
+        nextQuantity(line.quantity, direction, line.quantityRule),
       );
+    },
+    [cart?.lines, updateQuantity],
+  );
+
+  const removeItem = useCallback(
+    async (lineId: string) => {
+      if (!cart?.id) {
+        return;
+      }
+      setError(null);
+      try {
+        const next = await getCartClient().removeLine(cart.id, lineId);
+        await persist(next.lines.length > 0 ? next : null);
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : 'Unable to remove that piece');
+      }
+    },
+    [cart, persist],
+  );
+
+  const applyDiscount = useCallback(
+    async (code: string) => {
+      if (!cart?.id) {
+        return;
+      }
+      setError(null);
+      try {
+        const codes = code.trim() ? [code.trim()] : [];
+        const next = await getCartClient().updateDiscountCodes(cart.id, codes);
+        await persist(next);
+        if (codes.length > 0 && next.discountCodes.some((item) => !item.applicable)) {
+          setError('That discount code is not applicable to this bag.');
+        }
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : 'Unable to apply that code');
+      }
+    },
+    [cart, persist],
+  );
+
+  const clearBag = useCallback(async () => {
+    await persist(null);
+  }, [persist]);
+
+  const checkout = useCallback(async () => {
+    if (!cart?.checkoutUrl) {
+      setCheckoutError('Checkout is not ready yet.');
+      return;
+    }
+    if (cart.lines.some((line) => !line.availableForSale)) {
+      setCheckoutError('Remove sold-out pieces before checkout.');
+      return;
+    }
+    setCheckoutError(null);
+    getCheckoutAdapter().preload(cart.checkoutUrl);
+    await getCheckoutAdapter().present(cart.checkoutUrl, {
+      onCompleted: () => {
+        void clearBag();
+      },
+      onCanceled: () => {
+        setCheckoutError(null);
+      },
+      onFailed: (message) => {
+        setCheckoutError(message);
+      },
     });
-  }, []);
-
-  const updateQuantity = useCallback((variantId: string, quantity: number) => {
-    setLines((current) =>
-      current
-        .map((item) => (item.variantId === variantId ? { ...item, quantity } : item))
-        .filter((item) => item.quantity > 0),
-    );
-  }, []);
-
-  const removeItem = useCallback((variantId: string) => {
-    setLines((current) => current.filter((item) => item.variantId !== variantId));
-  }, []);
+  }, [cart, clearBag]);
 
   const value = useMemo<BagContextValue>(
     () => ({
-      lines,
-      itemCount: lines.reduce((sum, line) => sum + line.quantity, 0),
+      lines: cart?.lines ?? [],
+      itemCount: cart?.totalQuantity ?? 0,
+      cart,
+      loading,
+      error,
+      checkoutError,
       addItem,
       updateQuantity,
+      changeQuantity,
       removeItem,
+      applyDiscount,
+      checkout,
+      retry: hydrate,
+      clearBag,
     }),
-    [addItem, lines, removeItem, updateQuantity],
+    [
+      addItem,
+      applyDiscount,
+      cart,
+      changeQuantity,
+      checkout,
+      checkoutError,
+      clearBag,
+      error,
+      hydrate,
+      loading,
+      removeItem,
+      updateQuantity,
+    ],
   );
 
   return <BagContext.Provider value={value}>{children}</BagContext.Provider>;

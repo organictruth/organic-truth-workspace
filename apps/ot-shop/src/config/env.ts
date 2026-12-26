@@ -32,6 +32,7 @@ export const env = {
     readPublic(process.env.EXPO_PUBLIC_REMOTE_CONFIG_METAOBJECT_HANDLE) || 'current',
   webOnlyProductTag:
     readPublic(process.env.EXPO_PUBLIC_WEB_ONLY_PRODUCT_TAG) || 'channel:os-only',
+  applePayMerchantId: readPublic(process.env.EXPO_PUBLIC_APPLE_PAY_MERCHANT_ID),
 };
 
 export function isProductionBuild(): boolean {

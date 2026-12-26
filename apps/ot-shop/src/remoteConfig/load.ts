@@ -85,14 +85,37 @@ export function mergeLiveRemoteConfig(
     fieldValue(fields, 'collection_handle') ||
     bundledActive.liveCollectionHandle ||
     bundledActive.collectionHandle;
-  const hero = fieldValue(fields, 'hero') || bundledActive.heroTitle || '';
+  const hero =
+    fieldValue(fields, 'headline') ||
+    fieldValue(fields, 'hero') ||
+    bundledActive.heroTitle ||
+    '';
   const audience = fieldValue(fields, 'audience') || bundledActive.audience || 'all';
+  const imageUrl = fieldValue(fields, 'image_url') || fieldValue(fields, 'imageUrl');
+  const imageUrlLandscape =
+    fieldValue(fields, 'image_url_landscape') || fieldValue(fields, 'imageUrlLandscape');
+  const productHandle =
+    fieldValue(fields, 'product_handle') || fieldValue(fields, 'productHandle');
+  const alt = fieldValue(fields, 'alt');
+  const scrimField = fieldValue(fields, 'scrim');
+  const scrim =
+    scrimField === 'light' ? 'light' : scrimField === 'dark' ? 'dark' : undefined;
 
   return {
     ...bundled,
     heroBanners: bundled.heroBanners.map((banner) =>
-      isDateInWindow(now, banner.start, banner.end) && hero
-        ? { ...banner, title: hero }
+      isDateInWindow(now, banner.start, banner.end)
+        ? {
+            ...banner,
+            title: hero || banner.title,
+            headline: hero || banner.headline,
+            imageUrl: imageUrl || banner.imageUrl,
+            imageUrlLandscape: imageUrlLandscape || banner.imageUrlLandscape,
+            productHandle: productHandle || banner.productHandle,
+            alt: alt || banner.alt,
+            scrim: scrim ?? banner.scrim ?? 'dark',
+            ctaHref: productHandle ? `/product/${productHandle}` : banner.ctaHref,
+          }
         : banner,
     ),
     seasonalTabs: bundled.seasonalTabs.map((tab) =>
@@ -104,6 +127,13 @@ export function mergeLiveRemoteConfig(
             audience:
               audience === 'signed-in' || audience === 'signed-out' ? audience : 'all',
             heroTitle: hero || tab.heroTitle,
+            heroImageUrl: imageUrl || tab.heroImageUrl,
+            imageUrl: imageUrl || tab.imageUrl,
+            imageUrlLandscape: imageUrlLandscape || tab.imageUrlLandscape,
+            productHandle: productHandle || tab.productHandle,
+            headline: hero || tab.headline,
+            alt: alt || tab.alt,
+            scrim: scrim ?? tab.scrim ?? 'dark',
           }
         : tab,
     ),

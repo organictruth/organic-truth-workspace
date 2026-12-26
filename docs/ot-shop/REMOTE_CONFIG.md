@@ -38,6 +38,11 @@ The Headless Storefront token needs `unauthenticated_read_metaobjects`. Tokenles
       "ctaHref": "/",
       "imageKey": "hero-example",
       "imageUrl": "",
+      "imageUrlLandscape": "",
+      "productHandle": "",
+      "headline": "",
+      "alt": "",
+      "scrim": "dark",
       "start": "2026-11-01",
       "end": "2027-01-10"
     }

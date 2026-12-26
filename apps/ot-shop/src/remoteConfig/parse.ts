@@ -30,15 +30,33 @@ function asHeroKind(value: unknown): HeroBannerConfig['kind'] {
   return 'editorial';
 }
 
+function asScrim(value: unknown): HeroBannerConfig['scrim'] {
+  return value === 'light' ? 'light' : value === 'dark' ? 'dark' : undefined;
+}
+
+function firstString(record: Record<string, unknown>, keys: string[]): string {
+  for (const key of keys) {
+    const value = asString(record[key]);
+    if (value) {
+      return value;
+    }
+  }
+  return '';
+}
+
 function parseHero(value: unknown): HeroBannerConfig | null {
   if (!isRecord(value)) {
     return null;
   }
   const id = asString(value.id);
-  const title = asString(value.title);
+  const headline = firstString(value, ['headline']);
+  const title = headline || asString(value.title);
   if (!id || !title) {
     return null;
   }
+  const productHandle = firstString(value, ['productHandle', 'product_handle']);
+  const ctaHref =
+    asString(value.ctaHref) || (productHandle ? `/product/${productHandle}` : '/');
   return {
     id,
     kind: asHeroKind(value.kind),
@@ -46,9 +64,15 @@ function parseHero(value: unknown): HeroBannerConfig | null {
     title,
     subtitle: asString(value.subtitle),
     ctaLabel: asString(value.ctaLabel, 'Shop'),
-    ctaHref: asString(value.ctaHref, '/'),
+    ctaHref,
     imageKey: asString(value.imageKey, 'hero-example'),
-    imageUrl: asString(value.imageUrl) || undefined,
+    imageUrl: firstString(value, ['imageUrl', 'image_url']) || undefined,
+    imageUrlLandscape:
+      firstString(value, ['imageUrlLandscape', 'image_url_landscape']) || undefined,
+    productHandle: productHandle || undefined,
+    headline: headline || undefined,
+    alt: firstString(value, ['alt']) || undefined,
+    scrim: asScrim(value.scrim) ?? 'dark',
     start: asString(value.start),
     end: asString(value.end),
   };
@@ -114,8 +138,19 @@ function parseSeason(value: unknown): SeasonalTabConfig | null {
     start: asString(value.start),
     end: asString(value.end),
     audience: asAudience(value.audience) ?? undefined,
-    heroTitle: asString(value.heroTitle) || undefined,
-    heroImageUrl: asString(value.heroImageUrl) || undefined,
+    heroTitle:
+      firstString(value, ['headline', 'heroTitle']) ||
+      asString(value.heroTitle) ||
+      undefined,
+    heroImageUrl:
+      firstString(value, ['heroImageUrl', 'imageUrl', 'image_url']) || undefined,
+    imageUrl: firstString(value, ['imageUrl', 'image_url']) || undefined,
+    imageUrlLandscape:
+      firstString(value, ['imageUrlLandscape', 'image_url_landscape']) || undefined,
+    productHandle: firstString(value, ['productHandle', 'product_handle']) || undefined,
+    headline: firstString(value, ['headline']) || undefined,
+    alt: firstString(value, ['alt']) || undefined,
+    scrim: asScrim(value.scrim) ?? 'dark',
   };
 }
 

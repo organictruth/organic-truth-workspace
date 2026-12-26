@@ -2,6 +2,12 @@
 
 Every user-facing change bumps `version` in `app.config.ts` and `package.json`, and the iOS build number and Android `versionCode`.
 
+## 0.7.1 — hero image scrim
+
+- Shop, Seasonal, and collection tiles use top and bottom gradient scrims so overlay titles stay readable on full-frame photos.
+- Remote config can set `image_url`, `image_url_landscape`, `product_handle`, `headline`, `alt`, and `scrim` (`dark` or `light`). The default scrim is dark.
+- The guaranteed bottom scrim opacity is 0.65. A 0.60 espresso scrim over a white photo left ivory text below WCAG AA.
+
 ## 0.7.0 — luxury polish
 
 - Text Back, Bag, and Save controls are thin-stroke icons, with a live bag count and a wishlist heart that fills when saved.

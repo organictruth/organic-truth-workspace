@@ -103,12 +103,19 @@ export default function ShopScreen() {
           <HeroBanner
             kind={remote.hero.kind}
             eyebrow={remote.hero.eyebrow}
-            title={remote.hero.title}
+            title={remote.hero.headline || remote.hero.title}
             subtitle={remote.hero.subtitle}
             ctaLabel={remote.hero.ctaLabel}
-            ctaHref={remote.hero.ctaHref}
+            ctaHref={
+              remote.hero.productHandle
+                ? `/product/${remote.hero.productHandle}`
+                : remote.hero.ctaHref
+            }
             imageKey={remote.hero.imageKey}
             imageUrl={remote.hero.imageUrl}
+            imageUrlLandscape={remote.hero.imageUrlLandscape}
+            alt={remote.hero.alt}
+            scrim={remote.hero.scrim}
             fallbackImage={
               home?.collections[0]?.image ?? home?.newArrivals[0]?.image ?? null
             }

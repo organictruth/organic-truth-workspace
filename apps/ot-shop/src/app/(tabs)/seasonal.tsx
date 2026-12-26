@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BrandHeader } from '@/components/BrandHeader';
 import { Button } from '@/components/Button';
 import { CatalogImage } from '@/components/CatalogImage';
+import { HeroScrim } from '@/components/HeroScrim';
 import { ProductCard } from '@/components/ProductCard';
 import { SeasonalSkeleton } from '@/components/Skeleton';
 import { Text } from '@/components/Text';
@@ -21,6 +22,7 @@ import { getStorefrontClient } from '@/storefront/client';
 import type { CollectionDetail } from '@/storefront/types';
 import { productColumnCount } from '@/layout/productGrid';
 import { useTheme } from '@/theme/ThemeProvider';
+import { heroScrimTextColor } from '@/theme/heroScrim';
 import { colors, spacing } from '@/theme/tokens';
 
 export default function SeasonalScreen() {
@@ -75,12 +77,19 @@ export default function SeasonalScreen() {
     };
   }, [reloadKey, seasonal.collectionHandle, seasonal.fallbackCollectionHandle]);
 
-  const heroImage = seasonal.heroImageUrl
-    ? { url: seasonal.heroImageUrl, altText: seasonal.heroTitle ?? seasonal.title }
+  const heroUrl =
+    (layoutWidth >= 768 ? seasonal.imageUrlLandscape : undefined) ||
+    seasonal.imageUrl ||
+    seasonal.heroImageUrl;
+  const heroImage = heroUrl
+    ? { url: heroUrl, altText: seasonal.alt ?? seasonal.heroTitle ?? seasonal.title }
     : (collection?.image ?? collection?.products[0]?.image ?? null);
   const heroTitle = seasonal.isActive
-    ? seasonal.heroTitle || seasonal.title
+    ? seasonal.headline || seasonal.heroTitle || seasonal.title
     : 'No seasonal campaign is active today.';
+  const scrim = seasonal.scrim ?? 'dark';
+  const heroText = heroScrimTextColor(scrim);
+  const heroTone = scrim === 'light' ? 'espresso' : 'ivory';
 
   return (
     <SafeAreaView
@@ -101,12 +110,16 @@ export default function SeasonalScreen() {
       >
         <View style={styles.hero}>
           <CatalogImage image={heroImage} style={styles.heroImage} />
-          <View style={styles.heroScrim} />
+          <HeroScrim tone={scrim} />
           <View style={styles.heroCopy}>
-            <Text variant="caption" tone="ivory" style={styles.eyebrow}>
+            <Text
+              variant="caption"
+              tone={heroTone}
+              style={[styles.eyebrow, { color: heroText }]}
+            >
               {seasonal.title}
             </Text>
-            <Text variant="title" tone="ivory" heading>
+            <Text variant="title" tone={heroTone} heading style={{ color: heroText }}>
               {heroTitle}
             </Text>
           </View>
@@ -147,10 +160,6 @@ const styles = StyleSheet.create({
   heroImage: {
     width: '100%',
     height: 280,
-  },
-  heroScrim: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(41, 37, 31, 0.32)',
   },
   heroCopy: {
     padding: spacing.lg,

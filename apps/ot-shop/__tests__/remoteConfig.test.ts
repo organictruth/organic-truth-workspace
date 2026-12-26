@@ -10,6 +10,38 @@ import type { RemoteConfigDocument } from '@/remoteConfig/types';
 
 const document = parseRemoteConfig(bundled) as RemoteConfigDocument;
 
+describe('remote config hero fields', () => {
+  it('reads optional snake_case hero fields and defaults the scrim to dark', () => {
+    const parsed = parseRemoteConfig({
+      version: 1,
+      heroBanners: [
+        {
+          id: 'hero-live',
+          title: 'Fallback title',
+          headline: 'Quiet pieces',
+          image_url: 'https://cdn.example/hero.jpg',
+          image_url_landscape: 'https://cdn.example/hero-wide.jpg',
+          product_handle: 'linen-throw',
+          alt: 'Folded linen throw',
+          start: '2026-11-01',
+          end: '2027-01-10',
+        },
+      ],
+      seasonalTabs: [],
+    });
+
+    expect(parsed?.heroBanners[0]).toMatchObject({
+      title: 'Quiet pieces',
+      imageUrl: 'https://cdn.example/hero.jpg',
+      imageUrlLandscape: 'https://cdn.example/hero-wide.jpg',
+      productHandle: 'linen-throw',
+      ctaHref: '/product/linen-throw',
+      alt: 'Folded linen throw',
+      scrim: 'dark',
+    });
+  });
+});
+
 describe('remote config filtering', () => {
   it('keeps only hero banners inside the date window', () => {
     const winter = filterHeroBanners(

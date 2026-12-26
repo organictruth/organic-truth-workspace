@@ -2,6 +2,8 @@ export type MessageAudience = 'all' | 'signed-in' | 'signed-out';
 
 export type HeroKind = 'editorial' | 'early-access' | 'preview';
 
+export type HeroScrimTone = 'dark' | 'light';
+
 export type HeroBannerConfig = {
   id: string;
   kind: HeroKind;
@@ -12,6 +14,11 @@ export type HeroBannerConfig = {
   ctaHref: string;
   imageKey: string;
   imageUrl?: string;
+  imageUrlLandscape?: string;
+  productHandle?: string;
+  headline?: string;
+  alt?: string;
+  scrim?: HeroScrimTone;
   start: string;
   end: string;
 };
@@ -46,6 +53,12 @@ export type SeasonalTabConfig = {
   audience?: MessageAudience;
   heroTitle?: string;
   heroImageUrl?: string;
+  imageUrl?: string;
+  imageUrlLandscape?: string;
+  productHandle?: string;
+  headline?: string;
+  alt?: string;
+  scrim?: HeroScrimTone;
 };
 
 export type ExperimentFlags = {

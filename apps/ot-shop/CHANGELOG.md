@@ -2,6 +2,12 @@
 
 Every user-facing change bumps `version` in `app.config.ts` and `package.json`, and the iOS build number and Android `versionCode`.
 
+## 0.6.11 — Galaxy S24 shop layout
+
+- The New arrivals heading is a normal text node above a non-virtualized product grid, so it stays visible and reachable on a 360 dp phone.
+- Product grids use 2 columns on phones from 360 to 430 dp, including font scale up to 1.3. The Galaxy S24 default width is 360 dp.
+- The sort chip row leaves about a third of the next chip visible, fades the right edge, and scrolls the selected chip into view.
+
 ## 0.6.10 — cold sign-in callback message
 
 - Every sign-in callback, including a cold launch and the startup race, goes through one handler. The handler completes the auth session when one is waiting, and otherwise Account shows "Sign-in didn't complete, try again".

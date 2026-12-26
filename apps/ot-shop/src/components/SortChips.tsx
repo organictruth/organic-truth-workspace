@@ -1,4 +1,12 @@
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  type LayoutChangeEvent,
+  type ScrollViewInstance,
+} from 'react-native';
 
 import { Text } from '@/components/Text';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -23,10 +31,21 @@ export function SortChips<T extends string>({
   testID,
 }: Props<T>) {
   const theme = useTheme();
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const chipX = useRef<Record<string, number>>({});
+
+  useEffect(() => {
+    const x = chipX.current[value];
+    if (x == null) {
+      return;
+    }
+    scrollRef.current?.scrollTo({ x: Math.max(x - spacing.lg, 0), animated: true });
+  }, [value]);
 
   return (
     <View style={styles.wrap}>
       <ScrollView
+        ref={scrollRef}
         horizontal
         showsHorizontalScrollIndicator
         contentContainerStyle={styles.row}
@@ -42,6 +61,9 @@ export function SortChips<T extends string>({
               accessibilityState={{ selected }}
               accessibilityLabel={`Sort by ${option.label}`}
               testID={`sort-chip-${option.id}`}
+              onLayout={(event: LayoutChangeEvent) => {
+                chipX.current[option.id] = event.nativeEvent.layout.x;
+              }}
               onPress={() => onChange(option.id)}
               style={[styles.chip, selected && styles.selected]}
             >
@@ -52,20 +74,15 @@ export function SortChips<T extends string>({
           );
         })}
       </ScrollView>
-      <View pointerEvents="none" style={styles.hint} accessibilityElementsHidden>
-        <Text variant="caption" tone="muted">
-          ›
-        </Text>
-      </View>
       <View pointerEvents="none" style={styles.fade}>
         <View
           style={[styles.fadeStep, { backgroundColor: theme.background, opacity: 0 }]}
         />
         <View
-          style={[styles.fadeStep, { backgroundColor: theme.background, opacity: 0.45 }]}
+          style={[styles.fadeStep, { backgroundColor: theme.background, opacity: 0.35 }]}
         />
         <View
-          style={[styles.fadeStep, { backgroundColor: theme.background, opacity: 0.85 }]}
+          style={[styles.fadeStep, { backgroundColor: theme.background, opacity: 0.8 }]}
         />
       </View>
     </View>
@@ -83,7 +100,7 @@ const styles = StyleSheet.create({
   },
   chip: {
     minHeight: 44,
-    paddingHorizontal: spacing.sm,
+    paddingHorizontal: spacing.xs,
     borderRadius: radii.pill,
     borderWidth: 1,
     borderColor: colors.sand,
@@ -93,14 +110,6 @@ const styles = StyleSheet.create({
   selected: {
     backgroundColor: colors.copper,
     borderColor: colors.copper,
-  },
-  hint: {
-    position: 'absolute',
-    right: 0,
-    top: 0,
-    bottom: 0,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.xs,
   },
   fade: {
     position: 'absolute',

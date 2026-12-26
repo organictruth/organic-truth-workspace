@@ -12,8 +12,11 @@ appId: shop.organictruth.app
     element:
       id: new-arrivals-heading
     direction: DOWN
-    speed: 70
+    speed: 40
     timeout: 45000
+    visibilityPercentage: 40
+- assertVisible:
+    id: new-arrivals-heading
 - tapOn:
     id: tab-bag
 - extendedWaitUntil:

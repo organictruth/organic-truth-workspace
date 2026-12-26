@@ -1,6 +1,7 @@
-import { FlatList, StyleSheet } from 'react-native';
+import { StyleSheet, View, useWindowDimensions, PixelRatio } from 'react-native';
 
 import { ProductCard } from '@/components/ProductCard';
+import { productCardWidth } from '@/layout/productGrid';
 import type { ProductCardModel } from '@/storefront/types';
 import { spacing } from '@/theme/tokens';
 
@@ -9,26 +10,23 @@ type Props = {
 };
 
 export function ProductGrid({ products }: Props) {
+  const { width } = useWindowDimensions();
+  const fontScale = PixelRatio.getFontScale();
+  const cardWidth = productCardWidth(width, fontScale);
+
   return (
-    <FlatList
-      data={products}
-      keyExtractor={(item) => item.id}
-      numColumns={2}
-      scrollEnabled={false}
-      initialNumToRender={6}
-      windowSize={5}
-      columnWrapperStyle={styles.row}
-      contentContainerStyle={styles.list}
-      renderItem={({ item }) => <ProductCard product={item} width={156} />}
-    />
+    <View style={styles.grid}>
+      {products.map((product) => (
+        <ProductCard key={product.id} product={product} width={cardWidth} />
+      ))}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  list: {
-    gap: spacing.md,
-  },
-  row: {
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.md,
   },
 });

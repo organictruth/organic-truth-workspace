@@ -145,15 +145,15 @@ export default function ShopScreen() {
 
         {home && home.newArrivals.length > 0 ? (
           <View style={styles.arrivals} testID="new-arrivals">
-            <View
+            <Text
+              variant="heading"
               testID="new-arrivals-heading"
-              collapsable={false}
-              accessible
               accessibilityRole="header"
               accessibilityLabel="New arrivals"
+              style={styles.arrivalsHeading}
             >
-              <Text variant="heading">New arrivals</Text>
-            </View>
+              New arrivals
+            </Text>
             <ProductGrid products={home.newArrivals} />
           </View>
         ) : null}
@@ -190,5 +190,8 @@ const styles = StyleSheet.create({
   arrivals: {
     paddingHorizontal: spacing.lg,
     gap: spacing.md,
+  },
+  arrivalsHeading: {
+    minHeight: 28,
   },
 });

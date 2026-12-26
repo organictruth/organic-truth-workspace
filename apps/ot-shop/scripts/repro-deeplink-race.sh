@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Reproduce the Android launch race that dropped product links on 0.6.6.
 #
-# Install a freshly built 0.6.10 APK first. A 0.6.6 APK cannot contain
+# Install a freshly built 0.6.11 APK first. A 0.6.6 APK cannot contain
 # the native intent holder, so this script will still land on Shop.
 #
-# Expected result on 0.6.10: after 5 seconds the product page is visible and the
+# Expected result on 0.6.11: after 5 seconds the product page is visible and the
 # Welcome sheet is not. On 0.6.6 the Welcome sheet stays over Shop.
 # On a dev build, Metro or logcat should also print `[ot-shop] getLinkingURL`.
 #

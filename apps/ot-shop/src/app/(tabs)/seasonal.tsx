@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import {
+  PixelRatio,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandHeader } from '@/components/BrandHeader';
@@ -9,12 +15,15 @@ import { Text } from '@/components/Text';
 import { useRemoteConfig } from '@/remoteConfig/RemoteConfigProvider';
 import { getStorefrontClient } from '@/storefront/client';
 import type { CollectionDetail } from '@/storefront/types';
+import { productCardWidth } from '@/layout/productGrid';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/tokens';
 
 export default function SeasonalScreen() {
   const seasonal = useRemoteConfig().seasonalTab;
   const theme = useTheme();
+  const { width } = useWindowDimensions();
+  const cardWidth = productCardWidth(width, PixelRatio.getFontScale());
   const [collection, setCollection] = useState<CollectionDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -83,7 +92,7 @@ export default function SeasonalScreen() {
         ) : null}
         <View style={styles.grid}>
           {(seasonal.collectionHandle ? collection?.products : [])?.map((product) => (
-            <ProductCard key={product.id} product={product} width={156} />
+            <ProductCard key={product.id} product={product} width={cardWidth} />
           ))}
         </View>
       </ScrollView>

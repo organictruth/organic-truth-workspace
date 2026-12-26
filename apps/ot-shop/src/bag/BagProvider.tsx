@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -51,8 +52,11 @@ export function BagProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const queue = useRef(Promise.resolve());
+  const cartRef = useRef<CartSnapshot | null>(null);
 
   const persist = useCallback(async (next: CartSnapshot | null) => {
+    cartRef.current = next;
     setCart(next);
     if (next?.id) {
       await saveCartId(next.id);
@@ -68,6 +72,7 @@ export function BagProvider({ children }: { children: ReactNode }) {
     return loadCartId()
       .then((cartId) => {
         if (!cartId) {
+          cartRef.current = null;
           setCart(null);
           setError(null);
           return;
@@ -93,31 +98,39 @@ export function BagProvider({ children }: { children: ReactNode }) {
     }
     void getCartClient()
       .updateBuyerIdentity(cart.id, auth.session?.accessToken ?? null)
-      .then((next) => {
-        if (next.checkoutUrl !== cart.checkoutUrl) {
-          return persist(next);
-        }
-        return undefined;
-      })
-      .catch(() => undefined);
+      .then((next) => persist(next))
+      .catch((err: unknown) => {
+        setCheckoutError(
+          err instanceof Error ? err.message : 'Unable to attach the signed-in customer',
+        );
+      });
   }, [auth.session?.accessToken, cart?.checkoutUrl, cart?.id, persist]);
 
   const addItem = useCallback(
     async (line: Omit<BagLine, 'quantity'>, quantity = 1) => {
       setError(null);
       try {
-        const client = getCartClient();
-        const next = cart?.id
-          ? await client.addLine(cart.id, line.variantId, quantity)
-          : await client.createCart(line.variantId, quantity);
-        await persist(next);
+        const run = queue.current.then(async () => {
+          await hydrate();
+          const client = getCartClient();
+          const currentId = cartRef.current?.id;
+          const next = currentId
+            ? await client.addLine(currentId, line.variantId, quantity)
+            : await client.createCart(line.variantId, quantity);
+          await persist(next);
+        });
+        queue.current = run.then(
+          () => undefined,
+          () => undefined,
+        );
+        await run;
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : 'Unable to add that piece';
         setError(message);
         throw err instanceof Error ? err : new Error(message);
       }
     },
-    [cart, persist],
+    [hydrate, persist],
   );
 
   const updateQuantity = useCallback(

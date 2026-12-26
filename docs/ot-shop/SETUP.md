@@ -64,7 +64,7 @@ Headless Customer Account clients receive a refresh token. App client IDs config
 
 Signed-in checkout passes the Customer Account access token as `buyerIdentity.customerAccessToken` and to Checkout Sheet Kit.
 
-Wishlist sync uses customer metafield namespace `organic_truth`, key `wishlist`, type `json`. The Customer Account API can write a customer metafield only when that definition grants customer accounts write access. A live write was not verified here because this environment has no test customer. Create the definition in Shopify admin before relying on sync. The app keeps the local wishlist if the write is rejected, and it drops `channel:os-only` products during merge.
+Wishlist sync uses customer metafield namespace `organic_truth`, key `wishlist`, type `json`. Push registration writes `organic_truth.push_token` as `single_line_text_field`. Both definitions exist on the live store with Customer Account API `READ_WRITE`. A signed-in write was not verified here because this environment has no test customer. The app keeps the local wishlist if the write is rejected, and it drops `channel:os-only` products during merge.
 
 Manual sign-in steps: [`MANUAL_AUTH_TEST.md`](./MANUAL_AUTH_TEST.md).
 
@@ -76,7 +76,7 @@ cd apps/ot-shop
 npm run smoke:live
 ```
 
-The script prints shop name, product counts, home handles, one product, and a search. It never prints tokens.
+The script prints shop name, product counts, home handles, one product, a search, the bundled seasonal fallback collections, and the `app_remote_config` / `current` metaobject. It never prints tokens. The metaobject read needs a Storefront token with `unauthenticated_read_metaobjects`.
 
 ## Checks
 

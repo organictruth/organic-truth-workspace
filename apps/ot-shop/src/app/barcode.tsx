@@ -192,6 +192,7 @@ function LookupStatus({
               void Linking.openURL(lookup.storeUrl);
             }}
           />
+          <Button label="Scan again" variant="secondary" onPress={onScanAgain} />
         </View>
       ) : null}
     </View>

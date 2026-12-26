@@ -138,12 +138,22 @@ function AccountLink({
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  body: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
+  body: {
+    padding: spacing.lg,
+    gap: spacing.md,
+    paddingBottom: spacing.xxl,
+    width: '100%',
+    maxWidth: 720,
+    alignSelf: 'center',
+  },
   links: { gap: spacing.sm },
   link: { minHeight: 44, justifyContent: 'center' },
   actions: {
     padding: spacing.lg,
     gap: spacing.sm,
     borderTopWidth: StyleSheet.hairlineWidth,
+    width: '100%',
+    maxWidth: 720,
+    alignSelf: 'center',
   },
 });

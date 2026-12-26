@@ -5,6 +5,7 @@ import type { ProductCardModel } from '@/storefront/types';
 
 export const WISHLIST_METAFIELD_NAMESPACE = 'organic_truth';
 export const WISHLIST_METAFIELD_KEY = 'wishlist';
+export const WISHLIST_METAFIELD_TYPE = 'json';
 
 export type WishlistRecord = {
   id: string;
@@ -72,7 +73,7 @@ export async function writeRemoteWishlist(
         ownerId: customerId,
         namespace: WISHLIST_METAFIELD_NAMESPACE,
         key: WISHLIST_METAFIELD_KEY,
-        type: 'json',
+        type: WISHLIST_METAFIELD_TYPE,
         value: JSON.stringify(items),
       },
     ],

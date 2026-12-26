@@ -32,8 +32,9 @@ export default function CollectionScreen() {
   const theme = useTheme();
   const { width } = useWindowDimensions();
   const columns = width >= 768 ? 3 : 2;
+  const contentWidth = Math.min(width, 960);
   const cardWidth = Math.floor(
-    (Math.min(width, 960) - spacing.lg * 2 - spacing.md * (columns - 1)) / columns,
+    (contentWidth - spacing.lg * 2 - spacing.md * (columns - 1)) / columns,
   );
 
   const [collection, setCollection] = useState<CollectionDetail | null>(null);
@@ -51,6 +52,12 @@ export default function CollectionScreen() {
       return;
     }
     let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (!cancelled) {
+        setLoading(true);
+        setProducts([]);
+      }
+    });
     getStorefrontClient()
       .getCollection(handle, { sort, filters: filterInputs })
       .then((data) => {
@@ -185,7 +192,14 @@ export default function CollectionScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  content: { padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.md },
+  content: {
+    padding: spacing.lg,
+    paddingBottom: spacing.xxl,
+    gap: spacing.md,
+    width: '100%',
+    maxWidth: 960,
+    alignSelf: 'center',
+  },
   header: { gap: spacing.md, marginBottom: spacing.md },
   row: { gap: spacing.md },
   block: { gap: spacing.md },

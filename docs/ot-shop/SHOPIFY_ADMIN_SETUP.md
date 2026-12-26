@@ -26,7 +26,9 @@ Fields:
 
 Create one entry with handle `current`. Publish it to the Storefront API.
 
-Production builds read this metaobject, cache it for 15 minutes, and fall back to the bundled Winter and Valentine's defaults if the entry is missing.
+Production builds read this metaobject, cache it for 15 minutes, and fall back to the bundled Winter and Valentine's defaults if the entry is missing. Empty fields are omitted by Storefront. The app fills each missing field from the bundled campaign. If the live window does not cover today in America/Detroit, the bundled schedule wins.
+
+The live `current` entry on 26 Dec 2026 returned `title` Winter, `start` 2026-11-01, `end` 2027-01-10, and `audience` all. `collection_handle`, `hero`, and `payload` were empty.
 
 Bundled windows:
 

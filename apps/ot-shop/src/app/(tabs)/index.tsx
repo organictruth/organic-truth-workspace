@@ -1,8 +1,11 @@
+import { Image } from 'expo-image';
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { readCachedShopHome, writeCachedShopHome } from '@/catalog/catalogCache';
 import { BrandHeader } from '@/components/BrandHeader';
+import { OfflineBanner } from '@/components/OfflineBanner';
 import { Button } from '@/components/Button';
 import { CategoryTiles } from '@/components/CategoryTiles';
 import { CollectionRail } from '@/components/CollectionRail';
@@ -32,9 +35,22 @@ export default function ShopScreen() {
       .then((data) => {
         setHome(data);
         setError(null);
+        void writeCachedShopHome(data);
+        const urls = [
+          ...data.collections.map((collection) => collection.image?.url),
+          ...data.newArrivals.map((product) => product.image?.url),
+        ].filter((url): url is string => Boolean(url));
+        void Image.prefetch(urls);
       })
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : 'Unable to load the shop');
+        void readCachedShopHome().then((cached) => {
+          if (cached) {
+            setHome(cached);
+            setError(null);
+            return;
+          }
+          setError(err instanceof Error ? err.message : 'Unable to load the shop');
+        });
       });
   }, []);
 
@@ -49,6 +65,7 @@ export default function ShopScreen() {
       testID="shop-screen"
     >
       <BrandHeader />
+      <OfflineBanner />
       <View style={styles.search}>
         <SearchField />
       </View>

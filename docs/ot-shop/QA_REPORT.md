@@ -1,0 +1,70 @@
+# QA report
+
+| Field | Value |
+| --- | --- |
+| Date | 26 Dec 2026 |
+| Build / commit | Week 6 branch `cursor/ot-shop-week6-1bbf` |
+| Tester | Cloud agent, web and live Storefront |
+| Devices | Web in this environment. iPhone, iPad, and Android device passes still need a physical or simulator run. |
+| Catalog mode | live |
+| Result | hold |
+
+## Critical flows
+
+| Flow | Result | Notes |
+| --- | --- | --- |
+| Browse Shop | pass | Live Storefront home returned collections and new arrivals. Web Shop at 390px and 1280px showed the Winter hero, collections, and product rails. |
+| Search | pass | Live search and predictive search for `soap` returned soap products. |
+| Product detail | pass | Live product `plaid-long-sleeve-shirt-top-two-piece-shift-pants-pajama-set` returned an image and a variant. |
+| Add to bag | pass | Web PDP added Pink Grapefruit Citrus Soap Bar Duo and Bag showed quantity 1. Live `cartCreate` also returned a checkout URL. No order was placed. |
+| Checkout handoff | pass | Checkout URL was present. Payment was not completed. |
+| Sign in | hold | Hosted Customer Account login needs a development build and a test customer. See `MANUAL_AUTH_TEST.md`. |
+| Orders | hold | Signed-in orders need the same test customer. |
+| Wishlist | pass | Local save is covered by Maestro. Live metafield definitions `organic_truth.wishlist` (`json`) and `organic_truth.push_token` (`single_line_text_field`) exist with Customer Account `READ_WRITE`. A signed-in write was not run here. |
+
+## Live remote config
+
+Admin read of `app_remote_config` / `current` on 26 Dec 2026:
+
+| Field | Live value |
+| --- | --- |
+| `title` | Winter |
+| `start` | 2026-11-01 |
+| `end` | 2027-01-10 |
+| `audience` | all |
+| `collection_handle` | empty |
+| `hero` | empty |
+| `payload` | empty |
+
+Storefront `2026-10` tokenless read of that metaobject failed with `Access denied for metaobject field. Required access: unauthenticated_read_metaobjects`. The app falls back to the bundled document when that read fails. Missing or empty live fields also fall back field by field. If the live window does not cover today in America/Detroit, the bundled schedule is used, so 11 Jan 2027 shows Valentine's even if the live entry still says Winter.
+
+Bundled live fallbacks `gifts-under-50` and `gifts-under-25` both resolved to a product on the live store.
+
+No customer currently has the `app-early-access` tag. The gate treats a missing tag as no early access.
+
+## Performance
+
+Measured 26 Dec 2026 in this environment:
+
+| Measure | Result |
+| --- | --- |
+| Live Storefront home query | 188 ms |
+| Web export | 13 MB total. Largest JS chunk `_layout` 2.66 MB, `entry` 1.15 MB |
+| Device cold start under 2 s | not measured. No phone or simulator was attached. |
+
+## Release gate
+
+See [`RELEASE_GATE.md`](./RELEASE_GATE.md). Device QA, store metadata, and crash-free session rate remain open.
+
+## Issues
+
+| Severity | Screen | What happened | Repro |
+| --- | --- | --- | --- |
+| high | Remote config | Tokenless Storefront cannot read `app_remote_config`. Production needs the Headless public token with `unauthenticated_read_metaobjects`. | `npm run smoke:live` without `EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN` |
+| medium | Seasonal | Live entry omits `collection_handle` and `hero`. The app uses bundled Winter collection and hero copy. | Admin entry `current` |
+| low | Devices | iPhone, iPad, VoiceOver, TalkBack, and Dynamic Type device passes were not run here. | Attach a device and run Maestro plus the release gate. |
+| low | Desktop PDP | After the gallery fix, title and price are visible. Add to bag is wider than the gallery image. | Open a product at 1280px. |
+
+## Sign-off
+
+Matthew: hold until a device pass and a Storefront token that can read the metaobject.

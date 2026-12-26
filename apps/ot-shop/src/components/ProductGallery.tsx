@@ -24,10 +24,17 @@ export function ProductGallery({ images, title }: Props) {
   const reduceMotion = useReduceMotion();
   const [zoomIndex, setZoomIndex] = useState<number | null>(null);
   const slides = images.length > 0 ? images : [null];
+  const slideWidth = Math.min(width, 560);
+  const slideHeight = Math.min(Math.round(slideWidth * 0.95), Math.round(height * 0.62));
 
   return (
-    <View testID="product-gallery">
-      <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}>
+    <View testID="product-gallery" style={styles.gallery}>
+      <ScrollView
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        style={{ width: slideWidth }}
+      >
         {slides.map((image, index) => (
           <Pressable
             key={`${image?.url ?? 'missing'}-${index}`}
@@ -37,7 +44,7 @@ export function ProductGallery({ images, title }: Props) {
           >
             <CatalogImage
               image={image}
-              style={{ width, height: Math.round(width * 0.95) }}
+              style={{ width: slideWidth, height: slideHeight }}
               accessibilityLabel={image?.altText ?? title}
             />
           </Pressable>
@@ -78,6 +85,9 @@ export function ProductGallery({ images, title }: Props) {
 }
 
 const styles = StyleSheet.create({
+  gallery: {
+    alignItems: 'center',
+  },
   zoom: {
     flex: 1,
     backgroundColor: colors.espresso,

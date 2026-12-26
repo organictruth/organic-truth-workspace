@@ -168,7 +168,14 @@ export default function BagScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
+  content: {
+    padding: spacing.lg,
+    gap: spacing.md,
+    paddingBottom: spacing.xxl,
+    width: '100%',
+    maxWidth: 720,
+    alignSelf: 'center',
+  },
   line: { flexDirection: 'row', gap: spacing.md },
   thumb: { width: 88, height: 110 },
   meta: { flex: 1, gap: spacing.xs },

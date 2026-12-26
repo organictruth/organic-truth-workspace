@@ -19,7 +19,9 @@ import {
   filterPerkBanners,
   matchesAudience,
 } from '@/remoteConfig/filter';
+import bundled from '@/remoteConfig/bundled.json';
 import { loadRemoteConfig, REMOTE_CONFIG_CACHE_KEY } from '@/remoteConfig/load';
+import { parseRemoteConfig } from '@/remoteConfig/parse';
 import type {
   HeroBannerConfig,
   InAppMessageConfig,
@@ -51,7 +53,12 @@ export function RemoteConfigProvider({ children }: { children: ReactNode }) {
   const [dismissed, setDismissed] = useState<string[]>([]);
   const [tags, setTags] = useState<string[]>([]);
   const signedIn = Boolean(auth.session);
-  const now = useMemo(() => new Date(), []);
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -118,10 +125,19 @@ export function RemoteConfigProvider({ children }: { children: ReactNode }) {
             !campaign.audience || matchesAudience(campaign.audience, signedIn),
         );
         const resolved = resolveSeasonalTab(now, campaigns);
+        const bundledTabs = parseRemoteConfig(bundled)?.seasonalTabs ?? [];
+        const bundledActive = resolveSeasonalTab(now, bundledTabs);
+        const fallbackCollectionHandle = isMockCatalogMode()
+          ? bundledActive.collectionHandle
+          : bundledActive.liveCollectionHandle || bundledActive.collectionHandle;
         if (!isMockCatalogMode() && resolved.liveCollectionHandle) {
-          return { ...resolved, collectionHandle: resolved.liveCollectionHandle };
+          return {
+            ...resolved,
+            collectionHandle: resolved.liveCollectionHandle,
+            fallbackCollectionHandle,
+          };
         }
-        return resolved;
+        return { ...resolved, fallbackCollectionHandle };
       })(),
       dismissMessage: (id: string) => {
         setDismissed((current) => {

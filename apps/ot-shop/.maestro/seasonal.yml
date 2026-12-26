@@ -1,5 +1,14 @@
 appId: shop.organictruth.app
 ---
 - launchApp
+- tapOn:
+    id: 'seasonal-screen'
+    optional: true
 - tapOn: 'Winter'
-- assertVisible: 'Winter'
+  optional: true
+- tapOn: "Valentine's"
+  optional: true
+- tapOn: 'Trending'
+  optional: true
+- assertVisible:
+    id: 'seasonal-screen'

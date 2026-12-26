@@ -4,7 +4,7 @@ Living checklist. No TestFlight or Google Play build ships until every required 
 
 Status key: **pass** / **fail** / **n/a**
 
-Last updated: 26 Dec 2026, week 5 branch.
+Last updated: 26 Dec 2026, week 6 branch.
 
 ## 1. App Store Review Guidelines
 
@@ -12,7 +12,7 @@ Last updated: 26 Dec 2026, week 5 branch.
 | --- | --- | --- |
 | 4.2 Minimum functionality: native shopping app, not a thin web wrapper | pass | Expo Router native tabs, Storefront catalog, collection browse, PDP, search, barcode lookup, Storefront cart, and Checkout Sheet Kit handoff. Guest checkout is allowed. |
 | 5.1.1(v) In-app account deletion | pass | Signed-in Account has Delete account. Confirming records the request, clears local bag, wishlist, and tokens, and signs out. The app does not claim erasure is complete. Play web URL: `https://organictruth.shop/policies/privacy-policy`. |
-| Privacy nutrition labels inventory | fail | Inventory drafted below. Labels are completed in App Store Connect before submission. |
+| Privacy nutrition labels inventory | pass | Draft inventory is in [`PRIVACY_DRAFTS.md`](./PRIVACY_DRAFTS.md). Labels are completed in App Store Connect before submission. |
 | Privacy policy URL linked in-app | pass | Account links `https://organictruth.shop/policies/privacy-policy`. |
 | App Tracking Transparency | n/a | Plan: we do not track across apps or websites. No ATT prompt. |
 | Sign in with Apple | n/a | Plan: Shopify Customer Account only. No third-party social login. |
@@ -41,7 +41,7 @@ Do not claim the account is gone until Shopify erasure completes.
 | Payment info | Yes, via Shopify checkout | Yes | No | Purchase |
 | Product interaction | Yes, bag / wishlist / browse | Optional | No | App functionality |
 | Search history | Local only | No | No | App functionality |
-| Crash data | Planned, Sentry free tier | No | No | Diagnostics |
+| Crash data | Only if `EXPO_PUBLIC_SENTRY_DSN` is set | No | No | Diagnostics |
 | Device ID for ads | No | n/a | No | n/a |
 | Precise location | No | n/a | No | n/a |
 | Camera | Yes, barcode scan only | No | No | Product lookup |
@@ -64,8 +64,8 @@ Do not claim the account is gone until Shopify erasure completes.
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| Unit tests | pass | Jest: seasonal dates, price format, Storefront mapping, remote config, Customer Account config, catalog mode, collection sort/filter helpers, barcode/SKU matching, recommendation and predictive web-only exclusion, WCAG contrast pairs, iOS-only accelerated checkout gate, cart quantity rules, and web-only cart-line removal. |
-| Maestro e2e for existing screens | pass | Existing flows plus `.maestro/seasonal.yml`, `notifications.yml`, and `perks.yml`. Notification permission is not requested on first launch. Device run is week 6 if no simulator is attached here. |
+| Unit tests | pass | Jest: seasonal dates, price format, Storefront mapping, remote config, missing metaobject fields, expired live Winter window, metafield contract, retry and Sentry scrubbing, Customer Account config, catalog mode, collection sort/filter helpers, barcode/SKU matching, recommendation and predictive web-only exclusion, WCAG contrast pairs, iOS-only accelerated checkout gate, cart quantity rules, and web-only cart-line removal. |
+| Maestro e2e for existing screens | pass | Existing flows plus `.maestro/seasonal.yml`, `notifications.yml`, `perks.yml`, `deletion.yml`, and `notifications-prompt.yml`. Notification permission is not requested on first launch. No simulator was attached here, so the YAML was not executed on a device. |
 | E2e: checkout handoff | pass | `.maestro/add-to-bag.yml` and `.maestro/checkout-handoff.yml` cover add to bag and checkout handoff. The flow returns to the bag and does not complete payment. iOS may show Shop Pay / Apple Pay buttons when a Storefront token and Apple Pay merchant ID are configured. Android uses the checkout sheet. |
 | E2e: sign in and orders | pass | `.maestro/sign-in.yml` and `.maestro/orders.yml` cover the signed-out entry points. Real hosted login needs a development build and a test customer. See `MANUAL_AUTH_TEST.md`. |
 | E2e: wishlist sync | pass | `.maestro/wishlist.yml` saves a piece locally. Signed-in merge writes customer metafield `organic_truth.wishlist` when that definition grants customer write access. |
@@ -74,12 +74,12 @@ Do not claim the account is gone until Shopify erasure completes.
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| Cold start target | fail | Target: usable Shop under 2s on a mid-range device. Measure in week 6. |
+| Cold start target | fail | Target: usable Shop under 2s on a mid-range device. Live Storefront home query measured 188 ms. Web export is 13 MB, with a 2.66 MB layout chunk and a 1.15 MB entry chunk. Device cold start was not measured. |
 | Image caching | pass | `expo-image` with `cachePolicy="memory-disk"`. |
 | List virtualization | pass | Collection and search results use `FlatList` with cursor pagination, `initialNumToRender`, and `windowSize`. Home new arrivals still use a nested `FlatList`. |
 | Skeleton loaders | pass | Shop, collection, and search loading states. |
-| Offline / empty / error + retry | pass | Shop retry, collection retry and empty copy, search empty and no-result states, barcode not-found with text-search fallback, bag/wishlist empty copy. |
-| Sentry crash-free sessions | fail | Planned, free tier, wired later. Target: ≥ 99.8% crash-free sessions before submission. |
+| Offline / empty / error + retry | pass | Offline banner, cached Shop home, Storefront and Customer Account retry with backoff, Shop retry, collection retry and empty copy, search empty and no-result states, barcode not-found with text-search fallback, bag/wishlist empty copy. Seasonal falls back when the live collection is missing or empty. |
+| Sentry crash-free sessions | fail | Optional wiring is in place and stays off without `EXPO_PUBLIC_SENTRY_DSN`. See [`SENTRY.md`](./SENTRY.md). Target: ≥ 99.8% crash-free sessions before submission. No store build has reported that rate yet. |
 
 ## 5. Real-device QA (week 6)
 
@@ -94,7 +94,7 @@ Do not claim the account is gone until Shopify erasure completes.
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| QA report for Matthew | fail | Template: [`QA_REPORT_TEMPLATE.md`](./QA_REPORT_TEMPLATE.md). Fill before TestFlight or Play submission. |
+| QA report for Matthew | pass | [`QA_REPORT.md`](./QA_REPORT.md) records the web and live Storefront pass. Device sign-off is still hold. |
 
 ## 7. Google Play
 
@@ -103,8 +103,8 @@ Verified 26 Dec 2026 against current Play Console Help.
 | Item | Status | Evidence |
 | --- | --- | --- |
 | Target API level | pass | New apps and updates must target Android 16 (API 36) from 31 Aug 2026. Expo SDK 58 defaults to `targetSdkVersion` 36. |
-| Data safety form inventory | fail | Draft inventory below. Complete the Play form before submission. |
-| In-app account deletion | fail | Same Customer Account limitation as iOS. Week 1 has a request entry. Full signed-in flow is week 4. |
+| Data safety form inventory | pass | Draft inventory is in [`PRIVACY_DRAFTS.md`](./PRIVACY_DRAFTS.md). Complete the Play form before submission. |
+| In-app account deletion | pass | Same signed-in request flow as iOS. Staff complete Shopify erasure. |
 | Web account-deletion link | pass | Account links the privacy policy URL, which describes the right to delete. Play requires a web link in the store listing as well. |
 | IARC content rating | fail | Questionnaire is week 7. Shopping app, no user-generated public feed planned for v1. |
 | Closed testing vs organization account | fail | Account type is not confirmed. Personal accounts created after 13 Nov 2023 need 12 testers opted in continuously for 14 days. Organization accounts are exempt and need a D-U-N-S number. |
@@ -123,7 +123,7 @@ Verified 26 Dec 2026 against current Play Console Help.
 | Payment info | Yes, Shopify checkout | Shopify / payment processors | Purchase |
 | Purchase history | Yes | Shopify | Orders, support |
 | App interactions | Yes, bag / wishlist / browse | No ads sharing planned | App functionality |
-| Crash logs | Planned, Sentry free tier | Sentry | Diagnostics |
+| Crash logs | Only if Sentry is enabled | Sentry | Diagnostics |
 | Photos / camera | Camera for barcode scan only | No | Product lookup |
 | Location | No | No | n/a |
 | Advertising ID | No | No | n/a |

@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -32,39 +33,48 @@ const WishlistContext = createContext<WishlistContextValue | null>(null);
 export function WishlistProvider({ children }: { children: ReactNode }) {
   const auth = useAuth();
   const [items, setItems] = useState<ProductCardModel[]>([]);
+  const [hydrated, setHydrated] = useState(false);
+  const itemsRef = useRef(items);
 
   const persist = useCallback(async (next: ProductCardModel[]) => {
+    itemsRef.current = next;
     setItems(next);
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     return next;
   }, []);
 
   useEffect(() => {
-    void AsyncStorage.getItem(STORAGE_KEY).then((raw) => {
-      if (!raw) {
-        return;
-      }
-      try {
-        setItems(JSON.parse(raw) as ProductCardModel[]);
-      } catch {
-        setItems([]);
-      }
-    });
+    void AsyncStorage.getItem(STORAGE_KEY)
+      .then((raw) => {
+        if (!raw) {
+          return;
+        }
+        try {
+          const stored = JSON.parse(raw) as ProductCardModel[];
+          itemsRef.current = stored;
+          setItems(stored);
+        } catch {
+          itemsRef.current = [];
+          setItems([]);
+        }
+      })
+      .finally(() => setHydrated(true));
   }, []);
 
   useEffect(() => {
-    if (!auth.session) {
+    if (!hydrated || !auth.session) {
       return;
     }
     const customerId = auth.session.customerId;
     void (async () => {
       try {
         const remote = await readRemoteWishlist();
-        const local = items.map((item) => ({ id: item.id, handle: item.handle }));
+        const localItems = itemsRef.current;
+        const local = localItems.map((item) => ({ id: item.id, handle: item.handle }));
         const merged = mergeWishlistRecords(local, remote);
         const hydrated: ProductCardModel[] = [];
         for (const record of merged) {
-          const existing = items.find((item) => item.id === record.id);
+          const existing = localItems.find((item) => item.id === record.id);
           if (existing) {
             hydrated.push(existing);
             continue;
@@ -94,7 +104,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     })();
     // Merge once per signed-in customer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [auth.session?.customerId]);
+  }, [auth.session?.customerId, hydrated, persist]);
 
   const has = useCallback(
     (productId: string) => items.some((item) => item.id === productId),

@@ -21,7 +21,8 @@ import { markMeaningfulMoment } from '@/notifications/promptState';
 import { useWishlist } from '@/wishlist/WishlistProvider';
 
 export default function ProductScreen() {
-  const { handle } = useLocalSearchParams<{ handle: string }>();
+  const params = useLocalSearchParams<{ handle: string | string[] }>();
+  const handle = Array.isArray(params.handle) ? params.handle[0] : params.handle;
   const router = useRouter();
   const bag = useBag();
   const wishlist = useWishlist();
@@ -31,14 +32,26 @@ export default function ProductScreen() {
   const [selected, setSelected] = useState<Record<string, string>>({});
   const [variantId, setVariantId] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     if (!handle) {
       return;
     }
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (!cancelled) {
+        setLookup(null);
+        setLoadError(null);
+      }
+    });
     void getStorefrontClient()
       .getProduct(handle)
       .then((data) => {
+        if (cancelled) {
+          return;
+        }
         setLookup(data);
         if (data.status === 'available') {
           void rememberRecentlyViewed(data.product).then(() =>
@@ -63,14 +76,35 @@ export default function ProductScreen() {
           setSelected({});
         }
         setAdded(false);
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setLoadError(
+            error instanceof Error ? error.message : 'Unable to load this piece',
+          );
+        }
       });
-  }, [handle]);
+    return () => {
+      cancelled = true;
+    };
+  }, [handle, reloadKey]);
 
   const product = lookup?.status === 'available' ? lookup.product : null;
   const variant: ProductVariant | undefined = useMemo(
     () => product?.variants.find((item) => item.id === variantId) ?? product?.variants[0],
     [product, variantId],
   );
+
+  if (loadError) {
+    return (
+      <View style={styles.safe}>
+        <Text variant="body" tone="muted" style={styles.pad}>
+          {loadError}
+        </Text>
+        <Button label="Retry" onPress={() => setReloadKey((value) => value + 1)} />
+      </View>
+    );
+  }
 
   if (!lookup) {
     return (
@@ -278,10 +312,18 @@ export default function ProductScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  content: { paddingBottom: spacing.lg },
+  content: {
+    paddingBottom: spacing.lg,
+    width: '100%',
+    maxWidth: 960,
+    alignSelf: 'center',
+  },
   footer: {
     padding: spacing.lg,
     borderTopWidth: StyleSheet.hairlineWidth,
+    width: '100%',
+    maxWidth: 960,
+    alignSelf: 'center',
   },
   pad: { padding: spacing.lg, gap: spacing.md },
   wish: { minHeight: 44, justifyContent: 'center' },

@@ -4,6 +4,7 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
 import type { InAppMessageConfig } from '@/remoteConfig/types';
+import { useReduceMotion } from '@/theme/useReduceMotion';
 import { colors, radii, spacing } from '@/theme/tokens';
 
 type Props = {
@@ -13,6 +14,7 @@ type Props = {
 
 export function InAppMessageSheet({ message, onDismiss }: Props) {
   const router = useRouter();
+  const reduceMotion = useReduceMotion();
 
   if (!message) {
     return null;
@@ -21,7 +23,7 @@ export function InAppMessageSheet({ message, onDismiss }: Props) {
   return (
     <Modal
       transparent
-      animationType="slide"
+      animationType={reduceMotion ? 'none' : 'slide'}
       visible
       onRequestClose={() => onDismiss(message.id)}
     >

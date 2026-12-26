@@ -1,0 +1,6 @@
+appId: shop.organictruth.app
+---
+- launchApp
+- tapOn: 'Account'
+- assertVisible: 'Sign In'
+- assertVisible: 'Account deletion on the web'

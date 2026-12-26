@@ -7,6 +7,7 @@ export type SeasonalCampaign = {
   audience?: 'all' | 'signed-in' | 'signed-out';
   heroTitle?: string;
   heroImageUrl?: string;
+  fallbackCollectionHandle?: string;
 };
 
 export type ResolvedSeasonalTab = SeasonalCampaign & {

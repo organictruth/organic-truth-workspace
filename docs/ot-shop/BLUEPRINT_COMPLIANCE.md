@@ -23,13 +23,13 @@ Status key: **done** / **in progress** / **later**
 | Sign-in, orders, tracking | done | PKCE Customer Account sign-in, profile, addresses, orders, and tracking links. |
 | Guest wishlist, sync after sign-in | in progress | Guests stay local. Sign-in merges into `organic_truth.wishlist` when the metafield definition allows customer writes. |
 | Signed-out, empty, error, sold-out states | done | Shop, collection, search, PDP, barcode, bag, wishlist. |
-| Accessibility | in progress | Labels, Dynamic Type, contrast tests, 44 pt / 48 dp targets. Device audit is week 6. |
+| Accessibility | in progress | Labels, Dynamic Type, contrast tests, 44 pt / 48 dp targets. Web audit covered Shop, Seasonal, search, PDP, bag, and account. Device VoiceOver and TalkBack passes still need hardware. |
 | Push priming | done | Soft pre-prompt appears after add to bag, not on first launch. Settings cover order updates, drops, and seasonal notes. |
 | Deep links | in progress | Custom scheme works. Universal links need domain files. |
 | In-app account deletion path | done | Signed-in confirmation records a request, clears local data, and signs out. |
 | Privacy policy | done | Account links the store policy. |
 | Analytics events | later | First-party taxonomy after core shopping works. |
-| Crash reporting | later | Sentry after a free-tier confirmation. Gate target is 99.8% crash-free sessions. |
+| Crash reporting | in progress | Sentry initializes only when `EXPO_PUBLIC_SENTRY_DSN` is set. Events strip identity and sensitive headers. Crash-free session rate needs a store build. |
 | Tests | done | Jest includes the Detroit seasonal boundary, early-access tag gate, and notification routes. Maestro covers seasonal, perks, and no launch notification prompt. |
 | Skeletons, haptics | in progress | Skeletons exist. Haptics on size choice and add to bag. Shared-element transition is later. |
 

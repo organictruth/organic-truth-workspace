@@ -1,4 +1,5 @@
 import { env, STOREFRONT_API_VERSION } from '@/config/env';
+import { isRetryableStatus, withRetry } from '@/net/retry';
 import {
   COLLECTION_PAGE_SIZE,
   SEARCH_PAGE_SIZE,
@@ -54,14 +55,20 @@ export async function storefrontFetch<T>(
     headers['X-Shopify-Storefront-Access-Token'] = env.storefrontToken;
   }
 
-  const response = await fetch(
-    `https://${env.storeDomain}/api/${STOREFRONT_API_VERSION}/graphql.json`,
-    {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ query, variables }),
-    },
-  );
+  const response = await withRetry(async () => {
+    const next = await fetch(
+      `https://${env.storeDomain}/api/${STOREFRONT_API_VERSION}/graphql.json`,
+      {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ query, variables }),
+      },
+    );
+    if (!next.ok && isRetryableStatus(next.status)) {
+      throw new Error(`Storefront request failed (${next.status})`);
+    }
+    return next;
+  });
 
   if (!response.ok) {
     throw new Error(`Storefront request failed (${response.status})`);

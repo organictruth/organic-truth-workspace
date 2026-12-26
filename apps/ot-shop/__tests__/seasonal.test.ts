@@ -89,16 +89,48 @@ describe('early access and notification routes', () => {
     expect(routeFromNotificationData({ screen: 'seasonal' })).toBe('/seasonal');
   });
 
-  it('maps metaobject fields into a seasonal campaign', () => {
-    const config = metaobjectFieldsToConfig([
-      { key: 'title', value: 'Winter' },
-      { key: 'collection_handle', value: 'gifts-under-50' },
-      { key: 'hero', value: 'Quiet pieces' },
-      { key: 'start', value: '2026-11-01' },
-      { key: 'end', value: '2027-01-10' },
-      { key: 'audience', value: 'all' },
-    ]) as { seasonalTabs: { title: string; collectionHandle: string }[] };
-    expect(config.seasonalTabs[0]?.title).toBe('Winter');
-    expect(config.seasonalTabs[0]?.collectionHandle).toBe('gifts-under-50');
+  it('fills missing live metaobject fields from the bundled Winter defaults', () => {
+    const config = metaobjectFieldsToConfig(
+      [
+        { key: 'title', value: 'Winter' },
+        { key: 'collection_handle', value: '' },
+        { key: 'hero', value: '   ' },
+        { key: 'start', value: '2026-11-01' },
+        { key: 'end', value: '2027-01-10' },
+        { key: 'audience', value: 'all' },
+      ],
+      new Date('2026-12-26T17:00:00Z'),
+    ) as {
+      seasonalTabs: {
+        title: string;
+        collectionHandle: string;
+        liveCollectionHandle?: string;
+        heroTitle?: string;
+      }[];
+      heroBanners: { title: string }[];
+    };
+    const winter = config.seasonalTabs.find((tab) => tab.title === 'Winter');
+    expect(winter?.collectionHandle).toBe('example-winter');
+    expect(winter?.liveCollectionHandle).toBe('gifts-under-50');
+    expect(winter?.heroTitle).toBe('Quiet pieces for everyday rooms');
+    expect(config.heroBanners[0]?.title).toBe('Quiet pieces for everyday rooms');
+  });
+
+  it("uses the bundled Valentine's schedule when the live Winter window has expired", () => {
+    const config = metaobjectFieldsToConfig(
+      [
+        { key: 'title', value: 'Winter' },
+        { key: 'start', value: '2026-11-01' },
+        { key: 'end', value: '2027-01-10' },
+        { key: 'audience', value: 'all' },
+      ],
+      new Date('2027-01-11T05:00:00Z'),
+    ) as { seasonalTabs: { title: string; start: string }[] };
+    const active = config.seasonalTabs.find((tab) => tab.start === '2027-01-11');
+    expect(active?.title).toBe("Valentine's");
+  });
+
+  it('treats a missing early-access tag as no early access', () => {
+    expect(canSeeEarlyAccess([])).toBe(false);
   });
 });

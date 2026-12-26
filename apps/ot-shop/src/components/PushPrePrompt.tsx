@@ -6,12 +6,14 @@ import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
 import { registerPushToken } from '@/notifications/push';
 import { useTheme } from '@/theme/ThemeProvider';
+import { useReduceMotion } from '@/theme/useReduceMotion';
 import { spacing } from '@/theme/tokens';
 
 const PROMPT_KEY = 'ot-shop.push-prompt-seen';
 
 export function PushPrePrompt({ visible }: { visible: boolean }) {
   const theme = useTheme();
+  const reduceMotion = useReduceMotion();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -30,7 +32,7 @@ export function PushPrePrompt({ visible }: { visible: boolean }) {
   }
 
   return (
-    <Modal transparent animationType="fade" visible={open}>
+    <Modal transparent animationType={reduceMotion ? 'none' : 'fade'} visible={open}>
       <View style={styles.backdrop}>
         <View style={[styles.card, { backgroundColor: theme.surface }]}>
           <Text variant="title">Stay close to the shop</Text>

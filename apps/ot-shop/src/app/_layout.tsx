@@ -20,6 +20,7 @@ import { AuthProvider } from '@/auth/AuthProvider';
 import { BagProvider } from '@/bag/BagProvider';
 import { CheckoutProvider } from '@/checkout/CheckoutProvider';
 import { InAppMessageSheet } from '@/components/InAppMessageSheet';
+import { initSentry } from '@/monitoring/sentry';
 import { PushNotificationBridge } from '@/notifications/PushNotificationBridge';
 import {
   RemoteConfigProvider,
@@ -27,6 +28,8 @@ import {
 } from '@/remoteConfig/RemoteConfigProvider';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { WishlistProvider } from '@/wishlist/WishlistProvider';
+
+initSentry();
 
 SplashScreen.preventAutoHideAsync();
 

@@ -32,6 +32,18 @@ const config: ExpoConfig = {
             scheme: AUTH_SCHEME,
             host: 'callback',
           },
+          {
+            scheme: AUTH_SCHEME,
+            host: 'product',
+          },
+          {
+            scheme: AUTH_SCHEME,
+            host: 'collection',
+          },
+          {
+            scheme: AUTH_SCHEME,
+            host: 'seasonal',
+          },
         ],
       },
     ],

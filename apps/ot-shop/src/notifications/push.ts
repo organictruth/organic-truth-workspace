@@ -8,6 +8,7 @@ import { customerAccountFetch, getValidCustomerSession } from '@/auth/customerAc
 
 export const PUSH_TOKEN_METAFIELD_NAMESPACE = 'organic_truth';
 export const PUSH_TOKEN_METAFIELD_KEY = 'push_token';
+export const PUSH_TOKEN_METAFIELD_TYPE = 'single_line_text_field';
 export const PUSH_PREFS_KEY = 'ot-shop.push-prefs';
 export const PUSH_PROMPT_KEY = 'ot-shop.push-prompt-seen';
 
@@ -85,7 +86,7 @@ export async function registerPushToken(): Promise<string | null> {
             ownerId: session.customerId,
             namespace: PUSH_TOKEN_METAFIELD_NAMESPACE,
             key: PUSH_TOKEN_METAFIELD_KEY,
-            type: 'single_line_text_field',
+            type: PUSH_TOKEN_METAFIELD_TYPE,
             value: token,
           },
         ],

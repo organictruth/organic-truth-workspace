@@ -6,6 +6,7 @@ import {
   type StoredCustomerSession,
 } from '@/auth/sessionStore';
 import { env } from '@/config/env';
+import { isRetryableStatus, withRetry } from '@/net/retry';
 
 type TokenResponse = {
   access_token?: string;
@@ -103,13 +104,19 @@ export async function customerAccountFetch<T>(
     throw new Error('Sign in to continue');
   }
   const discovery = await discoverCustomerAccount();
-  const response = await fetch(discovery.api.graphql_api, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: session.accessToken,
-    },
-    body: JSON.stringify({ query, variables }),
+  const response = await withRetry(async () => {
+    const next = await fetch(discovery.api.graphql_api, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: session.accessToken,
+      },
+      body: JSON.stringify({ query, variables }),
+    });
+    if (!next.ok && isRetryableStatus(next.status)) {
+      throw new Error(`Customer Account request failed (${next.status})`);
+    }
+    return next;
   });
   if (!response.ok) {
     throw new Error(`Customer Account request failed (${response.status})`);

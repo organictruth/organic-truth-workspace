@@ -1,4 +1,8 @@
-import { createEarlyLinkBuffer, routeFromDeepLink } from '@/linking/earlyLinks';
+import {
+  createEarlyLinkBuffer,
+  hrefsToOpen,
+  routeFromDeepLink,
+} from '@/linking/earlyLinks';
 
 describe('early deep links', () => {
   it('holds a link that arrives before the router is ready', () => {
@@ -18,5 +22,14 @@ describe('early deep links', () => {
     expect(
       routeFromDeepLink('shop.81841127734.app://product/botanical-soap-bar-set'),
     ).toBe('/product/botanical-soap-bar-set');
+  });
+
+  it('opens a launch link once, even if the router is still on Shop', () => {
+    const handled = new Set<string>();
+    const url = 'shop.81841127734.app://product/botanical-soap-bar-set';
+    expect(hrefsToOpen([url, url], '/', handled)).toEqual([
+      '/product/botanical-soap-bar-set',
+    ]);
+    expect(hrefsToOpen([url], '/', handled)).toEqual([]);
   });
 });

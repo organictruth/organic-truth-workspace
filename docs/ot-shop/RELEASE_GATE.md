@@ -65,7 +65,7 @@ Do not claim the account is gone until Shopify erasure completes.
 | Item | Status | Evidence |
 | --- | --- | --- |
 | Strict validation | pass | `npm run validate:strict` runs `tsc --noEmit`, ESLint with `--max-warnings 0`, Prettier, Jest coverage thresholds, `expo-doctor`, Expo config sanity, the JS bundle-size budget, WCAG contrast tests, and the UI copy check. CI runs this command. |
-| Version and changelog | pass | App version is `0.6.6`, iOS build number `12`, Android `versionCode` 12. See [`../../apps/ot-shop/CHANGELOG.md`](../../apps/ot-shop/CHANGELOG.md). |
+| Version and changelog | pass | App version is `0.6.7`, iOS build number `13`, Android `versionCode` 13. See [`../../apps/ot-shop/CHANGELOG.md`](../../apps/ot-shop/CHANGELOG.md). |
 | App icon set | pass | Matthew approved and locked the full-logo-on-white icon set: iOS light, dark, clear, and tinted; Android adaptive and themed; white splash. `__tests__/lockedIcons.test.ts` checks the SHA-256 of the master and generated files. On iOS 26 and later, `simctl ui appearance dark` changes the system appearance and does not by itself switch the Home Screen icon. Verify the dark icon from Home Screen, Edit, Customize, Dark. Auto follows Dark Mode. |
 | Locked identifiers | fail | Proposed and locked in code: bundle ID and Android package `shop.organictruth.app`, URL scheme `shop.81841127734.app`. `__tests__/lockedIdentifiers.test.ts` fails if `app.config.ts` changes them. Locked pending Matthew's final yes before first store submission. |
 | Version snapshots | fail | `docs/ot-shop/v0.6.1/` holds the 12 iPhone 17 screenshots from the `0.6.1` Mac run. `docs/ot-shop/v0.6.2/` is waiting for that run's screenshots. |
@@ -133,7 +133,7 @@ Verified 26 Dec 2026 against current Play Console Help.
 | Closed testing vs organization account | fail | Account type is not confirmed. Personal accounts created after 13 Nov 2023 need 12 testers opted in continuously for 14 days. Organization accounts are exempt and need a D-U-N-S number. |
 | Android App Bundle via EAS | pass | `eas.json` production profile uses `buildType: "app-bundle"`. No Play upload yet. |
 | Back button and predictive back | pass | `predictiveBackGestureEnabled: true`. Expo Router handles stack back. Device QA in week 6. |
-| Edge-to-edge | pass | SDK 58 draws edge-to-edge by default. Screens use safe-area insets. |
+| Edge-to-edge | pass | SDK 58 draws edge-to-edge by default. Screens, bottom sheets, and pinned product actions use the bottom safe-area inset so controls stay above 3-button and gesture navigation. |
 | TalkBack labels | pass | Shared controls already expose accessibility labels. Full TalkBack pass is week 6. |
 | Android device QA | fail | Week 6: small phone, large phone, and tablet. |
 | Maestro on Android | fail | Same `.maestro` flows use app id `shop.organictruth.app`. The real-phone run is still open. See [`DEVICE_TESTING.md`](./DEVICE_TESTING.md). |

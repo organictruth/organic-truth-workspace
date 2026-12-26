@@ -10,10 +10,11 @@ import {
 } from '@expo-google-fonts/instrument-sans';
 import { useFonts } from 'expo-font';
 import { Image } from 'expo-image';
+import { getLinkingURL } from 'expo-linking';
 import { Stack, usePathname, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Linking, useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -26,11 +27,8 @@ import { env } from '@/config/env';
 import { warnIfStorefrontTokenMissing } from '@/config/storefrontToken';
 import { shouldSuppressWelcome } from '@/e2e/mode';
 import { isShopperDeepLink } from '@/linking/deepLink';
-import {
-  bufferEarlyLink,
-  replayEarlyLinks,
-  routeFromDeepLink,
-} from '@/linking/earlyLinks';
+import { bufferEarlyLink, hrefsToOpen, replayEarlyLinks } from '@/linking/earlyLinks';
+import { readCapturedLaunchUrl } from '@/linking/pendingLink';
 import { initSentry } from '@/monitoring/sentry';
 import { PushNotificationBridge } from '@/notifications/PushNotificationBridge';
 import {
@@ -51,6 +49,14 @@ Linking.addEventListener('url', ({ url }) => {
 void Linking.getInitialURL().then((url) => {
   bufferEarlyLink(url);
 });
+try {
+  bufferEarlyLink(getLinkingURL());
+} catch {
+  // The native linking module is unavailable in unit tests.
+}
+const capturedLaunchUrl = readCapturedLaunchUrl();
+bufferEarlyLink(capturedLaunchUrl);
+const launchedFromShopperLink = isShopperDeepLink(capturedLaunchUrl);
 
 export const unstable_settings = {
   initialRouteName: '(tabs)',
@@ -62,20 +68,27 @@ function RootNavigator() {
   const scheme = useColorScheme();
   const router = useRouter();
   const pathname = usePathname();
-  const [launchChecked, setLaunchChecked] = useState(false);
-  const [deepLinkLaunch, setDeepLinkLaunch] = useState(false);
+  const [launchChecked, setLaunchChecked] = useState(launchedFromShopperLink);
+  const [deepLinkLaunch, setDeepLinkLaunch] = useState(launchedFromShopperLink);
+  const handledLinks = useRef(new Set<string>());
 
   useEffect(() => {
+    if (launchedFromShopperLink) {
+      return;
+    }
+
     let cancelled = false;
     void Linking.getInitialURL()
       .then((url) => {
         if (!cancelled) {
-          setDeepLinkLaunch(isShopperDeepLink(url));
+          setDeepLinkLaunch(
+            isShopperDeepLink(url) || isShopperDeepLink(readCapturedLaunchUrl()),
+          );
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setDeepLinkLaunch(false);
+          setDeepLinkLaunch(isShopperDeepLink(readCapturedLaunchUrl()));
         }
       })
       .finally(() => {
@@ -89,19 +102,45 @@ function RootNavigator() {
   }, []);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      replayEarlyLinks((url) => {
-        const href = routeFromDeepLink(url);
-        if (!href) {
-          return;
-        }
-        if (pathname === href || pathname.startsWith(`${href}/`)) {
-          return;
-        }
+    let cancelled = false;
+
+    const openUrls = (urls: (string | null | undefined)[]) => {
+      const hrefs = hrefsToOpen(urls, pathname, handledLinks.current);
+      for (const href of hrefs) {
+        setDeepLinkLaunch(true);
         router.push(href as '/');
-      });
+      }
+    };
+
+    const recoverLaunchUrl = () => {
+      openUrls([readCapturedLaunchUrl()]);
+      void Linking.getInitialURL()
+        .then((url) => {
+          if (!cancelled) {
+            openUrls([url, readCapturedLaunchUrl()]);
+          }
+        })
+        .catch(() => undefined);
+      try {
+        openUrls([getLinkingURL()]);
+      } catch {
+        // The native linking module is unavailable in unit tests.
+      }
+    };
+
+    const timer = setTimeout(() => {
+      replayEarlyLinks((url) => openUrls([url]));
+      recoverLaunchUrl();
     }, 0);
-    return () => clearTimeout(timer);
+    const poll = setInterval(recoverLaunchUrl, 250);
+    const stop = setTimeout(() => clearInterval(poll), 4000);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      clearInterval(poll);
+      clearTimeout(stop);
+    };
   }, [pathname, router]);
 
   const message =

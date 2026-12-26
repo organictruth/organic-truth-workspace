@@ -9,6 +9,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useBag } from '@/bag/BagProvider';
 import { Button } from '@/components/Button';
@@ -22,6 +23,7 @@ import { productGalleryWidth } from '@/catalog/productGalleryWidth';
 import { loadRecentlyViewed, rememberRecentlyViewed } from '@/catalog/recentlyViewed';
 import { shopperMessage } from '@/errors/shopperMessage';
 import { RETURNS_POLICY_URL, SHIPPING_POLICY_URL } from '@/config/links';
+import { bottomSafePadding } from '@/layout/safeArea';
 import { descriptionBlocks } from '@/storefront/catalogBrowse';
 import { getStorefrontClient } from '@/storefront/client';
 import type { ProductCardModel, ProductLookup, ProductVariant } from '@/storefront/types';
@@ -38,6 +40,7 @@ export default function ProductScreen() {
   const wishlist = useWishlist();
   const theme = useTheme();
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const galleryWidth = productGalleryWidth(width);
   const matchGalleryWidth = width > galleryWidth;
   const [lookup, setLookup] = useState<ProductLookup | null>(null);
@@ -299,7 +302,11 @@ export default function ProductScreen() {
       <View
         style={[
           styles.footer,
-          { backgroundColor: theme.background, borderTopColor: theme.border },
+          {
+            backgroundColor: theme.background,
+            borderTopColor: theme.border,
+            paddingBottom: bottomSafePadding(insets.bottom, spacing.lg),
+          },
         ]}
       >
         <View style={matchGalleryWidth ? { width: galleryWidth } : styles.fullWidth}>

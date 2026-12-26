@@ -145,9 +145,15 @@ export default function ShopScreen() {
 
         {home && home.newArrivals.length > 0 ? (
           <View style={styles.arrivals} testID="new-arrivals">
-            <Text variant="heading" testID="new-arrivals-heading">
-              New arrivals
-            </Text>
+            <View
+              testID="new-arrivals-heading"
+              collapsable={false}
+              accessible
+              accessibilityRole="header"
+              accessibilityLabel="New arrivals"
+            >
+              <Text variant="heading">New arrivals</Text>
+            </View>
             <ProductGrid products={home.newArrivals} />
           </View>
         ) : null}

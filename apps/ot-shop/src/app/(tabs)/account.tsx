@@ -1,12 +1,21 @@
-import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import {
+  Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { BrandHeader } from '@/components/BrandHeader';
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
+import { env } from '@/config/env';
 import { ACCOUNT_DELETION_WEB_URL, PRIVACY_POLICY_URL } from '@/config/links';
+import { bottomSafePadding } from '@/layout/safeArea';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/tokens';
 
@@ -14,6 +23,9 @@ export default function AccountScreen() {
   const auth = useAuth();
   const router = useRouter();
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const tabBarOwnsBottomInset = width < 768;
 
   return (
     <SafeAreaView
@@ -71,6 +83,19 @@ export default function AccountScreen() {
         ) : null}
         <Pressable
           accessibilityRole="link"
+          accessibilityLabel={`Email support at ${env.supportEmail}`}
+          testID="support-email-link"
+          onPress={() => {
+            void Linking.openURL(`mailto:${env.supportEmail}`);
+          }}
+          style={styles.link}
+        >
+          <Text variant="bodySmall" tone="copper">
+            {env.supportEmail}
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="link"
           accessibilityLabel="Privacy policy"
           testID="privacy-policy-link"
           onPress={() => {
@@ -96,7 +121,18 @@ export default function AccountScreen() {
         </Pressable>
       </ScrollView>
       {!auth.session ? (
-        <View style={[styles.actions, { borderTopColor: theme.border }]}>
+        <View
+          style={[
+            styles.actions,
+            {
+              borderTopColor: theme.border,
+              paddingBottom: tabBarOwnsBottomInset
+                ? spacing.lg
+                : bottomSafePadding(insets.bottom, spacing.lg),
+            },
+          ]}
+          testID="account-actions"
+        >
           <Button
             label="Sign In"
             testID="sign-in-button"

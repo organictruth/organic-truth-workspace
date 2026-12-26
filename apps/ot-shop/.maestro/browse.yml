@@ -21,6 +21,11 @@ appId: shop.organictruth.app
     timeout: 20000
 - assertVisible:
     id: collection-sort
+- scrollUntilVisible:
+    element:
+      id: sort-chip-price-asc
+    direction: RIGHT
+    timeout: 15000
 - tapOn:
     id: sort-chip-price-asc
 - takeScreenshot: browse

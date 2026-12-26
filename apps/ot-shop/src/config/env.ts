@@ -1,3 +1,5 @@
+import { SUPPORT_EMAIL } from '@/config/links';
+
 export const STOREFRONT_API_VERSION = '2026-10';
 export const SHOPIFY_SHOP_ID = '81841127734';
 export const SHOPIFY_STORE_DOMAIN = '165e83-2.myshopify.com';
@@ -24,6 +26,7 @@ export const env = {
   storeDomain:
     readPublic(process.env.EXPO_PUBLIC_SHOPIFY_STORE_DOMAIN) || SHOPIFY_STORE_DOMAIN,
   storefrontToken: readPublic(process.env.EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN),
+  supportEmail: readPublic(process.env.EXPO_PUBLIC_SUPPORT_EMAIL) || SUPPORT_EMAIL,
   customerAccountClientId: readPublic(
     process.env.EXPO_PUBLIC_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID,
   ),

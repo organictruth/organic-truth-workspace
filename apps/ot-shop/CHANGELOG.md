@@ -2,6 +2,16 @@
 
 Every user-facing change bumps `version` in `app.config.ts` and `package.json`, and the iOS build number and Android `versionCode`.
 
+## 0.6.7 — real-device layout and launch links
+
+- A product link opened 45–75 ms after launch is stored on the Android activity before JavaScript starts. React Native drops `onNewIntent` until the bridge is ready, and Android does not replace the launch intent unless the activity calls `setIntent`. The app reads that stored URL once, opens the product, and hides the Welcome sheet. `scripts/repro-deeplink-race.sh` repeats the adb race.
+- Bottom sheets, the filter modal, the notification prompt, the product Add to bag bar, and account deletion keep their controls above the system navigation bar on both 3-button and gesture navigation. Signed-out Account buttons sit above the tab bar on phones; the tab bar already clears the navigation bar.
+- Tab labels stay on one line and shrink slightly when the screen is narrow or the font scale is larger.
+- The sort chip row shows a scroll indicator and an edge fade. The browse flow scrolls the row sideways before tapping Price: low to high.
+- The New arrivals heading is a stable accessibility target so Shop can scroll to it on shorter screens.
+- Public web links cannot use `organictruthllc.com`. The support inbox stays `organictruth@organictruthllc.com`, with an optional `EXPO_PUBLIC_SUPPORT_EMAIL` override, and Account still shows that row.
+- Customer Account sign-in still reads the authorization host from Shopify discovery. No account host is hard-coded.
+
 ## 0.6.6 — Android deep links and splash
 
 - A deep link that arrives while the app is still starting is buffered and opened after the router mounts.

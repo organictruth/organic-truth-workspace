@@ -1,11 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
 import { isFreeAppleTeam } from '@/config/env';
 import { shouldSuppressPushPrompt } from '@/e2e/mode';
+import { bottomSafePadding } from '@/layout/safeArea';
 import { registerPushToken } from '@/notifications/push';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useReduceMotion } from '@/theme/useReduceMotion';
@@ -16,6 +18,7 @@ const PROMPT_KEY = 'ot-shop.push-prompt-seen';
 export function PushPrePrompt({ visible }: { visible: boolean }) {
   const theme = useTheme();
   const reduceMotion = useReduceMotion();
+  const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -36,7 +39,10 @@ export function PushPrePrompt({ visible }: { visible: boolean }) {
   return (
     <Modal transparent animationType={reduceMotion ? 'none' : 'fade'} visible={open}>
       <View
-        style={styles.backdrop}
+        style={[
+          styles.backdrop,
+          { paddingBottom: bottomSafePadding(insets.bottom, spacing.lg) },
+        ]}
         testID="push-pre-prompt"
         accessibilityLabel="Notification prompt"
         collapsable={false}

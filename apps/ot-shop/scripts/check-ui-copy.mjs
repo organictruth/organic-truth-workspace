@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
  * Fail if shopper-facing copy contains LLC, Detroit, or worldwide.
- * The America/Detroit timezone identifier is not UI copy.
+ * Public web links must use organictruth.shop. The monitored support inbox
+ * organictruth@organictruthllc.com is allowed. The America/Detroit timezone
+ * identifier is not UI copy.
  */
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -9,7 +11,20 @@ import { join } from 'node:path';
 
 const roots = ['src'];
 const banned = [/\bLLC\b/i, /\bDetroit\b/i, /\bworldwide\b/i];
+const allowedEmail = 'organictruth@organictruthllc.com';
 const hits = [];
+
+function withoutAllowedEmail(line) {
+  return line.split(allowedEmail).join('');
+}
+
+function hasBannedPublicLink(line) {
+  const text = withoutAllowedEmail(line);
+  if (/https?:\/\/[^\s'"`]*organictruthllc\.com/i.test(text)) {
+    return true;
+  }
+  return /(^|[^@\w-])(?:www\.)?organictruthllc\.com\b/i.test(text);
+}
 
 function walk(dir) {
   for (const entry of readdirSync(dir)) {
@@ -30,6 +45,9 @@ function walk(dir) {
         if (pattern.test(line)) {
           hits.push(`${path}:${index + 1}: ${line.trim()}`);
         }
+      }
+      if (hasBannedPublicLink(line)) {
+        hits.push(`${path}:${index + 1}: ${line.trim()}`);
       }
     });
   }

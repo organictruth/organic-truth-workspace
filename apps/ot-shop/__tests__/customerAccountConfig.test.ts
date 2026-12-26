@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import {
   CUSTOMER_ACCOUNT_REDIRECT_URI,
   CUSTOMER_ACCOUNT_SCHEME,
@@ -15,5 +18,19 @@ describe('Customer Account config', () => {
     expect(getCustomerAccountApiDiscoveryUrl()).toBe(
       'https://165e83-2.myshopify.com/.well-known/customer-account-api',
     );
+  });
+
+  it('does not hard-code a customer account host', () => {
+    const authDir = resolve(__dirname, '../src/auth');
+    const sources = readdirSync(authDir)
+      .filter((name) => name.endsWith('.ts'))
+      .map((name) => readFileSync(resolve(authDir, name), 'utf8'))
+      .join('\n');
+
+    expect(sources).toContain('/.well-known/openid-configuration');
+    expect(sources).toContain('authorization_endpoint');
+    expect(sources).not.toMatch(/account\.organictruth\.shop/);
+    expect(sources).not.toMatch(/organictruthllc/);
+    expect(sources).not.toMatch(/https:\/\/[^'"`\s]+\/authentication/);
   });
 });

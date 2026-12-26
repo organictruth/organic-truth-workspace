@@ -1,0 +1,32 @@
+appId: shop.organictruth.app
+---
+- launchApp:
+    clearState: true
+    arguments:
+      otE2E: true
+- extendedWaitUntil:
+    visible:
+      id: shop-screen
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: shop-search-field
+    timeout: 20000
+- tapOn:
+    id: tab-wishlist
+- assertVisible:
+    id: tab-wishlist
+- tapOn:
+    id: tab-account
+- assertVisible:
+    id: sign-in-button
+- assertVisible:
+    id: create-account-button
+- scrollUntilVisible:
+    element:
+      id: privacy-policy-link
+    direction: DOWN
+    timeout: 15000
+- assertVisible:
+    id: privacy-policy-link
+- takeScreenshot: shop

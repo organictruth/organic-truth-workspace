@@ -1,0 +1,26 @@
+appId: shop.organictruth.app
+---
+- launchApp:
+    clearState: true
+    arguments:
+      otE2E: true
+- extendedWaitUntil:
+    visible:
+      id: shop-screen
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: new-arrivals-heading
+    direction: DOWN
+    speed: 40
+    timeout: 45000
+    visibilityPercentage: 40
+- assertVisible:
+    id: new-arrivals-heading
+- tapOn:
+    id: tab-bag
+- extendedWaitUntil:
+    visible:
+      id: bag-screen
+    timeout: 15000
+- takeScreenshot: pdp-bag

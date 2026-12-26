@@ -43,7 +43,7 @@ export default function SeasonalScreen() {
         <Text variant="title">{seasonal.title}</Text>
         <Text variant="body" tone="muted">
           {seasonal.isActive
-            ? 'Seasonal edit from the current campaign window.'
+            ? seasonal.heroTitle || 'Seasonal edit from the current campaign window.'
             : 'No seasonal campaign is active today.'}
         </Text>
         <View style={styles.grid}>

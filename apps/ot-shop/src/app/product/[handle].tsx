@@ -17,6 +17,7 @@ import { getStorefrontClient } from '@/storefront/client';
 import type { ProductCardModel, ProductLookup, ProductVariant } from '@/storefront/types';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/tokens';
+import { markMeaningfulMoment } from '@/notifications/promptState';
 import { useWishlist } from '@/wishlist/WishlistProvider';
 
 export default function ProductScreen() {
@@ -263,7 +264,10 @@ export default function ProductScreen() {
                 price: variant.price,
                 image: product.image,
               })
-              .then(() => setAdded(true))
+              .then(() => {
+                setAdded(true);
+                markMeaningfulMoment();
+              })
               .catch(() => setAdded(false));
           }}
         />

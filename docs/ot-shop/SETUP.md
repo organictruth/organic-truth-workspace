@@ -39,7 +39,7 @@ Put these in `apps/ot-shop/.env` (never commit real tokens):
 | `EXPO_PUBLIC_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID` | Headless → Customer Account API → client ID |
 | `EXPO_PUBLIC_APPLE_PAY_MERCHANT_ID` | Apple Pay merchant ID for iOS accelerated checkout. Optional. |
 | `EXPO_PUBLIC_CATALOG_MODE` | `live` (default) or `mock` |
-| `EXPO_PUBLIC_REMOTE_CONFIG_SOURCE` | `bundled` in week 1; later `url` or `metaobject` |
+| `EXPO_PUBLIC_REMOTE_CONFIG_SOURCE` | Dev default `bundled`. Production default `metaobject`. |
 | `EXPO_PUBLIC_REMOTE_CONFIG_URL` | Optional static JSON URL |
 | `EXPO_PUBLIC_REMOTE_CONFIG_METAOBJECT_TYPE` | Default `app_remote_config` |
 | `EXPO_PUBLIC_REMOTE_CONFIG_METAOBJECT_HANDLE` | Default `current` |

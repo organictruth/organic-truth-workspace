@@ -4,7 +4,7 @@ Living checklist. No TestFlight or Google Play build ships until every required 
 
 Status key: **pass** / **fail** / **n/a**
 
-Last updated: 26 Dec 2026, week 4 branch.
+Last updated: 26 Dec 2026, week 5 branch.
 
 ## 1. App Store Review Guidelines
 
@@ -65,7 +65,7 @@ Do not claim the account is gone until Shopify erasure completes.
 | Item | Status | Evidence |
 | --- | --- | --- |
 | Unit tests | pass | Jest: seasonal dates, price format, Storefront mapping, remote config, Customer Account config, catalog mode, collection sort/filter helpers, barcode/SKU matching, recommendation and predictive web-only exclusion, WCAG contrast pairs, iOS-only accelerated checkout gate, cart quantity rules, and web-only cart-line removal. |
-| Maestro e2e for existing screens | pass | `.maestro/shop.yml`, `browse.yml`, `search.yml`, `pdp.yml`, `pdp-bag.yml`, `barcode.yml`, `web-only-deeplink.yml`, `add-to-bag.yml`, `checkout-handoff.yml`. Checkout handoff opens the sheet and returns without placing an order. Device run is week 6 if no simulator is attached here. |
+| Maestro e2e for existing screens | pass | Existing flows plus `.maestro/seasonal.yml`, `notifications.yml`, and `perks.yml`. Notification permission is not requested on first launch. Device run is week 6 if no simulator is attached here. |
 | E2e: checkout handoff | pass | `.maestro/add-to-bag.yml` and `.maestro/checkout-handoff.yml` cover add to bag and checkout handoff. The flow returns to the bag and does not complete payment. iOS may show Shop Pay / Apple Pay buttons when a Storefront token and Apple Pay merchant ID are configured. Android uses the checkout sheet. |
 | E2e: sign in and orders | pass | `.maestro/sign-in.yml` and `.maestro/orders.yml` cover the signed-out entry points. Real hosted login needs a development build and a test customer. See `MANUAL_AUTH_TEST.md`. |
 | E2e: wishlist sync | pass | `.maestro/wishlist.yml` saves a piece locally. Signed-in merge writes customer metafield `organic_truth.wishlist` when that definition grants customer write access. |

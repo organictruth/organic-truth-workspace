@@ -44,8 +44,28 @@ export function filterPerkBanner(
 export function filterPerkBanners(
   banners: PerkBannerConfig[],
   now: Date,
+  signedIn = false,
+  tags: string[] = [],
 ): PerkBannerConfig[] {
-  return banners.filter((banner) => filterPerkBanner(banner, now) !== null);
+  return banners.filter((banner) => {
+    if (filterPerkBanner(banner, now) === null) {
+      return false;
+    }
+    if (banner.audience && !matchesAudience(banner.audience, signedIn)) {
+      return false;
+    }
+    if (banner.requiredTag && !tags.includes(banner.requiredTag)) {
+      return false;
+    }
+    return true;
+  });
+}
+
+export function canSeeEarlyAccess(
+  tags: string[],
+  requiredTag = 'app-early-access',
+): boolean {
+  return tags.includes(requiredTag);
 }
 
 export function filterInAppMessages(

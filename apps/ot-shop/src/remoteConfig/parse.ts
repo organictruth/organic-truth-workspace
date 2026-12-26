@@ -72,6 +72,8 @@ function parsePerk(value: unknown): PerkBannerConfig | null {
     href: asString(value.href, '/'),
     start: asString(value.start),
     end: asString(value.end),
+    audience: asAudience(value.audience) ?? undefined,
+    requiredTag: asString(value.requiredTag) || undefined,
   };
 }
 
@@ -111,6 +113,9 @@ function parseSeason(value: unknown): SeasonalTabConfig | null {
     liveCollectionHandle: asString(value.liveCollectionHandle) || undefined,
     start: asString(value.start),
     end: asString(value.end),
+    audience: asAudience(value.audience) ?? undefined,
+    heroTitle: asString(value.heroTitle) || undefined,
+    heroImageUrl: asString(value.heroImageUrl) || undefined,
   };
 }
 

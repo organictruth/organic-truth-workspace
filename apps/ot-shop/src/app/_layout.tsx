@@ -20,6 +20,7 @@ import { AuthProvider } from '@/auth/AuthProvider';
 import { BagProvider } from '@/bag/BagProvider';
 import { CheckoutProvider } from '@/checkout/CheckoutProvider';
 import { InAppMessageSheet } from '@/components/InAppMessageSheet';
+import { PushNotificationBridge } from '@/notifications/PushNotificationBridge';
 import {
   RemoteConfigProvider,
   useRemoteConfig,
@@ -57,6 +58,7 @@ function RootNavigator() {
         <Stack.Screen name="account/delete" options={{ title: 'Delete account' }} />
       </Stack>
       <InAppMessageSheet message={remote.message} onDismiss={remote.dismissMessage} />
+      <PushNotificationBridge />
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
     </>
   );

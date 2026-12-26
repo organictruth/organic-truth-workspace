@@ -5,6 +5,7 @@ export const CUSTOMER_PROFILE_QUERY = /* GraphQL */ `
       firstName
       lastName
       displayName
+      tags
       emailAddress {
         emailAddress
       }

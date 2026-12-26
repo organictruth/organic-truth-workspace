@@ -26,7 +26,7 @@ const config: ExpoConfig = {
   userInterfaceStyle: 'automatic',
   ios: {
     supportsTablet: true,
-    bundleIdentifier: 'shop.organictruth.app',
+    bundleIdentifier: 'com.organictruth',
     buildNumber: '23',
     icon: './assets/brand/AppIcon.icon',
     associatedDomains: freeAppleTeam ? [] : undefined,
@@ -47,7 +47,7 @@ const config: ExpoConfig = {
     },
   },
   android: {
-    package: 'shop.organictruth.app',
+    package: 'com.organictruth',
     versionCode: 23,
     scheme: AUTH_SCHEME,
     adaptiveIcon: {

@@ -1,5 +1,7 @@
 # Shopify admin setup
 
+The app identifier is `com.organictruth` on iOS and Android. **LOCKED (final, approved by Matthew Dec 26, 2026).** Customer Account still uses the scheme `shop.81841127734.app` and the callback `shop.81841127734.app://callback`. Those values come from the Shopify shop ID, not from the bundle ID.
+
 Do not create these from the app repo. Organic Truth creates them in Shopify admin.
 
 ## Remote config metaobject

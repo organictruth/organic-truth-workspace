@@ -1,4 +1,4 @@
-appId: shop.organictruth.app
+appId: com.organictruth
 ---
 - launchApp:
     clearState: true

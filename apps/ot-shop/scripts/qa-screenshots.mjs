@@ -14,6 +14,7 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
+  readFileSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -21,6 +22,18 @@ import {
 import { basename, join, relative } from 'node:path';
 
 const root = process.cwd();
+const APP_ID = 'com.organictruth';
+
+for (const entry of readdirSync(join(root, '.maestro'))) {
+  if (!entry.endsWith('.yml')) {
+    continue;
+  }
+  const flow = readFileSync(join(root, '.maestro', entry), 'utf8');
+  if (!flow.startsWith(`appId: ${APP_ID}\n`)) {
+    console.error(`${entry} does not use appId ${APP_ID}`);
+    process.exit(1);
+  }
+}
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 const reviewDir = join(root, 'qa-screenshots', stamp);
 const maestroDir = join(reviewDir, 'maestro-output');

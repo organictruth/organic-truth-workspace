@@ -24,6 +24,18 @@ import {
 import { basename, join } from 'node:path';
 
 const root = process.cwd();
+const APP_ID = 'com.organictruth';
+
+for (const entry of readdirSync(join(root, '.maestro'))) {
+  if (!entry.endsWith('.yml')) {
+    continue;
+  }
+  const flow = readFileSync(join(root, '.maestro', entry), 'utf8');
+  if (!flow.startsWith(`appId: ${APP_ID}\n`)) {
+    console.error(`${entry} does not use appId ${APP_ID}`);
+    process.exit(1);
+  }
+}
 const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
 const outIndex = process.argv.indexOf('--out');
 const snapshotDir =

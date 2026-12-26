@@ -46,6 +46,8 @@ Put these in `apps/ot-shop/.env` (never commit real tokens):
 
 Public domain: `organictruth.shop`. Storefront API calls use the myshopify host `165e83-2.myshopify.com`. Numeric shop ID: `81841127734`. Storefront API version pin: `2026-10`.
 
+The store app identifier is `com.organictruth` on both iOS and Android. **LOCKED (final, approved by Matthew Dec 26, 2026).** EAS builds read that value from `app.config.ts`. The deep-link scheme stays `shop.81841127734.app`.
+
 ## Customer Account API (mobile public client)
 
 Week 4 uses the live Customer Account client. Sign In and Create Account both open Shopify's hosted login:

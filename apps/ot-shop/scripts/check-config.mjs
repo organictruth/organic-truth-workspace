@@ -18,11 +18,11 @@ if (result.status !== 0) {
 const config = JSON.parse(result.stdout);
 const failures = [];
 
-if (config.ios?.bundleIdentifier !== 'shop.organictruth.app') {
-  failures.push('iOS bundle identifier is not shop.organictruth.app');
+if (config.ios?.bundleIdentifier !== 'com.organictruth') {
+  failures.push('iOS bundle identifier is not com.organictruth');
 }
-if (config.android?.package !== 'shop.organictruth.app') {
-  failures.push('Android package is not shop.organictruth.app');
+if (config.android?.package !== 'com.organictruth') {
+  failures.push('Android package is not com.organictruth');
 }
 if (config.scheme !== 'shop.81841127734.app') {
   failures.push('URL scheme is not shop.81841127734.app');

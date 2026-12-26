@@ -15,7 +15,7 @@
 set -euo pipefail
 
 DELAY_MS="${1:-60}"
-PACKAGE="shop.organictruth.app"
+PACKAGE="com.organictruth"
 ACTIVITY="${PACKAGE}/.MainActivity"
 URL="shop.81841127734.app://product/botanical-soap-bar-set"
 

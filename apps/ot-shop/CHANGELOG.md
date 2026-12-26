@@ -11,6 +11,7 @@ Every user-facing change bumps `version` in `app.config.ts` and `package.json`, 
 - Sort chips keep their full labels and scroll sideways, with the fade and chevron when more chips sit past the edge.
 - The Shop search header is solid ivory with a hairline shadow, so content does not show through it.
 - Tab screens leave room under the last tile so the floating tab bar does not cut collection labels.
+- The iOS bundle ID and Android package are `com.organictruth`. **LOCKED (final, approved by Matthew Dec 26, 2026).** The deep-link scheme and callback stay `shop.81841127734.app` and `shop.81841127734.app://callback`.
 
 ## 0.7.2 — editorial hero images
 

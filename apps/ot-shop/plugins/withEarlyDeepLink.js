@@ -1,6 +1,7 @@
 const { withMainActivity } = require('expo/config-plugins');
 
 const MARKER = 'otKeepLaunchIntent';
+const APP_PACKAGE = 'com.organictruth';
 const CAPTURE = 'expo.modules.otpendinglink.OtPendingLinkModule.capture(intent)';
 
 function addLaunchIntentKeeper(contents) {
@@ -47,3 +48,4 @@ function withEarlyDeepLink(config) {
 
 module.exports = withEarlyDeepLink;
 module.exports.addLaunchIntentKeeper = addLaunchIntentKeeper;
+module.exports.APP_PACKAGE = APP_PACKAGE;

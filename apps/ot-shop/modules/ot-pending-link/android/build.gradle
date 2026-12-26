@@ -3,7 +3,7 @@ plugins {
   id 'expo-module-gradle-plugin'
 }
 
-group = 'shop.organictruth.app'
+group = 'com.organictruth'
 version = '0.7.3'
 
 android {

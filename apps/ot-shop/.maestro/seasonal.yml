@@ -12,3 +12,4 @@ appId: shop.organictruth.app
   optional: true
 - assertVisible:
     id: 'seasonal-screen'
+- takeScreenshot: seasonal

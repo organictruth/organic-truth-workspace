@@ -10,3 +10,4 @@ appId: shop.organictruth.app
     timeout: 20000
 - assertVisible: 'Price: low to high'
 - tapOn: 'Price: low to high'
+- takeScreenshot: browse

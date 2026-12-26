@@ -84,12 +84,22 @@ Do not claim the account is gone until Shopify erasure completes.
 
 ## 5. Real-device QA (week 6)
 
+Steps: [`DEVICE_TESTING.md`](./DEVICE_TESTING.md). None of these device runs have been completed yet.
+
 | Item | Status | Evidence |
 | --- | --- | --- |
-| iPhone pass | fail | Checklist only in week 1. |
+| Maestro on a real Android phone | fail | Build `device-android`, install the APK over USB, run `maestro test .maestro`. |
+| Maestro on the iOS Simulator | fail | Keep the `e2e-test` simulator profile. Run the same Maestro suite on a booted simulator. |
+| Manual real-iPhone pass on the free dev build | fail | Free Apple Personal Team build with `OT_FREE_APPLE_TEAM=1`. Maestro does not support physical iPhones. Use the checklist in `DEVICE_TESTING.md`. |
+| iPhone pass | fail | Covered by the manual free-team checklist until TestFlight exists. |
 | iPad pass | fail | Top segmented nav exists; device pass is week 6. |
-| VoiceOver pass | fail | Week 6. |
-| Dynamic Type largest sizes | fail | Week 6. |
+| VoiceOver pass | fail | Include in the manual iPhone checklist. |
+| Dynamic Type largest sizes | fail | Include in the manual iPhone checklist. |
+| TestFlight on a real iPhone | fail | After Apple Developer Program enrollment. |
+| Play internal testing | fail | After Google Play enrollment. |
+| Push on a real iPhone | fail | After enrollment. Free Personal Team builds cannot use remote notifications. |
+| Apple Pay on a real iPhone | fail | After enrollment, with the Storefront token and Apple Pay merchant ID. Checkout Sheet remains the fallback. |
+| Cloud device farms | n/a | Later option. BrowserStack runs Maestro on real devices. Firebase Test Lab is Android-only and does not run Maestro. |
 
 ## 6. Submission packet
 
@@ -114,7 +124,7 @@ Verified 26 Dec 2026 against current Play Console Help.
 | Edge-to-edge | pass | SDK 58 draws edge-to-edge by default. Screens use safe-area insets. |
 | TalkBack labels | pass | Shared controls already expose accessibility labels. Full TalkBack pass is week 6. |
 | Android device QA | fail | Week 6: small phone, large phone, and tablet. |
-| Maestro on Android | pass | Same `.maestro` flows use app id `shop.organictruth.app`. Device run is week 6. |
+| Maestro on Android | fail | Same `.maestro` flows use app id `shop.organictruth.app`. The real-phone run is still open. See [`DEVICE_TESTING.md`](./DEVICE_TESTING.md). |
 
 ### Play Data safety inventory (draft)
 

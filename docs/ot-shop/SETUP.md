@@ -78,6 +78,10 @@ npm run smoke:live
 
 The script prints shop name, product counts, home handles, one product, a search, the bundled seasonal fallback collections, and the `app_remote_config` / `current` metaobject. It never prints tokens. The metaobject read needs a Storefront token with `unauthenticated_read_metaobjects`.
 
+## Device testing
+
+Real-phone and simulator steps are in [`DEVICE_TESTING.md`](./DEVICE_TESTING.md).
+
 ## Checks
 
 ```bash

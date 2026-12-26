@@ -4,3 +4,4 @@ appId: shop.organictruth.app
 - tapOn: 'Account'
 - assertVisible: 'Sign In'
 - assertVisible: 'Account deletion on the web'
+- takeScreenshot: deletion

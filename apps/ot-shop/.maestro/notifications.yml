@@ -4,3 +4,4 @@ appId: shop.organictruth.app
 - tapOn: 'Account'
 - assertVisible: 'Sign In'
 - assertNotVisible: 'Allow notifications'
+- takeScreenshot: notifications

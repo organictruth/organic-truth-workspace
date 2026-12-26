@@ -11,3 +11,4 @@ appId: shop.organictruth.app
 - assertVisible: 'Sign In'
 - assertVisible: 'Create Account'
 - assertVisible: 'Privacy policy'
+- takeScreenshot: shop

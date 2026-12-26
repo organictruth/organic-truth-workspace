@@ -11,3 +11,4 @@ appId: shop.organictruth.app
     visible: 'Stay close to the shop'
     timeout: 10000
 - tapOn: 'Not now'
+- takeScreenshot: notifications-prompt

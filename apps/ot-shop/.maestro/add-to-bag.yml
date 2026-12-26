@@ -12,3 +12,4 @@ appId: shop.organictruth.app
     visible: 'Botanical Soap Bar Set'
     timeout: 20000
 - assertVisible: 'Checkout'
+- takeScreenshot: add-to-bag

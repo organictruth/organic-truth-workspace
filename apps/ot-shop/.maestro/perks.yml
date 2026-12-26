@@ -4,3 +4,4 @@ appId: shop.organictruth.app
 - extendedWaitUntil:
     visible: 'Ships internationally'
     timeout: 20000
+- takeScreenshot: perks

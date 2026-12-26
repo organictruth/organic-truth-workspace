@@ -5,6 +5,7 @@ import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { customerAccountFetch, getValidCustomerSession } from '@/auth/customerAccountApi';
+import { isFreeAppleTeam } from '@/config/env';
 
 export const PUSH_TOKEN_METAFIELD_NAMESPACE = 'organic_truth';
 export const PUSH_TOKEN_METAFIELD_KEY = 'push_token';
@@ -61,6 +62,9 @@ export async function requestPushPermission(): Promise<boolean> {
 }
 
 export async function registerPushToken(): Promise<string | null> {
+  if (isFreeAppleTeam()) {
+    return null;
+  }
   const granted = await requestPushPermission();
   if (!granted) {
     return null;

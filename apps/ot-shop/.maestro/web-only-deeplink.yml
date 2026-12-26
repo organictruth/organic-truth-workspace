@@ -6,3 +6,4 @@ appId: shop.organictruth.app
     visible: 'Available on organictruth.shop'
     timeout: 20000
 - assertVisible: 'View on organictruth.shop'
+- takeScreenshot: web-only-deeplink

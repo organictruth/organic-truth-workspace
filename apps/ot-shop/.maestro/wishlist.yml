@@ -10,3 +10,4 @@ appId: shop.organictruth.app
 - extendedWaitUntil:
     visible: 'Botanical Soap Bar Set'
     timeout: 15000
+- takeScreenshot: wishlist

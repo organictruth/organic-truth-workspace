@@ -38,8 +38,22 @@ export const env = {
     readPublic(process.env.EXPO_PUBLIC_REMOTE_CONFIG_METAOBJECT_HANDLE) || 'current',
   webOnlyProductTag:
     readPublic(process.env.EXPO_PUBLIC_WEB_ONLY_PRODUCT_TAG) || 'channel:os-only',
-  applePayMerchantId: readPublic(process.env.EXPO_PUBLIC_APPLE_PAY_MERCHANT_ID),
+  applePayMerchantId: isFreeAppleTeamFlag()
+    ? ''
+    : readPublic(process.env.EXPO_PUBLIC_APPLE_PAY_MERCHANT_ID),
+  freeAppleTeam: isFreeAppleTeamFlag(),
 };
+
+function isFreeAppleTeamFlag(): boolean {
+  return (
+    readPublic(process.env.EXPO_PUBLIC_OT_FREE_APPLE_TEAM) === '1' ||
+    readPublic(process.env.OT_FREE_APPLE_TEAM) === '1'
+  );
+}
+
+export function isFreeAppleTeam(): boolean {
+  return env.freeAppleTeam;
+}
 
 export function isMockCatalogMode(): boolean {
   if (isProductionBuild()) {

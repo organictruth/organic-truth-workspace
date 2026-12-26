@@ -3,3 +3,4 @@ appId: shop.organictruth.app
 - launchApp
 - tapOn: 'Account'
 - assertVisible: 'Sign in to see orders, addresses, and saved details.'
+- takeScreenshot: orders

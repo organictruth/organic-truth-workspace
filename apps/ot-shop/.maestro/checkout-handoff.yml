@@ -19,3 +19,4 @@ appId: shop.organictruth.app
     optional: true
 - back
 - assertVisible: 'Bag'
+- takeScreenshot: checkout-handoff

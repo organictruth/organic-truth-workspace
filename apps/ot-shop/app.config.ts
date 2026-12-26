@@ -12,6 +12,9 @@ if (
 }
 
 const AUTH_SCHEME = 'shop.81841127734.app';
+const freeAppleTeam =
+  process.env.OT_FREE_APPLE_TEAM === '1' ||
+  process.env.EXPO_PUBLIC_OT_FREE_APPLE_TEAM === '1';
 
 const config: ExpoConfig = {
   name: 'Organic Truth',
@@ -24,6 +27,7 @@ const config: ExpoConfig = {
   ios: {
     supportsTablet: true,
     bundleIdentifier: 'shop.organictruth.app',
+    associatedDomains: freeAppleTeam ? [] : undefined,
   },
   android: {
     package: 'shop.organictruth.app',
@@ -65,11 +69,13 @@ const config: ExpoConfig = {
   },
   plugins: [
     'expo-router',
+    'expo-dev-client',
     'expo-secure-store',
     [
       'expo-notifications',
       {
         color: '#8A4526',
+        enableRemoteNotifications: !freeAppleTeam,
       },
     ],
     [
@@ -91,6 +97,9 @@ const config: ExpoConfig = {
       },
     ],
   ],
+  extra: {
+    freeAppleTeam,
+  },
   experiments: {
     typedRoutes: true,
     reactCompiler: true,

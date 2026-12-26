@@ -6,3 +6,4 @@ appId: shop.organictruth.app
     visible: 'Add to bag'
     timeout: 20000
 - assertVisible: 'You may also like'
+- takeScreenshot: pdp

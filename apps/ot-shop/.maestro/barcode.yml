@@ -14,3 +14,4 @@ appId: shop.organictruth.app
     visible: 'No product found for this code.'
     timeout: 20000
 - assertVisible: 'Search by text'
+- takeScreenshot: barcode

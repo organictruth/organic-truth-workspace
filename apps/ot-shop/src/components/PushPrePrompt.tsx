@@ -4,6 +4,7 @@ import { Modal, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
+import { isFreeAppleTeam } from '@/config/env';
 import { registerPushToken } from '@/notifications/push';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useReduceMotion } from '@/theme/useReduceMotion';
@@ -27,7 +28,7 @@ export function PushPrePrompt({ visible }: { visible: boolean }) {
     });
   }, [visible]);
 
-  if (!open) {
+  if (!open || isFreeAppleTeam()) {
     return null;
   }
 

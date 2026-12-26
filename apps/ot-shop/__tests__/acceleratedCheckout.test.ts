@@ -8,6 +8,7 @@ describe('accelerated checkout platform gate', () => {
     expect(canShowAcceleratedCheckoutButtons('ios')).toBe(true);
     expect(canShowAcceleratedCheckoutButtons('android')).toBe(false);
     expect(canShowAcceleratedCheckoutButtons('web')).toBe(false);
+    expect(canShowAcceleratedCheckoutButtons('ios', true)).toBe(false);
   });
 
   it('keeps Android payment inside the checkout sheet', () => {

@@ -6,7 +6,7 @@ import {
 
 import { Text } from '@/components/Text';
 import { canShowAcceleratedCheckoutButtons } from '@/checkout/acceleratedCheckout';
-import { env } from '@/config/env';
+import { env, isFreeAppleTeam } from '@/config/env';
 import { spacing } from '@/theme/tokens';
 
 type Props = {
@@ -16,7 +16,7 @@ type Props = {
 };
 
 export function AcceleratedCheckout({ cartId, onCompleted, onFailed }: Props) {
-  if (!canShowAcceleratedCheckoutButtons(Platform.OS) || !cartId) {
+  if (!canShowAcceleratedCheckoutButtons(Platform.OS, isFreeAppleTeam()) || !cartId) {
     return null;
   }
   if (!env.storefrontToken) {

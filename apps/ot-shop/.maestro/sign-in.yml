@@ -6,3 +6,4 @@ appId: shop.organictruth.app
 - assertVisible: 'Create Account'
 - tapOn:
     id: 'sign-in-button'
+- takeScreenshot: sign-in

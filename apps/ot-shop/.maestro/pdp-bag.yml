@@ -9,3 +9,4 @@ appId: shop.organictruth.app
     optional: true
 - tapOn: 'Bag'
 - assertVisible: 'Bag'
+- takeScreenshot: pdp-bag

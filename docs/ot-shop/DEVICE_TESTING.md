@@ -2,7 +2,7 @@
 
 These steps are for real phones and the iOS Simulator. They have not been run on a device in this environment yet. Follow them in order.
 
-App id: `shop.organictruth.app`
+App id: `com.organictruth`
 
 The free paths below do not need a paid Apple Developer Program membership or a Google Play account.
 

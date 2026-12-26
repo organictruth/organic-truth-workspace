@@ -3,6 +3,11 @@ import { REMOTE_CONFIG_METAOBJECT_QUERY } from '@/storefront/documents';
 import { storefrontFetch } from '@/storefront/liveClient';
 import bundled from '@/remoteConfig/bundled.json';
 import { parseRemoteConfig, parseRemoteConfigJson } from '@/remoteConfig/parse';
+import {
+  displayText,
+  firstDisplayText,
+  firstHttpImageUrl,
+} from '@/remoteConfig/safeText';
 import type { RemoteConfigDocument, RemoteConfigSnapshot } from '@/remoteConfig/types';
 import { isDateInWindow, resolveSeasonalTab } from '@/seasonal/resolveSeasonalTab';
 
@@ -80,20 +85,33 @@ export function mergeLiveRemoteConfig(
   }
 
   const bundledActive = resolveSeasonalTab(now, bundled.seasonalTabs);
-  const title = fieldValue(fields, 'title') || bundledActive.title;
+  const title = displayText(fieldValue(fields, 'title'), bundledActive.title);
   const collectionHandle =
     fieldValue(fields, 'collection_handle') ||
     bundledActive.liveCollectionHandle ||
     bundledActive.collectionHandle;
-  const hero =
-    fieldValue(fields, 'headline') ||
-    fieldValue(fields, 'hero') ||
-    bundledActive.heroTitle ||
-    '';
+  const hero = firstDisplayText(
+    [
+      fieldValue(fields, 'headline'),
+      fieldValue(fields, 'hero'),
+      bundledActive.headline,
+      bundledActive.heroTitle,
+    ],
+    bundledActive.heroTitle || '',
+  );
   const audience = fieldValue(fields, 'audience') || bundledActive.audience || 'all';
-  const imageUrl = fieldValue(fields, 'image_url') || fieldValue(fields, 'imageUrl');
+  const imageUrl =
+    firstHttpImageUrl([
+      fieldValue(fields, 'image_url'),
+      fieldValue(fields, 'imageUrl'),
+      fieldValue(fields, 'hero'),
+      fieldValue(fields, 'headline'),
+    ]) || undefined;
   const imageUrlLandscape =
-    fieldValue(fields, 'image_url_landscape') || fieldValue(fields, 'imageUrlLandscape');
+    firstHttpImageUrl([
+      fieldValue(fields, 'image_url_landscape'),
+      fieldValue(fields, 'imageUrlLandscape'),
+    ]) || undefined;
   const productHandle =
     fieldValue(fields, 'product_handle') || fieldValue(fields, 'productHandle');
   const alt = fieldValue(fields, 'alt');
@@ -118,7 +136,7 @@ export function mergeLiveRemoteConfig(
             imageUrlLandscape: imageUrlLandscape || tab.imageUrlLandscape,
             productHandle: productHandle || tab.productHandle,
             headline: hero || tab.headline,
-            alt: alt || tab.alt,
+            alt: displayText(alt, tab.alt || '') || tab.alt,
             scrim: scrim ?? tab.scrim ?? 'dark',
           }
         : tab,

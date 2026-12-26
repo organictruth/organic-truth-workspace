@@ -12,6 +12,7 @@ type Props = Omit<PressableProps, 'children'> & {
   filled?: boolean;
   badge?: number;
   color?: string;
+  backed?: boolean;
 };
 
 export function IconButton({
@@ -20,6 +21,7 @@ export function IconButton({
   filled = false,
   badge,
   color,
+  backed = false,
   disabled,
   ...rest
 }: Props) {
@@ -34,11 +36,16 @@ export function IconButton({
       {...rest}
       style={({ pressed }) => [
         styles.button,
+        backed ? styles.backed : null,
         pressed && !reduceMotion ? styles.pressed : null,
         disabled ? styles.disabled : null,
       ]}
     >
-      <Icon name={name} filled={filled} color={color ?? theme.text} />
+      <Icon
+        name={name}
+        filled={filled}
+        color={color ?? (backed ? brand.espresso : theme.text)}
+      />
       {badge && badge > 0 ? (
         <View style={[styles.badge, { backgroundColor: brand.copper }]}>
           <Text variant="caption" tone="ivory" style={styles.badgeLabel}>
@@ -56,6 +63,10 @@ const styles = StyleSheet.create({
     minWidth: touchTarget,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  backed: {
+    borderRadius: touchTarget / 2,
+    backgroundColor: 'rgba(250, 247, 242, 0.82)',
   },
   pressed: {
     transform: [{ scale: 0.98 }],

@@ -18,7 +18,13 @@ export function BrandHeader({ title, collapsed = false }: Props) {
 
   return (
     <View
-      style={[styles.header, { backgroundColor: theme.background, paddingHorizontal }]}
+      style={[
+        styles.header,
+        {
+          backgroundColor: theme.background,
+          paddingHorizontal,
+        },
+      ]}
     >
       <Image
         source={require('../../assets/brand/logo-gold-fire-o-520w.png')}

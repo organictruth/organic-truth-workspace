@@ -1,4 +1,6 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -59,6 +61,7 @@ export default function ProductScreen() {
   const [reloadKey, setReloadKey] = useState(0);
   const [scrollY, setScrollY] = useState(0);
   const [descriptionOpen, setDescriptionOpen] = useState(false);
+  const [footerHeight, setFooterHeight] = useState(88);
 
   useEffect(() => {
     if (!handle) {
@@ -132,7 +135,15 @@ export default function ProductScreen() {
         },
       ]}
     >
-      <StackHeaderBack />
+      <StatusBar style={headerSolid ? 'dark' : 'light'} />
+      {headerSolid ? null : (
+        <LinearGradient
+          pointerEvents="none"
+          colors={['rgba(41, 37, 31, 0.55)', 'rgba(41, 37, 31, 0)']}
+          style={styles.statusScrim}
+        />
+      )}
+      <StackHeaderBack backed={!headerSolid} />
       {showHeaderTitle && product ? (
         <Text variant="bodySmall" numberOfLines={1} style={styles.overlayTitle}>
           {product.title}
@@ -140,7 +151,7 @@ export default function ProductScreen() {
       ) : (
         <View style={styles.overlayTitle} />
       )}
-      <BagButton />
+      <BagButton backed={!headerSolid} />
     </View>
   );
 
@@ -229,7 +240,10 @@ export default function ProductScreen() {
       {overlay}
       <ScrollView
         style={[styles.safe, { backgroundColor: theme.background }]}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: footerHeight + spacing.md },
+        ]}
         onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
           setScrollY(event.nativeEvent.contentOffset.y);
         }}
@@ -356,6 +370,9 @@ export default function ProductScreen() {
         </View>
       </ScrollView>
       <View
+        onLayout={(event) => {
+          setFooterHeight(event.nativeEvent.layout.height);
+        }}
         style={[
           styles.footer,
           {
@@ -413,6 +430,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: spacing.xs,
     borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  statusScrim: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    left: 0,
+    height: 120,
   },
   overlayTitle: {
     flex: 1,

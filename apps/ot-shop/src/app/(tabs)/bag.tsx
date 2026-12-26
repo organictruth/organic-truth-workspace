@@ -10,12 +10,14 @@ import { CatalogImage } from '@/components/CatalogImage';
 import { Price } from '@/components/Price';
 import { Text } from '@/components/Text';
 import { formatPrice } from '@/money/formatPrice';
+import { useTabContentInset } from '@/layout/useTabContentInset';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii, spacing, touchTarget } from '@/theme/tokens';
 
 export default function BagScreen() {
   const bag = useBag();
   const theme = useTheme();
+  const tabInset = useTabContentInset();
   const [discount, setDiscount] = useState('');
   const [walletError, setWalletError] = useState<string | null>(null);
 
@@ -26,7 +28,10 @@ export default function BagScreen() {
       testID="bag-screen"
     >
       <BrandHeader title="Bag" />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[styles.content, { paddingBottom: tabInset }]}
+      >
         <Text variant="title">Bag</Text>
         {bag.loading ? (
           <Text variant="body" tone="muted">
@@ -168,10 +173,10 @@ export default function BagScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
+  scroll: { flex: 1 },
   content: {
     padding: spacing.lg,
     gap: spacing.md,
-    paddingBottom: spacing.xxl,
     width: '100%',
     maxWidth: 720,
     alignSelf: 'center',

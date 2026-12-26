@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 
 import { HeroBanner } from '@/components/HeroBanner';
+import { displayText } from '@/remoteConfig/safeText';
 import type { HeroBannerConfig } from '@/remoteConfig/types';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/tokens';
@@ -73,7 +74,7 @@ function bannerProps(slide: HeroBannerConfig, compact: boolean) {
   return {
     kind: slide.kind,
     eyebrow: slide.eyebrow,
-    title: slide.headline || slide.title,
+    title: displayText(slide.headline) || displayText(slide.title),
     subtitle: slide.subtitle || undefined,
     ctaLabel: slide.ctaLabel,
     ctaHref: slide.productHandle ? `/product/${slide.productHandle}` : slide.ctaHref,

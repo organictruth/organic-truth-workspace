@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { addLaunchIntentKeeper } = require('../plugins/withEarlyDeepLink.js');
+const { addLaunchIntentKeeper, APP_PACKAGE } = require('../plugins/withEarlyDeepLink.js');
 
 const fixture = `class MainActivity : ReactActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,7 +50,11 @@ function findMainActivities(dir, found = []) {
 }
 
 for (const path of findMainActivities('android')) {
-  failures.push(...missing(readFileSync(path, 'utf8'), path));
+  const source = readFileSync(path, 'utf8');
+  failures.push(...missing(source, path));
+  if (!source.includes(`package ${APP_PACKAGE}`)) {
+    failures.push(`${path} is not in package ${APP_PACKAGE}`);
+  }
 }
 
 if (failures.length > 0) {

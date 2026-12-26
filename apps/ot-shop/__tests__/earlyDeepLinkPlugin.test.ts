@@ -11,6 +11,7 @@ describe('early deep link activity intent', () => {
     expect(plugin).toContain('setIntent(intent)');
     expect(plugin).toContain('OtPendingLinkModule.capture(intent)');
     expect(plugin).toContain('override fun onNewIntent');
+    expect(plugin).toContain("const APP_PACKAGE = 'com.organictruth'");
   });
 
   it('is registered in the Expo config', () => {
@@ -36,6 +37,7 @@ describe('early deep link activity intent', () => {
     expect(script).toContain('pm clear');
     expect(script).toContain('am start -n');
     expect(script).toContain('android.intent.action.VIEW');
+    expect(script).toContain('PACKAGE="com.organictruth"');
     expect(script).toContain('shop.81841127734.app://product/botanical-soap-bar-set');
   });
 });

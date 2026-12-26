@@ -106,7 +106,11 @@ export function SortChips<T extends string>({
               onPress={() => onChange(option.id)}
               style={[styles.chip, selected && styles.selected]}
             >
-              <Text variant="bodySmall" tone={selected ? 'ivory' : 'espresso'}>
+              <Text
+                variant="bodySmall"
+                tone={selected ? 'ivory' : 'espresso'}
+                style={styles.chipLabel}
+              >
                 {option.label}
               </Text>
             </Pressable>
@@ -157,12 +161,18 @@ const styles = StyleSheet.create({
   },
   chip: {
     minHeight: 44,
-    paddingHorizontal: spacing.xs,
+    paddingHorizontal: spacing.sm,
     borderRadius: radii.pill,
     borderWidth: 1,
     borderColor: colors.sand,
     justifyContent: 'center',
     backgroundColor: colors.linen,
+    flexGrow: 0,
+    flexShrink: 0,
+    alignSelf: 'center',
+  },
+  chipLabel: {
+    flexShrink: 0,
   },
   selected: {
     backgroundColor: colors.copper,

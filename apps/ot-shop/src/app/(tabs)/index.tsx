@@ -29,12 +29,14 @@ import { shopperMessage } from '@/errors/shopperMessage';
 import { useRemoteConfig } from '@/remoteConfig/RemoteConfigProvider';
 import { getStorefrontClient } from '@/storefront/client';
 import type { ShopHome } from '@/storefront/types';
+import { useTabContentInset } from '@/layout/useTabContentInset';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/tokens';
 
 export default function ShopScreen() {
   const remote = useRemoteConfig();
   const theme = useTheme();
+  const tabInset = useTabContentInset();
   const { width } = useWindowDimensions();
   const heroPixelWidth = Math.round(width * PixelRatio.get());
   const [home, setHome] = useState<ShopHome | null>(null);
@@ -93,13 +95,26 @@ export default function ShopScreen() {
       edges={['top']}
       testID="shop-screen"
     >
-      <BrandHeader />
-      <OfflineBanner />
-      <View style={styles.search}>
-        <SearchField />
+      <View
+        style={[
+          styles.chrome,
+          {
+            backgroundColor: theme.background,
+            borderBottomColor: theme.border,
+          },
+        ]}
+      >
+        <BrandHeader />
+        <OfflineBanner />
+        <View style={styles.search}>
+          <SearchField />
+        </View>
       </View>
       {remote.perks.length > 0 ? <PerkBanner banners={remote.perks} /> : null}
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[styles.content, { paddingBottom: tabInset }]}
+      >
         {remote.heroes.length > 0 ? (
           <HeroCarousel
             slides={remote.heroes}
@@ -178,11 +193,22 @@ const styles = StyleSheet.create({
   safe: {
     flex: 1,
   },
+  chrome: {
+    zIndex: 2,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    shadowColor: '#29251F',
+    shadowOpacity: 0.08,
+    shadowRadius: 2,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 2,
+  },
   search: {
     paddingBottom: spacing.sm,
   },
+  scroll: {
+    flex: 1,
+  },
   content: {
-    paddingBottom: spacing.xxxl,
     gap: spacing.xxl,
   },
   mode: {

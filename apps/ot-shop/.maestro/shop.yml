@@ -1,0 +1,13 @@
+appId: shop.organictruth.app
+---
+- launchApp
+- extendedWaitUntil:
+    visible: 'Shop'
+    timeout: 20000
+- assertVisible: 'Search by text, image, or barcode'
+- tapOn: 'Wishlist'
+- assertVisible: 'Wishlist'
+- tapOn: 'Account'
+- assertVisible: 'Sign In'
+- assertVisible: 'Create Account'
+- assertVisible: 'Privacy policy'

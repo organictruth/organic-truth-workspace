@@ -1,0 +1,75 @@
+# Setup
+
+## App
+
+```bash
+cd apps/ot-shop
+cp .env.example .env
+npx expo start
+```
+
+The default catalog mode is **live**. Set `EXPO_PUBLIC_CATALOG_MODE=mock` for the labeled example-product fallback.
+
+Storefront catalog reads currently work tokenless on this shop. Add the public token when you have it in gitignored `.env` or EAS env.
+
+## Shopify Headless channel (free)
+
+The Headless channel is Shopify's free sales channel for Storefront API and Customer Account API credentials.
+
+1. Install Headless from the Shopify App Store: [Headless](https://apps.shopify.com/headless).
+2. Open [Apps and sales channels](https://admin.shopify.com/store/165e83-2/settings/apps) for store `165e83-2` (`organictruth.shop`).
+3. Create a storefront in Headless.
+4. Open Storefront API credentials and copy the **public** access token.
+5. Open Customer Account API settings and copy the public client ID.
+
+Do not commit tokens. Private Storefront tokens stay on a server and are not used by this app.
+
+## Environment values
+
+Put these in `apps/ot-shop/.env` (never commit real tokens):
+
+| Variable | Where it goes |
+| --- | --- |
+| `EXPO_PUBLIC_SHOPIFY_STORE_DOMAIN` | `165e83-2.myshopify.com` |
+| `EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN` | Headless → Storefront API → public token |
+| `EXPO_PUBLIC_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID` | Headless → Customer Account API → client ID |
+| `EXPO_PUBLIC_CATALOG_MODE` | `live` (default) or `mock` |
+| `EXPO_PUBLIC_REMOTE_CONFIG_SOURCE` | `bundled` in week 1; later `url` or `metaobject` |
+| `EXPO_PUBLIC_REMOTE_CONFIG_URL` | Optional static JSON URL |
+| `EXPO_PUBLIC_REMOTE_CONFIG_METAOBJECT_TYPE` | Default `app_remote_config` |
+| `EXPO_PUBLIC_REMOTE_CONFIG_METAOBJECT_HANDLE` | Default `current` |
+
+Public domain: `organictruth.shop`. Storefront API calls use the myshopify host `165e83-2.myshopify.com`. Numeric shop ID: `81841127734`. Storefront API version pin: `2026-10`.
+
+## Customer Account API (mobile public client)
+
+Week 1 still stubs sign-in behind `CustomerAccountAuth`, but the live config is in place:
+
+- App scheme: `shop.81841127734.app`
+- Redirect URI: `shop.81841127734.app://callback`
+- PKCE via `expo-auth-session`
+- Discovery:
+  - `https://165e83-2.myshopify.com/.well-known/openid-configuration`
+  - `https://165e83-2.myshopify.com/.well-known/customer-account-api`
+- Mobile logout is an API call to `end_session_endpoint` that returns `200`, not a browser redirect. `id_token_hint` is required.
+
+The Customer Account client is confirmed **Public (mobile app)**. Callback `shop.81841127734.app://callback` is saved. The client ID is unchanged and still belongs only in gitignored `.env` or EAS env.
+
+## Live smoke check
+
+```bash
+cd apps/ot-shop
+# optional: put the public token in gitignored .env
+npm run smoke:live
+```
+
+The script prints shop name, product counts, home handles, one product, and a search. It never prints tokens.
+
+## Checks
+
+```bash
+npx tsc --noEmit
+npx expo lint
+npx prettier --check .
+npm test
+```

@@ -1,0 +1,63 @@
+export type MessageAudience = 'all' | 'signed-in' | 'signed-out';
+
+export type HeroKind = 'editorial' | 'early-access' | 'preview';
+
+export type HeroBannerConfig = {
+  id: string;
+  kind: HeroKind;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  ctaLabel: string;
+  ctaHref: string;
+  imageKey: string;
+  imageUrl?: string;
+  start: string;
+  end: string;
+};
+
+export type PerkBannerConfig = {
+  id: string;
+  text: string;
+  href: string;
+  start: string;
+  end: string;
+};
+
+export type InAppMessageConfig = {
+  id: string;
+  title: string;
+  body: string;
+  ctaLabel: string;
+  ctaHref: string;
+  start: string;
+  end: string;
+  audience: MessageAudience;
+};
+
+export type SeasonalTabConfig = {
+  title: string;
+  collectionHandle: string;
+  liveCollectionHandle?: string;
+  start: string;
+  end: string;
+};
+
+export type ExperimentFlags = {
+  shopHero: 'editorial' | 'compact';
+};
+
+export type RemoteConfigDocument = {
+  version: number;
+  heroBanners: HeroBannerConfig[];
+  perkBanner: PerkBannerConfig | null;
+  perkBanners: PerkBannerConfig[];
+  inAppMessages: InAppMessageConfig[];
+  seasonalTabs: SeasonalTabConfig[];
+  experiments: ExperimentFlags;
+};
+
+export type RemoteConfigSnapshot = {
+  document: RemoteConfigDocument;
+  source: 'bundled' | 'url' | 'metaobject' | 'cache' | 'fallback';
+};

@@ -1,0 +1,96 @@
+# Release gate
+
+Living checklist. No TestFlight build ships until every required item is **pass** or **n/a**, with evidence. Week 6 is the device QA pass; week 1 only lays foundations.
+
+Status key: **pass** / **fail** / **n/a**
+
+Last updated: 26 Dec 2026, week 1 branch.
+
+## 1. App Store Review Guidelines
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| 4.2 Minimum functionality: native shopping app, not a thin web wrapper | pass | Expo Router native tabs, Storefront catalog, local bag, PDP, search. Checkout Sheet Kit is week 3. |
+| 5.1.1(v) In-app account deletion | fail | Customer Account API has no delete-account mutation. Week 1 adds a signed-out deletion request entry on Account. Full signed-in request flow is week 4. See design below. |
+| Privacy nutrition labels inventory | fail | Inventory drafted below. Labels are completed in App Store Connect before submission. |
+| Privacy policy URL linked in-app | pass | Account links `https://organictruth.shop/policies/privacy-policy`. |
+| App Tracking Transparency | n/a | Plan: we do not track across apps or websites. No ATT prompt. |
+| Sign in with Apple | n/a | Plan: Shopify Customer Account only. No third-party social login. |
+| No placeholder or mock content in release builds | pass | `isMockCatalogMode()` is hard-disabled when `__DEV__` is false. |
+| Accurate metadata | fail | Store listing, screenshots, and age rating are week 7. |
+
+### Account deletion design
+
+Customer Account API mutations cover profile, addresses, marketing consent, and metafields. There is no customer-facing delete mutation.
+
+Compliant flow:
+
+1. Signed-in Account shows **Delete account**.
+2. Shopper confirms. The app records a deletion request (email + customer id) and signs them out.
+3. Staff completes Shopify **Erase personal data** or **Delete customer** in admin, which is the supported merchant path.
+4. The app deletes local wishlist, bag, and tokens immediately.
+5. Privacy policy already describes the right to delete.
+
+Do not claim the account is gone until Shopify erasure completes.
+
+### Privacy nutrition labels inventory (draft)
+
+| Data | Collected? | Linked to identity? | Used for tracking? | Purpose |
+| --- | --- | --- | --- | --- |
+| Contact info | Yes, at checkout / account | Yes | No | Fulfillment, account |
+| Payment info | Yes, via Shopify checkout | Yes | No | Purchase |
+| Product interaction | Yes, bag / wishlist / browse | Optional | No | App functionality |
+| Search history | Local only in later weeks | No | No | App functionality |
+| Crash data | Planned, Sentry free tier | No | No | Diagnostics |
+| Device ID for ads | No | n/a | No | n/a |
+| Precise location | No | n/a | No | n/a |
+| Camera | Later, barcode only | No | No | Product lookup |
+| Photos | Later, image search only if approved | No | No | Product lookup |
+
+## 2. Human Interface Guidelines
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Dynamic Type | pass | Shared `Text` uses `allowFontScaling` and `maxFontSizeMultiplier={2}`. |
+| VoiceOver labels and roles | pass | Buttons, tabs, search, images, wishlist, promo pause, privacy link have labels/roles. Full audit in week 6. |
+| 44pt minimum targets | pass | Buttons, tabs, search, pause, account links use `minHeight: 44`. |
+| Safe areas | pass | Tab screens use `SafeAreaView`; tab bar uses safe-area insets. |
+| Reduce Motion | pass | Promo auto-rotate stops when Reduce Motion is on; skeleton pulse also respects it. Pause control remains when rotating. |
+| Dark mode decision | pass | v1 is **light-only**. `userInterfaceStyle: "light"` locks ivory appearance on purpose. |
+| iPad layout | pass | Width ≥ 768 uses the top segmented control from the UX spec. Device QA still week 6. |
+
+## 3. Automated tests
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Unit tests | pass | Jest: seasonal dates, price format, Storefront mapping, remote config, Customer Account config, catalog mode. |
+| Maestro e2e for existing screens | pass | `.maestro/shop.yml`, `search.yml`, `pdp-bag.yml`. Device run is week 6 if no simulator is attached here. |
+| E2e: checkout handoff | fail | Week 3. |
+| E2e: sign in and orders | fail | Week 4. |
+| E2e: wishlist sync | fail | Local wishlist exists; signed-in sync is week 4. |
+
+## 4. Performance and resilience
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Cold start target | fail | Target: interactive Shop under 3s on a mid iPhone. Measure in week 6. |
+| Image caching | pass | `expo-image` with `cachePolicy="memory-disk"`. |
+| List virtualization | pass | Product grids use `FlatList` with `initialNumToRender` and `windowSize`. FlashList can replace this later if lists get long. |
+| Skeleton loaders | pass | Shop and collection loading states. |
+| Offline / empty / error + retry | pass | Shop retry, collection retry and empty copy, bag/wishlist empty copy. |
+| Sentry crash-free sessions | fail | Planned, free tier, wired after week 1. Target: ≥ 99.5% crash-free sessions before submission. |
+
+## 5. Real-device QA (week 6)
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| iPhone pass | fail | Checklist only in week 1. |
+| iPad pass | fail | Top segmented nav exists; device pass is week 6. |
+| VoiceOver pass | fail | Week 6. |
+| Dynamic Type largest sizes | fail | Week 6. |
+
+## 6. Submission packet
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| QA report for Matthew | fail | Template: [`QA_REPORT_TEMPLATE.md`](./QA_REPORT_TEMPLATE.md). Fill before TestFlight. |
